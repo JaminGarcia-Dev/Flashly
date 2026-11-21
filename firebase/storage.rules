@@ -1,0 +1,99 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Solo se usa si eliges Firebase Storage en lugar de Cloudinary (requiere el plan Blaze).
+    function isStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email.matches('.*@alumnos[.]utsv[.]edu[.]mx$')
+            || request.auth.token.email.matches('.*@utsv[.]edu[.]mx$'));
+    }
+
+    function isAdmin() {
+      return isStudent()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true;
+    }
+
+    function smallJpeg() {
+      return request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/jpeg');
+    }
+
+    function avatarImage() {
+      return request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+    }
+
+    function promoOrEventCover() {
+      return request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+    }
+
+    // Alineado con membership.ts: hasta 25 MB estándar y hasta 150 MB para Flashly Pro Legend (admin).
+    function dmAttachmentSizeAllowed() {
+      return request.resource.size <= 25 * 1024 * 1024
+        || (isAdmin() && request.resource.size <= 150 * 1024 * 1024);
+    }
+
+    function isDirectChatParticipant(chatId) {
+      return isStudent()
+        && firestore.exists(/databases/(default)/documents/directChats/$(chatId))
+        && request.auth.uid in firestore.get(/databases/(default)/documents/directChats/$(chatId)).data.participants;
+    }
+
+    function matchesChatIdOwner(chatId) {
+      return chatId.matches('^' + request.auth.uid + '_[^/]+$')
+        || chatId.matches('^[^/]+_' + request.auth.uid + '$');
+    }
+
+    // Fotos del momento: solo la dueña sube sus dos fotos.
+    match /flashly/{day}/{uid}/{file} {
+      allow read: if isStudent();
+      allow write: if isStudent() && request.auth.uid == uid && file in ['back.jpg', 'front.jpg'] && smallJpeg();
+    }
+
+    // Foto de perfil (incluye GIF animado para Pro Legend / Admin).
+    match /flashly/avatars/{uid}/{file} {
+      allow read: if isStudent();
+      allow write: if isStudent() && request.auth.uid == uid && avatarImage();
+    }
+
+    // Portadas de eventos y convenios/promociones: solo administradores.
+    match /flashly/events/{file} {
+      allow read: if isStudent();
+      allow write: if isAdmin() && promoOrEventCover();
+    }
+
+    match /flashly/promotions/{file} {
+      allow read: if isStudent();
+      allow write: if isAdmin() && promoOrEventCover();
+    }
+
+    // Historias de 24 horas: solo la autora sube en su carpeta.
+    match /stories/{uid}/{file} {
+      allow read: if isStudent();
+      allow write: if isStudent() && request.auth.uid == uid
+        && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+    }
+
+    // Adjuntos de mensajes directos por conversación: lectura restringida únicamente a los participantes del chat.
+    match /dm/{chatId}/{uid}/{file} {
+      allow read: if isDirectChatParticipant(chatId);
+      allow write: if isStudent() && request.auth.uid == uid && matchesChatIdOwner(chatId) && dmAttachmentSizeAllowed();
+    }
+
+    // Respaldo legado para adjuntos DM antiguos sin chatId: restringido solo a su propietario.
+    match /dm/{uid}/{file} {
+      allow read: if isStudent() && request.auth.uid == uid;
+      allow write: if isStudent() && request.auth.uid == uid && dmAttachmentSizeAllowed();
+    }
+
+    // Multimedia del Chat Global del campus.
+    match /campus-chat/{file} {
+      allow read: if isStudent();
+      allow write: if isStudent()
+        && request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType.matches('(image|audio)/.*');
+    }
+  }
+}

@@ -1,0 +1,82 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# Remotion video project
+videos/node_modules/
+videos/out/
+
+# Variables locales
+.env
+functions/node_modules/
+functions/lib/
+dist/
+
+# Claude Code (local settings)
+.claude/
+
+# Netlify local link state
+.netlify/
+
+# Temporary audit probes/evidence & Wrangler local cache
+tmp/
+.wrangler/
+
+# Local media, commercial videos, audio and archives (keep local only)
+videos/
+files/
+files.zip
+audio/
+scripts/generate_minimalist_logo.py
+
+# Internal security audits, pitch scripts, academic PDFs & live worker config
+docs/AUDITORIA-SENIOR-FLASHLY.md
+docs/REAUDITORIA-FLASHLY.md
+docs/GUION-DEMOSTRACION-TECNICA.md
+docs/GUION-FLASHLY-7-MINUTOS.md
+docs/EVIDENCIAS.md
+docs/ESPECIFICACIONES_PRODUCTO_V2.md
+docs/Flashly_v0.4.0_Documentacion_RA.pdf
+docs/Flashly_v0.4.0_Documentacion_RA_completa.pdf
+Flashly_Contexto_Comerciales.md
+workers/media-cleanup/wrangler.toml

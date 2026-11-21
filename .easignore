@@ -1,0 +1,74 @@
+# Dependencies
+node_modules
+node_modules/**
+
+# Git
+.git
+.git/**
+
+# Expo & Metro
+.expo
+.expo/**
+dist
+dist/**
+web-build
+web-build/**
+expo-env.d.ts
+.metro-health-check*
+
+# Native
+.kotlin
+.kotlin/**
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+ios
+ios/**
+android
+android/**
+
+# Debug & local
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+example
+.env
+
+# Large archives & media files
+*.zip
+*.tar.gz
+*.pdf
+*.mp4
+*.webm
+*.mov
+*.wav
+*.mp3
+
+# Non-app subdirectories
+videos
+videos/**
+functions
+functions/**
+files
+files/**
+docs
+docs/**
+audio
+audio/**
+scratch
+scratch/**
+__tests__
+__tests__/**
+test-support
+test-support/**
+.claude
+.claude/**
+.gemini
+.gemini/**

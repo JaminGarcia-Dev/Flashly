@@ -1,0 +1,392 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Alumnos (@alumnos.utsv.edu.mx) y maestros (@utsv.edu.mx) verificados.
+    function isStudent() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email.matches('.*@alumnos[.]utsv[.]edu[.]mx$')
+            || request.auth.token.email.matches('.*@utsv[.]edu[.]mx$'));
+    }
+
+    function isAdmin() {
+      return isStudent()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true;
+    }
+
+    function publishedIn(day) {
+      return exists(/databases/$(database)/documents/moments/$(day + '_' + request.auth.uid));
+    }
+
+    function isHttpsUrl(value) {
+      return value is string && value.matches('^https://.*') && value.size() < 600;
+    }
+
+    // Campo opcional: puede faltar, ser null o cumplir la condición.
+    function optionalHttps(data, key) {
+      return !(key in data) || data[key] == null || isHttpsUrl(data[key]);
+    }
+
+    function optionalText(data, key, max) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= max);
+    }
+
+    match /users/{uid} {
+      function validProfile(d) {
+        return d.keys().hasOnly([
+            'name', 'group', 'email', 'createdAt', 'bio', 'photoUrl', 'following', 'isAdmin',
+            'termsAcceptedAt', 'termsVersion',
+            'avatarFrame', 'bannerTheme', 'moodStatus', 'career', 'semester', 'featuredBadge',
+            'favoriteReaction', 'profileNote', 'profileNoteUpdatedAt', 'profileSong', 'socialLinks',
+            'pinnedMoments', 'interests', 'cardStyle', 'showStreakBuddy', 'publishedDays', 'expoPushToken'
+          ])
+          && d.name is string && d.name.size() <= 60
+          && optionalText(d, 'group', 40)
+          && optionalText(d, 'bio', 120)
+          && optionalHttps(d, 'photoUrl')
+          && optionalText(d, 'termsVersion', 20)
+          && optionalText(d, 'avatarFrame', 30)
+          && optionalText(d, 'bannerTheme', 30)
+          && optionalText(d, 'moodStatus', 40)
+          && optionalText(d, 'career', 40)
+          && optionalText(d, 'semester', 20)
+          && optionalText(d, 'featuredBadge', 40)
+          && optionalText(d, 'favoriteReaction', 16)
+          && optionalText(d, 'profileNote', 60)
+          && (!('profileNoteUpdatedAt' in d) || d.profileNoteUpdatedAt == null || d.profileNoteUpdatedAt is number)
+          && optionalText(d, 'profileSong', 240)
+          && (!('socialLinks' in d) || d.socialLinks == null || (
+            d.socialLinks is map
+            && d.socialLinks.keys().hasOnly(['instagram', 'tiktok', 'x'])
+            && optionalText(d.socialLinks, 'instagram', 120)
+            && optionalText(d.socialLinks, 'tiktok', 120)
+            && optionalText(d.socialLinks, 'x', 120)
+          ))
+          && (!('pinnedMoments' in d) || (d.pinnedMoments is list && d.pinnedMoments.size() <= 3))
+          && (!('interests' in d) || (d.interests is list && d.interests.size() <= 5))
+          && optionalText(d, 'cardStyle', 30)
+          && (!('showStreakBuddy' in d) || d.showStreakBuddy is bool)
+          && (!('publishedDays' in d) || (d.publishedDays is list && d.publishedDays.size() <= 90))
+          && optionalText(d, 'expoPushToken', 200)
+          && (!('following' in d) || (d.following is list && d.following.size() <= 1000));
+      }
+
+      // Tu propio perfil siempre se puede leer (también antes de verificar el correo).
+      allow read: if isStudent() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && validProfile(request.resource.data)
+        && !('isAdmin' in request.resource.data)
+        && !('expoPushToken' in request.resource.data);
+      // Nadie puede darse permisos de admin ni cambiar su correo; permite limpiar email/expoPushToken hacia /private.
+      allow update: if signedIn() && request.auth.uid == uid
+        && validProfile(request.resource.data)
+        && request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false)
+        && (!('email' in request.resource.data) || request.resource.data.email == resource.data.get('email', ''));
+      allow delete: if signedIn() && request.auth.uid == uid;
+
+      // Subcolección estrictamente privada: solo la dueña o Cloud Functions (Admin SDK).
+      match /private/{docId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+
+      // Usuarios bloqueados: solo el titular lee y gestiona su lista; las reglas de DMs verifican existencia.
+      match /blocks/{targetUid} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /moments/{momentId} {
+      // Cada quien puede consultar si ya publicó (su propio documento).
+      // Para ver los demás hay que haber publicado en la misma ventana: "si no publicas, no ves".
+      allow get: if isStudent()
+        && (momentId.matches('^[0-9-]+_' + request.auth.uid + '$') || publishedIn(resource.data.windowId));
+      allow list: if isStudent() && publishedIn(resource.data.windowId);
+
+      // Una publicación por día: el id siempre es dia_usuario.
+      allow create: if isStudent()
+        && momentId == request.resource.data.windowId + '_' + request.auth.uid
+        && request.resource.data.windowId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 80
+        && request.resource.data.likes.size() == 0
+        && isHttpsUrl(request.resource.data.backUrl)
+        && isHttpsUrl(request.resource.data.frontUrl)
+        && optionalHttps(request.resource.data, 'authorPhoto')
+        && request.resource.data.createdAt == request.time;
+
+      // De una publicación ajena solo se puede cambiar la reacción del propio usuario y likes.
+      allow update: if isStudent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'reactions'])
+        && (
+          !('reactions' in request.resource.data)
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reactions'])
+          || (!('reactions' in resource.data)
+              ? request.resource.data.reactions.keys().hasOnly([request.auth.uid])
+              : request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([request.auth.uid]))
+        );
+
+      // La autora o un admin (moderación) pueden borrarla.
+      allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow read: if isStudent();
+        allow create: if isStudent()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 200
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isStudent() && (
+          resource.data.authorId == request.auth.uid
+          || get(/databases/$(database)/documents/moments/$(momentId)).data.authorId == request.auth.uid
+          || isAdmin()
+        );
+      }
+    }
+
+    match /windows/{day} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if isStudent()
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.kind in ['moment', 'message', 'story']
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.size() > 0
+        && request.resource.data.targetId.size() <= 120
+        && request.resource.data.authorId is string
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Eventos y anuncios escolares del campus: solo crear o borrar (nunca editar).
+    match /events/{eventId} {
+      function validEvent(d) {
+        return d.keys().hasOnly([
+            'title', 'description', 'location', 'imageUrl', 'imageAspect', 'imageFit', 'kind',
+            'isPermanent', 'startsAt', 'endsAt', 'createdBy', 'createdAt'
+          ])
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+          && optionalText(d, 'description', 280)
+          && optionalText(d, 'location', 40)
+          && optionalHttps(d, 'imageUrl')
+          && (!('imageAspect' in d) || d.imageAspect == null || (d.imageAspect is number && d.imageAspect >= 0.3 && d.imageAspect <= 3.0))
+          && (!('imageFit' in d) || d.imageFit == null || d.imageFit in ['cover', 'contain'])
+          && (!('kind' in d) || d.kind in ['evento', 'aviso'])
+          && (!('isPermanent' in d) || d.isPermanent is bool)
+          && d.startsAt is timestamp && d.endsAt is timestamp && d.endsAt > d.startsAt
+          && d.createdBy == request.auth.uid;
+      }
+
+      allow read: if isStudent();
+      allow create: if isAdmin() && validEvent(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Convenios y promociones escolares: solo crear o borrar (nunca editar).
+    match /promotions/{promoId} {
+      function validPromotion(d) {
+        return (
+          d.keys().hasOnly(['hiddenDefault', 'createdBy', 'createdAt'])
+          && d.hiddenDefault == true
+          && d.createdBy == request.auth.uid
+        ) || (
+          d.keys().hasOnly([
+            'businessName', 'title', 'description', 'discountBadge', 'category',
+            'location', 'imageUrl', 'imageAspect', 'imageFit', 'couponCode', 'isPlusExclusive',
+            'isPermanent', 'validUntil', 'expiresAt', 'createdBy', 'createdAt'
+          ])
+          && d.businessName is string && d.businessName.size() >= 2 && d.businessName.size() <= 60
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+          && d.description is string && d.description.size() >= 1 && d.description.size() <= 280
+          && d.discountBadge is string && d.discountBadge.size() >= 1 && d.discountBadge.size() <= 24
+          && d.category in ['comida', 'papeleria', 'transporte', 'tecnologia', 'salud']
+          && d.location is string && d.location.size() >= 1 && d.location.size() <= 60
+          && optionalHttps(d, 'imageUrl')
+          && (!('imageAspect' in d) || d.imageAspect == null || (d.imageAspect is number && d.imageAspect >= 0.3 && d.imageAspect <= 3.0))
+          && (!('imageFit' in d) || d.imageFit == null || d.imageFit in ['cover', 'contain'])
+          && d.couponCode is string && d.couponCode.size() >= 2 && d.couponCode.size() <= 24
+          && d.isPlusExclusive is bool
+          && d.isPermanent is bool
+          && d.validUntil is string && d.validUntil.size() <= 40
+          && (!('expiresAt' in d) || d.expiresAt == null || d.expiresAt is timestamp)
+          && d.createdBy == request.auth.uid
+        );
+      }
+
+      allow read: if isStudent();
+      allow create: if isAdmin() && validPromotion(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Chat del campus: alumnos y maestros verificados; cada quien borra lo suyo y los admins moderan.
+    match /campusChat/{msgId} {
+      allow read: if isStudent();
+      allow create: if isStudent()
+        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorPhoto', 'text', 'createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 60
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && optionalHttps(request.resource.data, 'authorPhoto')
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
+    }
+
+    // Historias de 24 horas: visibles para estudiantes verificados.
+    match /stories/{storyId} {
+      allow read: if isStudent();
+      allow create: if isStudent()
+        && request.resource.data.authorId == request.auth.uid
+        && isHttpsUrl(request.resource.data.mediaUri)
+        && optionalText(request.resource.data, 'caption', 140)
+        && optionalHttps(request.resource.data, 'authorAvatar')
+        && request.resource.data.createdAt == request.time;
+      allow update: if isStudent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'reactions', 'commentsCount'])
+        && (
+          !('reactions' in request.resource.data)
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reactions'])
+          || (!('reactions' in resource.data)
+              ? request.resource.data.reactions.keys().hasOnly([request.auth.uid])
+              : request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([request.auth.uid]))
+        )
+        && (!('commentsCount' in request.resource.data) || (request.resource.data.commentsCount is int && request.resource.data.commentsCount >= 0 && request.resource.data.commentsCount <= 2000));
+      allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow read: if isStudent();
+        allow create: if isStudent()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 200
+          && optionalHttps(request.resource.data, 'authorAvatar')
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isStudent() && (
+          resource.data.authorId == request.auth.uid
+          || get(/databases/$(database)/documents/stories/$(storyId)).data.authorId == request.auth.uid
+          || isAdmin()
+        );
+      }
+    }
+
+    // Notificaciones: solo el destinatario lee sus notificaciones directas; solo admins emiten anuncios globales.
+    match /notifications/{notifId} {
+      allow read: if isStudent()
+        && (resource.data.recipientId == request.auth.uid || resource.data.recipientId == null || isAdmin());
+      allow create: if isStudent()
+        && request.resource.data.actorId == request.auth.uid
+        && request.resource.data.kind in ['story_reaction', 'story_comment', 'moment_reaction', 'moment_comment', 'academic_post', 'announcement']
+        && (request.resource.data.kind != 'announcement' || isAdmin())
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 260
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    // Apoyo escolar UTSV: publicaciones y respuestas persistentes.
+    match /academicPosts/{postId} {
+      allow read: if isStudent();
+      allow create: if isStudent()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 600
+        && request.resource.data.createdAt == request.time;
+      allow update: if isStudent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'commentsCount', 'solved'])
+        && (!('solved' in request.resource.data)
+            || request.resource.data.solved == resource.data.get('solved', false)
+            || resource.data.authorId == request.auth.uid
+            || isAdmin());
+      allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow read: if isStudent();
+        allow create: if isStudent()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 300
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isStudent() && (
+          resource.data.authorId == request.auth.uid
+          || get(/databases/$(database)/documents/academicPosts/$(postId)).data.authorId == request.auth.uid
+          || isAdmin()
+        );
+      }
+    }
+
+    // Chats privados 1 a 1: 2 participantes inmutables emparejados por chatId; solo ellos leen y el emisor edita/borra lo suyo.
+    match /directChats/{chatId} {
+      function validChatParticipants(p) {
+        return p is list
+          && p.size() == 2
+          && p[0] is string && p[1] is string
+          && p[0] != p[1]
+          && request.auth.uid in p
+          && (chatId == p[0] + '_' + p[1] || chatId == p[1] + '_' + p[0]);
+      }
+
+      allow read: if isStudent() && request.auth.uid in resource.data.participants;
+      allow create: if isStudent() && validChatParticipants(request.resource.data.participants);
+      allow update: if isStudent()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
+
+      match /messages/{msgId} {
+        function chatDoc() {
+          return get(/databases/$(database)/documents/directChats/$(chatId)).data;
+        }
+        function chatDocAfter() {
+          return getAfter(/databases/$(database)/documents/directChats/$(chatId)).data;
+        }
+        function isParticipant() {
+          return request.auth.uid in chatDoc().participants;
+        }
+        function isParticipantAfter() {
+          return request.auth.uid in chatDocAfter().participants;
+        }
+        allow read: if isStudent() && isParticipant();
+        allow create: if isStudent()
+          && isParticipantAfter()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.receiverId in chatDocAfter().participants
+          && request.resource.data.receiverId != request.auth.uid
+          && !exists(/databases/$(database)/documents/users/$(request.resource.data.receiverId)/blocks/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocks/$(request.resource.data.receiverId))
+          && request.resource.data.mediaType in ['text', 'image', 'audio', 'video', 'document', 'stamp']
+          && optionalText(request.resource.data, 'text', 2000)
+          && optionalHttps(request.resource.data, 'mediaUrl')
+          && request.resource.data.createdAt == request.time;
+        allow update: if isStudent()
+          && isParticipant()
+          && resource.data.senderId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'isEdited', 'isDeleted'])
+          && optionalText(request.resource.data, 'text', 2000);
+        allow delete: if isStudent() && isParticipant() && resource.data.senderId == request.auth.uid;
+      }
+    }
+  }
+}

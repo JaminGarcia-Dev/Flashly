@@ -1,0 +1,15 @@
+# Copia este archivo como `wrangler.toml` (ignorado por Git) y completa tus valores reales.
+# Los secretos CLOUDINARY_API_KEY y CLOUDINARY_API_SECRET se cargan con `npx wrangler secret put`.
+
+name = "flashly-media-cleanup"
+main = "index.ts"
+compatibility_date = "2026-04-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "your-firebase-project-id"
+CLOUDINARY_CLOUD_NAME = "your-cloudinary-cloud-name"
+ALLOWED_ORIGIN = "https://your-flashly-domain.pages.dev"
+
+[triggers]
+# Purga automática cada hora de fotos/historias temporales en Cloudinary mayores a 24 h.
+crons = ["0 * * * *"]
