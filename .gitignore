@@ -58,8 +58,10 @@ dist/
 # Netlify local link state
 .netlify/
 
-# Temporary audit probes/evidence & Wrangler local cache
+# Temporary audit probes/evidence, coverage & Wrangler local cache
 tmp/
+coverage/
+presentation/out-check/
 .wrangler/
 
 # Local media, commercial videos, audio and archives (keep local only)

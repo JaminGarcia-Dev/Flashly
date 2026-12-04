@@ -61,6 +61,7 @@ Sin configurar variables de entorno, la app arranca en **modo demostración aisl
 
 ## Documentación técnica
 
+- [Contexto completo del proyecto y guía de instalación](CONTEXTO-FLASHLY.md)
 - [Arquitectura, patrones y principios SOLID](docs/ARQUITECTURA.md)
 - [Plan y esquema de pruebas](docs/PRUEBAS.md)
 - [Hoja de ruta](docs/HOJA-DE-RUTA.md)

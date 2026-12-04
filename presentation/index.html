@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashly · Presentación de Proyecto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06070B;
+      --bg-deep: #030407;
+      --surface: #10121A;
+      --surface-alt: #161924;
+      --surface-glass: rgba(16, 18, 26, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --volt: #D4FF00;
+      --volt-dim: rgba(212, 255, 0, 0.13);
+      --volt-glow: rgba(212, 255, 0, 0.28);
+      --allow: #10B981;
+      --allow-bg: rgba(16, 185, 129, 0.14);
+      --cloud: #38BDF8;
+      --cloud-bg: rgba(56, 189, 248, 0.14);
+      --violet: #A78BFA;
+      --violet-bg: rgba(167, 139, 250, 0.14);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --coral: #FF4D6D;
+      --coral-bg: rgba(255, 77, 109, 0.14);
+      --text: #F8FAFC;
+      --text-2: #CBD5E1;
+      --text-3: #94A3B8;
+      --text-dim: #64748B;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #020305;
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Viewport wrapper that centers & scales the 1440x810 (16:9) stage cleanly on any screen */
+    .viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0D1018 0%, #020305 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: 1440px;
+      height: 810px;
+      background: var(--bg);
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+    }
+
+    /* Atmospheric subtle background mesh & blueprint grid shared across slides */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(212, 255, 0, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(56, 189, 248, 0.09) 0%, transparent 44%),
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Persistent thin top bar */
+    .top-chrome {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      padding: 0 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 7, 11, 0.82);
+      z-index: 20;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mini-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-mini-name {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-mini-sep { color: var(--text-dim); font-size: 13px; }
+    .brand-mini-section {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-3);
+      letter-spacing: 0.03em;
+    }
+
+    .progress-segments {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 440px;
+    }
+    .prog-seg {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.11);
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+    .prog-seg:hover { transform: scaleY(1.6); background: rgba(255,255,255,0.35); }
+    .prog-seg.done { background: rgba(248, 250, 252, 0.45); }
+    .prog-seg.current { background: var(--volt); box-shadow: 0 0 12px var(--volt-glow); }
+
+    .chrome-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+    .chrome-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-weight: 600;
+    }
+
+    /* Slide container */
+    .slide {
+      position: absolute;
+      inset: 54px 0 0 0;
+      padding: 34px 52px 44px 52px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2;
+    }
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Stagger entrance inside active slide */
+    .slide.active .stagger {
+      animation: fadeRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .slide.active .stagger:nth-child(1) { animation-delay: 0.04s; }
+    .slide.active .stagger:nth-child(2) { animation-delay: 0.10s; }
+    .slide.active .stagger:nth-child(3) { animation-delay: 0.16s; }
+    .slide.active .stagger:nth-child(4) { animation-delay: 0.22s; }
+    .slide.active .stagger:nth-child(5) { animation-delay: 0.28s; }
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Header helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--volt);
+      margin-bottom: 10px;
+    }
+    .eyebrow-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--volt);
+    }
+    .eyebrow.cloud { color: var(--cloud); }
+    .eyebrow.cloud .eyebrow-dot { background: var(--cloud); }
+    .eyebrow.allow { color: var(--allow); }
+    .eyebrow.allow .eyebrow-dot { background: var(--allow); }
+    .eyebrow.amber { color: var(--amber); }
+    .eyebrow.amber .eyebrow-dot { background: var(--amber); }
+    .eyebrow.violet { color: var(--violet); }
+    .eyebrow.violet .eyebrow-dot { background: var(--violet); }
+    .eyebrow.coral { color: var(--coral); }
+    .eyebrow.coral .eyebrow-dot { background: var(--coral); }
+
+    h1.hero-title {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.03;
+      color: var(--text);
+    }
+    h2.slide-h2 {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.08;
+      color: var(--text);
+    }
+    .accent { color: var(--volt); }
+    .lead {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--text-2);
+      max-width: 660px;
+    }
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+    }
+    .chip.volt { background: var(--volt-dim); border-color: rgba(212,255,0,0.42); color: var(--volt); }
+    .chip.allow { background: var(--allow-bg); border-color: rgba(16,185,129,0.42); color: var(--allow); }
+    .chip.cloud { background: var(--cloud-bg); border-color: rgba(56,189,248,0.42); color: var(--cloud); }
+    .chip.amber { background: var(--amber-bg); border-color: rgba(245,158,11,0.42); color: var(--amber); }
+    .chip.violet { background: var(--violet-bg); border-color: rgba(167,139,250,0.42); color: var(--violet); }
+
+    /* Neutral modern smartphone frame (Android/PWA friendly, crisp studio bezel, 100% real aspect ratio 390:844) */
+    .phone-wrap {
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-frame {
+      position: relative;
+      width: 266px;
+      height: 562px;
+      border-radius: 34px;
+      padding: 8px;
+      background: linear-gradient(155deg, #2E3240 0%, #11131B 52%, #1D202C 100%);
+      box-shadow: 0 28px 66px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+    .phone-frame.md { width: 244px; height: 518px; border-radius: 30px; padding: 7px; }
+    .phone-frame.sm { width: 214px; height: 454px; border-radius: 26px; padding: 6px; }
+    .phone-frame.hero-main { width: 256px; height: 540px; }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+    .phone-frame.md .phone-screen { border-radius: 23px; }
+    .phone-frame.sm .phone-screen { border-radius: 20px; }
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .phone-caption {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      letter-spacing: 0.03em;
+    }
+
+    /* Numbered callout pins placed directly on real screenshots */
+    .pin {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--volt);
+      color: #06070B;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 4px rgba(6, 7, 11, 0.85), 0 0 20px rgba(212, 255, 0, 0.55);
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pin:hover, .pin.lit {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 4px rgba(6, 7, 11, 0.9), 0 0 28px rgba(212, 255, 0, 0.85);
+    }
+
+    /* Clean feature/callout cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+    }
+    .card.callout-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .card.callout-card:hover, .card.callout-card.lit {
+      border-color: rgba(212, 255, 0, 0.55);
+      background: #141714;
+      transform: translateX(4px);
+    }
+    .callout-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--volt-dim);
+      border: 1px solid rgba(212, 255, 0, 0.45);
+      color: var(--volt);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.2;
+    }
+    .card p {
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--text-2);
+    }
+    .card .mono-note {
+      margin-top: 7px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    /* Layouts */
+    .grid-2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .split-phone-left {
+      flex: 1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .split-phones-2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .phones-pair {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    /* Hero Slide 1 special fan showcase */
+    .hero-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-phones {
+      position: relative;
+      height: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-phones .p-left {
+      position: absolute;
+      left: 6px;
+      top: 52px;
+      transform: rotate(-7deg);
+      opacity: 0.92;
+      z-index: 1;
+    }
+    .hero-phones .p-right {
+      position: absolute;
+      right: 6px;
+      top: 52px;
+      transform: rotate(7deg);
+      opacity: 0.92;
+      z-index: 1;
+    }
+    .hero-phones .p-center {
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.85), 0 0 55px rgba(212, 255, 0, 0.14);
+      border-radius: 34px;
+    }
+
+    /* Problem / Mechanics cards */
+    .pain-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .icon-box {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box.volt { background: var(--volt-dim); color: var(--volt); border: 1px solid rgba(212,255,0,0.35); }
+    .icon-box.coral { background: var(--coral-bg); color: var(--coral); border: 1px solid rgba(255,77,109,0.35); }
+    .icon-box.cloud { background: var(--cloud-bg); color: var(--cloud); border: 1px solid rgba(56,189,248,0.35); }
+    .icon-box.allow { background: var(--allow-bg); color: var(--allow); border: 1px solid rgba(16,185,129,0.35); }
+    .icon-box.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+    .icon-box.violet { background: var(--violet-bg); color: var(--violet); border: 1px solid rgba(167,139,250,0.35); }
+
+    .bridge-banner {
+      margin-top: 20px;
+      padding: 18px 24px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(212,255,0,0.12) 0%, rgba(16,185,129,0.08) 100%);
+      border: 1px solid rgba(212,255,0,0.38);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Step pill timeline (Slide 3) */
+    .loop-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .loop-step.featured {
+      border-color: rgba(212,255,0,0.45);
+      background: linear-gradient(135deg, rgba(212,255,0,0.09), rgba(16,18,26,0.95));
+    }
+
+    /* Architecture & Metrics (Slide 11) */
+    .arch-layer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .arch-layer-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .arch-layer-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+    .metric-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Clean SVG Bar Chart rows */
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.07);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-before {
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      background: rgba(148, 163, 184, 0.34);
+      border-radius: 99px;
+    }
+    .bar-after {
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      border-radius: 99px;
+    }
+
+    /* Pricing & Business slides */
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+    .tier-card.featured {
+      border-color: rgba(212, 255, 0, 0.58);
+      background: linear-gradient(165deg, rgba(212, 255, 0, 0.08) 0%, #11131B 48%);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 32px rgba(212, 255, 0, 0.10);
+    }
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .tier-period {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 3px;
+    }
+    .tier-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.8px;
+      line-height: 1.38;
+      color: var(--text-2);
+    }
+    .tier-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .b2b-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .b2b-row {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .b2b-row.hi {
+      border-color: rgba(212, 255, 0, 0.45);
+      background: linear-gradient(135deg, rgba(212, 255, 0, 0.07), #090B11);
+    }
+    .b2b-row.hi-cloud {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.07), #090B11);
+    }
+    .b2b-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .b2b-name {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .b2b-price {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b2b-desc {
+      font-size: 12.8px;
+      line-height: 1.42;
+      color: var(--text-2);
+    }
+    .b2b-meta {
+      font-family: var(--font-mono);
+      font-size: 10.8px;
+      color: var(--text-3);
+    }
+
+    /* Interactive Presenter Controls (hidden on print) */
+    .deck-controls {
+      position: fixed;
+      bottom: 18px;
+      right: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.09); color: #FFF; }
+    .ctrl-btn.on { background: var(--volt-dim); color: var(--volt); border-color: rgba(212,255,0,0.45); }
+    .ctrl-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Speaker Notes Drawer (toggle with N) */
+    .notes-drawer {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      width: 560px;
+      max-width: calc(100vw - 360px);
+      background: rgba(10, 12, 18, 0.94);
+      border: 1px solid rgba(212, 255, 0, 0.38);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(14px);
+      z-index: 100;
+      display: none;
+    }
+    .notes-drawer.open { display: block; }
+    .notes-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--volt);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .notes-text {
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--text-2);
+    }
+
+    /* Slide Index Modal (toggle with G) */
+    .grid-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 7, 0.92);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .grid-modal.open { display: flex; }
+    .grid-modal-box {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px 30px;
+    }
+    .index-items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .index-item {
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .index-item:hover, .index-item.current {
+      border-color: var(--volt);
+      transform: translateY(-2px);
+    }
+    .index-item-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--volt);
+    }
+    .index-item-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    /* Exact 16:9 PDF Print Export Mode */
+    @page {
+      size: 1440px 810px;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        width: 1440px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--bg) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .viewport {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+      }
+      .stage {
+        width: 1440px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .stage::before, .top-chrome, .deck-controls, .notes-drawer, .grid-modal {
+        display: none !important;
+      }
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        width: 1440px !important;
+        height: 810px !important;
+        padding: 58px 52px 44px 52px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        background:
+          radial-gradient(circle at 14% 12%, rgba(212, 255, 0, 0.09) 0%, transparent 42%),
+          radial-gradient(circle at 88% 86%, rgba(56, 189, 248, 0.09) 0%, transparent 44%),
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          #06070B !important;
+        background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px, 100% 100% !important;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .slide .stagger { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+      <!-- Persistent Top Chrome -->
+      <header class="top-chrome">
+        <div class="brand-mini">
+          <div class="brand-mini-mark">
+            <svg width="17" height="17" viewBox="128 128 768 768" fill="none">
+              <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+            </svg>
+          </div>
+          <span class="brand-mini-name">Flashly</span>
+          <span class="brand-mini-sep">/</span>
+          <span class="brand-mini-section" id="chromeSection">01 · Presentación</span>
+        </div>
+        <div class="progress-segments" id="progressBar"></div>
+        <div class="chrome-right">
+          <span class="chrome-pill">PILOTO UTSV · v0.4.0</span>
+          <span id="chromeCounter">01 / 15</span>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           SLIDE 01 · PORTADA HERO + ABANICO DE CAPTURAS REALES
+           ========================================================= -->
+      <section class="slide active" data-title="Portada · Qué es Flashly" data-notes="Abre directo con energía: Flashly es la plataforma social y académica en tiempo real creada para la comunidad universitaria, con piloto inicial en la UTSV. Señala que las tres pantallas a la derecha son capturas reales de la aplicación funcionando hoy en Android APK y Web PWA.">
+        <div class="hero-grid">
+          <div class="stack" style="gap: 20px;">
+            <div class="stagger" style="display: flex; align-items: center; gap: 14px;">
+              <div style="width: 54px; height: 54px; border-radius: 16px; background: var(--surface-alt); border: 1.5px solid rgba(212,255,0,0.55); box-shadow: 0 0 34px var(--volt-glow); display: flex; align-items: center; justify-content: center;">
+                <svg width="34" height="34" viewBox="128 128 768 768" fill="none">
+                  <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+                </svg>
+              </div>
+              <div class="eyebrow" style="margin: 0;"><span class="eyebrow-dot"></span> PRESENTACIÓN DE PROYECTO · EXPLAINER</div>
+            </div>
+
+            <h1 class="hero-title stagger">Flashly.<br><span class="accent">Haz que tu campus pase.</span></h1>
+
+            <p class="lead stagger">
+              La red social privada y plataforma de apoyo académico en tiempo real diseñada exclusivamente para la comunidad universitaria — con piloto inicial en la <strong>UTSV</strong>.
+            </p>
+
+            <div class="badge-row stagger" style="flex-wrap: wrap;">
+              <span class="chip volt">Cámara Dual · 2 min</span>
+              <span class="chip allow">Solo correos verificados</span>
+              <span class="chip cloud">Android APK + Web PWA</span>
+              <span class="chip">Modo Demo en vivo (/demo)</span>
+            </div>
+
+            <div class="stagger" style="margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; max-width: 580px;">
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--text);">José Jamin Garcia Garcia</div>
+                <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3);">@JaminGarcia-Dev · Clean Architecture · v0.4.0</div>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--volt);">
+                Capturas reales de la app →
+              </div>
+            </div>
+          </div>
+
+          <!-- Abanico real de 3 pantallas -->
+          <div class="hero-phones stagger">
+            <div class="phone-frame sm p-left">
+              <div class="phone-screen"><img src="assets/screens/04_descubrir.png" alt="Pantalla Descubrir UTSV" /></div>
+            </div>
+            <div class="phone-frame hero-main p-center">
+              <div class="phone-screen"><img src="assets/screens/02_hoy.png" alt="Pantalla principal Hoy de Flashly" /></div>
+            </div>
+            <div class="phone-frame sm p-right">
+              <div class="phone-screen"><img src="assets/screens/10_perfil.png" alt="Pantalla Perfil de estudiante" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 02 · EL PROBLEMA (PAS)
+           ========================================================= -->
+      <section class="slide" data-title="El Problema · Por qué existe" data-notes="Antes de enseñar pantallas, alinea a la audiencia con el dolor real: hoy un estudiante depende de redes públicas llenas de ruido, grupos de chat donde las dudas académicas se pierden y carteles físicos que nadie ve. Flashly nace para unir todo eso en un solo espacio privado de la universidad.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow coral"><span class="eyebrow-dot"></span> 01 · EL PROBLEMA</div>
+            <h2 class="slide-h2">Todos los días pasan cosas en el campus.<br><span style="color: var(--text-3);">Y la comunidad sigue desconectada.</span></h2>
+          </div>
+          <span class="chip">DIAGNÓSTICO UNIVERSITARIO</span>
+        </div>
+
+        <div class="grid-3 stagger" style="flex: 1; align-items: stretch;">
+          <div class="pain-card">
+            <div class="icon-box coral">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </div>
+            <h3 style="font-family: var(--font-display); font-size: 21px;">Redes públicas con ruido y cuentas ajenas</h3>
+            <p style="font-size: 15px; line-height: 1.55; color: var(--text-2);">
+              Las plataformas tradicionales priorizan filtros, algoritmos virales y perfiles anónimos. No existe un entorno verificado donde sepas que realmente hablas con compañeros de tu universidad.
+            </p>
+            <div class="mono-note" style="margin-top: auto; color: var(--coral);">Sin verificación institucional ni pertenencia</div>
+          </div>
+
+          <div class="pain-card">
+            <div class="icon-box amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 style="font-family: var(--font-display); font-size: 21px;">Colaboración académica dispersa</h3>
+            <p style="font-size: 15px; line-height: 1.55; color: var(--text-2);">
+              Cuando buscas equipo para Integradora o tienes una duda de laboratorio, las preguntas se hunden en decenas de grupos informales de WhatsApp sin orden por carrera ni seguimiento.
+            </p>
+            <div class="mono-note" style="margin-top: auto; color: var(--amber);">Dudas perdidas · Sin historial por materia</div>
+          </div>
+
+          <div class="pain-card">
+            <div class="icon-box cloud">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3 style="font-family: var(--font-display); font-size: 21px;">Avisos, eventos y convenios regados</h3>
+            <p style="font-size: 15px; line-height: 1.55; color: var(--text-2);">
+              Torneos, exposiciones, avisos escolares y descuentos locales en cafeterías o papelerías pasan desapercibidos entre volantes y páginas sueltas sin recordatorios oportunos.
+            </p>
+            <div class="mono-note" style="margin-top: auto; color: var(--cloud);">Baja visibilidad · Cero centralización</div>
+          </div>
+        </div>
+
+        <div class="bridge-banner stagger">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--volt); letter-spacing: 0.06em;">LA OPORTUNIDAD</div>
+            <div style="font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-top: 3px;">
+              Un solo espacio privado, espontáneo y útil: la vida social + la vida académica del campus juntas.
+            </div>
+          </div>
+          <span class="chip volt">Conoce la mecánica →</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 03 · QUÉ ES FLASHLY (MECÁNICA CENTRAL + CAPTURA REAL)
+           ========================================================= -->
+      <section class="slide" data-title="Qué es Flashly · La Mecánica" data-notes="Aquí vendes la mecánica diferenciadora en 30 segundos: una vez al día llega una alerta sorpresa a todo el campus al mismo tiempo. Tienes 2 minutos para compartir con cámara trasera y frontal. Y el candado social —reforzado en el servidor— hace que compartir el tuyo desbloquee el de tus compañeros. Señala la captura real del momento dual con PiP frontal, ubicación y reacciones.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> 02 · QUÉ ES FLASHLY</div>
+            <h2 class="slide-h2">Un mismo momento. <span class="accent">Todo tu campus.</span></h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip volt">Sin filtros ni poses</span>
+            <span class="chip allow">Contenido efímero 24 h</span>
+          </div>
+        </div>
+
+        <div class="split-phone-left">
+          <div class="phone-wrap stagger">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/screens/03_hoy_momentos.png" alt="Captura real de un momento dual en Flashly" />
+              </div>
+              <div class="pin" data-pair="s3-1" style="top: 124px; left: 96px;">1</div>
+              <div class="pin" data-pair="s3-2" style="top: 400px; left: 108px;">2</div>
+              <div class="pin" data-pair="s3-3" style="top: 424px; left: 168px;">3</div>
+            </div>
+            <div class="phone-caption">Captura real · Momento Dual en /today</div>
+          </div>
+
+          <div class="stack" style="gap: 13px;">
+            <div class="loop-step featured stagger">
+              <div class="icon-box volt">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div>
+                <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 3px;">1. Una alerta sorpresa diaria sincronizada</h3>
+                <p style="font-size: 14px; color: var(--text-2); line-height: 1.45;">
+                  Una vez al día, toda la comunidad recibe el mismo aviso y abre una ventana de <strong>2 minutos</strong> para capturar lo que está haciendo en ese instante (también permite publicar tarde, marcado como tardío).
+                </p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s3-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Captura con doble cámara (trasera + frontal)</h3>
+                <p>Muestra qué estás haciendo en el laboratorio, biblioteca o cafetería y tu reacción al mismo tiempo en ventana PiP — dos fotos comprimidas y subidas en paralelo.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s3-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Etiqueta de lugar sin rastreo GPS</h3>
+                <p>Cada estudiante elige el punto del campus donde está (ej. <em>Auditorio UTSV</em> o <em>Laboratorios</em>). Eso alimenta el radar del campus sin pedir geolocalización.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s3-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Comparte el tuyo para descubrir el de los demás</h3>
+                <p>La regla <em>«Para ver el de todos, comparte el tuyo»</em> se verifica en el servidor (<code style="font-family:var(--font-mono);color:var(--volt);">publishedIn(day)</code>). Reacciona, comenta y todo expira automáticamente en 24 h.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 04 · ACCESO INSTITUCIONAL Y MODO DEMO (01_login.png)
+           ========================================================= -->
+      <section class="slide" data-title="Acceso Verificado y Modo Demo" data-notes="Explica la entrada real de la aplicación. Destaca dos fortalezas enormes para una presentación de proyecto: primero, la seguridad desde el registro con correo institucional UTSV validado con Zod y Firebase Auth; segundo, el Modo Demo integrado que permite a cualquier evaluador o visitante probar toda la app al instante en memoria sin tocar la nube.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow cloud"><span class="eyebrow-dot"></span> 03 · IDENTIDAD Y ACCESO</div>
+            <h2 class="slide-h2">Comunidad verificada desde el primer toque</h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip allow">@alumnos.utsv.edu.mx</span>
+            <span class="chip volt">Modo Demo en memoria</span>
+          </div>
+        </div>
+
+        <div class="split-phone-left">
+          <div class="phone-wrap stagger">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/screens/01_login.png" alt="Pantalla real de acceso institucional de Flashly" />
+              </div>
+              <div class="pin" data-pair="s4-1" style="top: 156px; right: 20px;">1</div>
+              <div class="pin" data-pair="s4-2" style="top: 356px; right: 20px;">2</div>
+              <div class="pin" data-pair="s4-3" style="top: 458px; right: 20px;">3</div>
+            </div>
+            <div class="phone-caption">Captura real · /login (Entrada + Modo Demo)</div>
+          </div>
+
+          <div class="stack" style="gap: 15px;">
+            <div class="card callout-card stagger" data-pair="s4-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Modo Demo interactivo integrado (/demo)</h3>
+                <p>Cualquier profesor, jurado o visitante puede recorrer la experiencia completa con datos ficticios aislados en memoria local, sin crear cuentas ni guardar nada en la nube.</p>
+                <div class="mono-note">src/infrastructure/container.ts → demo-runtime.ts</div>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s4-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Filtro estricto de correo institucional</h3>
+                <p>Solo se aceptan correos de estudiantes (<code style="font-family:var(--font-mono);color:var(--cloud);">@alumnos.utsv.edu.mx</code>) y docentes (<code style="font-family:var(--font-mono);color:var(--cloud);">@utsv.edu.mx</code>). El esquema Zod autocompleta el dominio y las reglas de Firestore exigen <code style="font-family:var(--font-mono);color:var(--allow);">email_verified == true</code>.</p>
+                <div class="mono-note">Preparado como arquitectura multi-institución en src/domain/institution.ts</div>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s4-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Privacidad y transparencia desde el alta</h3>
+                <p>Enlace directo a Normas y Política de Privacidad, recuperación de contraseña y separación de datos sensibles: el correo y el token push se aíslan en <code style="font-family:var(--font-mono);color:var(--allow);">/users/{uid}/private/config</code>.</p>
+                <div class="mono-note">Nadie puede auto-asignarse rol de administrador en las reglas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 05 · PANTALLA HOY (02_hoy.png + 03_hoy_momentos.png)
+           ========================================================= -->
+      <section class="slide" data-title="Hoy · El Pulso del Campus" data-notes="Muestra la pantalla principal 'Hoy' en dos estados reales: arriba ves los avisos escolares oficiales, las historias y notas efímeras de 24 horas; al bajar aparece el feed de Momentos de hoy con el selector Todos / Siguiendo. Todo lo importante del día en un solo vistazo.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> 04 · PANTALLA PRINCIPAL «HOY»</div>
+            <h2 class="slide-h2">Avisos, notas 24 h y momentos en un solo flujo</h2>
+          </div>
+          <span class="chip volt">ACTUALIZACIÓN EN TIEMPO REAL · onSnapshot</span>
+        </div>
+
+        <div class="split-phones-2">
+          <div class="phones-pair stagger">
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/02_hoy.png" alt="Pantalla Hoy parte superior" /></div>
+                <div class="pin" data-pair="s5-1" style="top: 112px; right: 14px;">1</div>
+                <div class="pin" data-pair="s5-2" style="top: 202px; right: 14px;">2</div>
+                <div class="pin" data-pair="s5-3" style="top: 320px; right: 14px;">3</div>
+              </div>
+              <div class="phone-caption">Cabecera, avisos y notas 24 h</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/03_hoy_momentos.png" alt="Pantalla Hoy feed de momentos" /></div>
+              </div>
+              <div class="phone-caption">Feed de momentos duales</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 14px;">
+            <div class="card callout-card stagger" data-pair="s5-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Avisos y eventos escolares visibles al abrir</h3>
+                <p>Carrusel superior sincronizado con la misma fuente de Descubrir. Permite destacar avisos fijos de la universidad y próximos eventos sin perderse entre chats.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s5-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Historias y notas efímeras de 24 horas</h3>
+                <p>Frases cortas sobre el avatar (ej. <em>«Busco equipo»</em> o <em>«En Lab 2»</em>) e historias con foto o fondo que registran vistas, reacciones y comentarios en vivo.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s5-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Feed con filtro Todos / Siguiendo</h3>
+                <p>Al publicar tu Flash diario se desbloquea el listado completo del día. Alterna entre toda la comunidad universitaria o únicamente las personas que sigues.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 06 · DESCUBRIR Y RADAR SIN GPS (04 + 05)
+           ========================================================= -->
+      <section class="slide" data-title="Descubrir · Radar sin GPS" data-notes="Pasa a la pestaña Descubrir: aquí Flashly demuestra que es mucho más que fotos. Es el centro neurálgico del campus: acceso rápido al Chat en vivo, Apoyo Escolar, Convenios QR, Eventos y —muy importante para privacidad— el Radar de Lugares con Movimiento, que cuenta etiquetas de publicaciones sin usar GPS.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow cloud"><span class="eyebrow-dot"></span> 05 · DESCUBRIR EL CAMPUS</div>
+            <h2 class="slide-h2">Todo el ecosistema universitario, <span class="accent">sin rastrear tu GPS</span></h2>
+          </div>
+          <span class="chip allow">PRIVACIDAD: RADAR POR ETIQUETAS, SIN GPS</span>
+        </div>
+
+        <div class="split-phones-2">
+          <div class="phones-pair stagger">
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/04_descubrir.png" alt="Pantalla Descubrir UTSV" /></div>
+                <div class="pin" data-pair="s6-1" style="top: 130px; right: 14px;">1</div>
+                <div class="pin" data-pair="s6-2" style="top: 390px; right: 14px;">2</div>
+              </div>
+              <div class="phone-caption">Hub Descubrir UTSV</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/05_descubrir_radar.png" alt="Radar de lugares con movimiento" /></div>
+                <div class="pin" data-pair="s6-3" style="top: 245px; right: 14px;">3</div>
+              </div>
+              <div class="phone-caption">Lugares con movimiento</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 14px;">
+            <div class="card callout-card stagger" data-pair="s6-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Accesos directos a comunidad y servicios</h3>
+                <p>Un solo tablero conecta el <strong>Chat del Campus en vivo</strong>, <strong>Apoyo Escolar por carrera</strong>, <strong>Convenios locales con QR</strong> y el calendario oficial de eventos.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s6-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Eventos con recordatorio local en el teléfono</h3>
+                <p>Tarjetas visuales con fecha, sede y horarios. Cada estudiante puede programar recordatorios en su dispositivo antes de que empiece una feria, torneo o exposición.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s6-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Lugares con movimiento · Cero permisos de GPS</h3>
+                <p>Biblioteca, Cafetería, Cancha, Laboratorios, Aulas y Auditorio se ordenan contando las etiquetas voluntarias de los Flashes del día. Privacidad total de ubicación.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 07 · CHAT GLOBAL Y MENSAJERÍA DIRECTA (06 + 09)
+           ========================================================= -->
+      <section class="slide" data-title="Chat Global y DMs Seguros" data-notes="En esta diapositiva enseñas las dos conversaciones reales de la app: a la izquierda el Chat del Campus en vivo donde cualquiera verificado pregunta qué pasa en el momento; a la derecha un Mensaje Directo 1 a 1 real mostrando la protección de Solicitud de Mensaje (Aceptar/Rechazar) y el botón de bloqueo que también bloquea escrituras en las reglas del servidor.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow violet"><span class="eyebrow-dot"></span> 06 · COMUNICACIÓN EN TIEMPO REAL</div>
+            <h2 class="slide-h2">De la conversación del campus al chat privado seguro</h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip volt">Lote atómico writeBatch</span>
+            <span class="chip allow">Bloqueo bidireccional</span>
+          </div>
+        </div>
+
+        <div class="split-phones-2">
+          <div class="phones-pair stagger">
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/06_chat_global.png" alt="Chat del campus en vivo" /></div>
+                <div class="pin" data-pair="s7-1" style="top: 396px; right: 16px;">1</div>
+              </div>
+              <div class="phone-caption">Chat del Campus · En vivo</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/09_mensajes_dm.png" alt="Mensajería directa con solicitud y bloqueo" /></div>
+                <div class="pin" data-pair="s7-2" style="top: 132px; left: 14px;">2</div>
+                <div class="pin" data-pair="s7-3" style="top: 40px; right: 42px;">3</div>
+              </div>
+              <div class="phone-caption">DM 1 a 1 · Solicitud y control</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 14px;">
+            <div class="card callout-card stagger" data-pair="s7-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Chat Global verificado con multimedia</h3>
+                <p>Sala compartida para toda la universidad: texto, fotografías, notas de voz y <strong>FlashStamps</strong> sincronizados al instante, visibles en una ventana limpia de 24 horas.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s7-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Mensajes Directos sin compartir tu teléfono</h3>
+                <p>Las conversaciones nuevas llegan como <strong>Solicitud de mensaje</strong> (Aceptar / Rechazar). Soporta envío de fotos, audios, videos y documentos PDF para tareas o Integradora.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s7-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Consistencia atómica y bloqueo en servidor</h3>
+                <p>Cada mensaje y el resumen del chat se escriben juntos en un lote (<code style="font-family:var(--font-mono);color:var(--volt);">writeBatch</code>) con ID estable para reintentos. El bloqueo impide nuevos mensajes directamente en <strong>Firestore Rules</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 08 · APOYO ESCOLAR POR CARRERA (07_apoyo_escolar.png)
+           ========================================================= -->
+      <section class="slide" data-title="Apoyo Escolar por Carrera" data-notes="Este módulo diferencia a Flashly de cualquier red social comercial: tiene valor académico directo. Explica con la captura real cómo un alumno filtra por carrera, recibe alertas de su área (ej. TI e Innovación), publica una duda de Integradora, recibe respuestas en hilo y puede cerrarla reconociendo a quien ayudó.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow amber"><span class="eyebrow-dot"></span> 07 · VALOR ACADÉMICO REAL</div>
+            <h2 class="slide-h2">Apoyo Escolar organizado por carrera UTSV</h2>
+          </div>
+          <span class="chip amber">TSU · INGENIERÍA · LABORATORIOS · INTEGRADORA</span>
+        </div>
+
+        <div class="split-phone-left">
+          <div class="phone-wrap stagger">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/screens/07_apoyo_escolar.png" alt="Pantalla real de Apoyo Escolar UTSV" />
+              </div>
+              <div class="pin" data-pair="s8-1" style="top: 96px; right: 16px;">1</div>
+              <div class="pin" data-pair="s8-2" style="top: 138px; right: 16px;">2</div>
+              <div class="pin" data-pair="s8-3" style="top: 444px; right: 16px;">3</div>
+            </div>
+            <div class="phone-caption">Captura real · /academic-support</div>
+          </div>
+
+          <div class="stack" style="gap: 15px;">
+            <div class="card callout-card stagger" data-pair="s8-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Segmentación por carreras del campus</h3>
+                <p>Filtra al instante entre <strong>TI e Innovación, Mecatrónica, Química, Mantenimiento, Administración y Gastronomía</strong> para encontrar respuestas útiles sin ruido de otras áreas.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s8-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Alertas automáticas para tu división</h3>
+                <p>Al publicar una duda o búsqueda de equipo para Integradora, Flashly guarda la solicitud y notifica a los compañeros de esa misma carrera para acelerar las respuestas.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s8-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Hilo sincronizado, cierre y reconocimiento</h3>
+                <p>Las respuestas aparecen en tiempo real (<code style="font-family:var(--font-mono);color:var(--allow);">onSnapshot</code>). El autor puede marcar la duda como <strong>resuelta</strong>, abrir DM para continuar o reconocer a quien le ayudó.</p>
+              </div>
+            </div>
+
+            <div class="stagger" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+              <div class="card" style="padding: 12px 14px;">
+                <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--volt);">DUDAS</div>
+                <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">Materias, código y circuitos</div>
+              </div>
+              <div class="card" style="padding: 12px 14px;">
+                <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--amber);">INTEGRADORA</div>
+                <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">Equipos y prototipos</div>
+              </div>
+              <div class="card" style="padding: 12px 14px;">
+                <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--allow);">MENTORÍA</div>
+                <div style="font-size:12.5px;color:var(--text-2);margin-top:3px;">Reconocimiento entre pares</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 09 · CONVENIOS QR PRIVADO Y PANEL ADMIN (08 + 08b + 12)
+           ========================================================= -->
+      <section class="slide" data-title="Convenios QR y Panel Admin" data-notes="Muestra cómo Flashly crea valor tangible fuera de la pantalla y facilita la gestión institucional. En Convenios, el estudiante genera un QR local para exhibir en cafetería o copias —destacando que el QR ya NO expone el correo personal del alumno—. Y a la derecha, el Panel de Admin real, protegido en servidor por el rol isAdmin().">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow allow"><span class="eyebrow-dot"></span> 08 · BENEFICIOS LOCALES Y GESTIÓN</div>
+            <h2 class="slide-h2" style="font-size: 34px;">Convenios con QR privado y panel para el campus</h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip volt">QR local · Sin correo personal</span>
+            <span class="chip allow">Escritura validada: isAdmin()</span>
+          </div>
+        </div>
+
+        <div style="flex: 1; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center;">
+          <div class="phones-pair stagger" style="gap: 16px;">
+            <div class="phone-wrap">
+              <div class="phone-frame sm">
+                <div class="phone-screen"><img src="assets/screens/08_convenios.png" alt="Lista de convenios estudiantiles" /></div>
+              </div>
+              <div class="phone-caption">Catálogo de convenios</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame sm">
+                <div class="phone-screen"><img src="assets/screens/08b_convenio_qr.png" alt="Modal real de código QR sin correo" /></div>
+                <div class="pin" data-pair="s9-1" style="top: 196px; right: 12px;">1</div>
+              </div>
+              <div class="phone-caption">Cupón QR para exhibir</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame sm">
+                <div class="phone-screen"><img src="assets/screens/12_admin.png" alt="Panel real de administración de eventos" /></div>
+                <div class="pin" data-pair="s9-2" style="top: 98px; right: 12px;">2</div>
+              </div>
+              <div class="phone-caption">Panel de Administración</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 14px;">
+            <div class="card callout-card stagger" data-pair="s9-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Cupones locales generados en el dispositivo</h3>
+                <p>Descuentos reales para la economía estudiantil (cafetería, impresiones, planos, comida). El QR se construye localmente en <code style="font-family:var(--font-mono);color:var(--volt);">promo-qr.ts</code> como <strong>cupón para exhibir</strong> sin incluir el correo del estudiante.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s9-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Panel centralizado para administradores</h3>
+                <p>Permite publicar avisos fijos, eventos con portada/fecha/duración y promociones en segundos. Las reglas de Firestore verifican el rol <code style="font-family:var(--font-mono);color:var(--allow);">isAdmin()</code> antes de aceptar cualquier escritura.</p>
+              </div>
+            </div>
+
+            <div class="card stagger" style="border-color: rgba(56,189,248,0.35); background: rgba(56,189,248,0.06);">
+              <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cloud);">SOSTENIBILIDAD Y ECOSISTEMA</div>
+              <p style="font-size: 13.5px; margin-top: 4px; color: var(--text-2);">
+                Conecta al alumnado con comercios cercanos al plantel y sienta las bases de alianzas locales y membresías universitarias accesibles en MXN.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 10 · PERFIL, RACHAS Y PERSONALIZACIÓN (10 + 11)
+           ========================================================= -->
+      <section class="slide" data-title="Perfil, Rachas y Personalización" data-notes="Enseñamos la identidad del estudiante y el cuidado en experiencia de usuario. El perfil compartido (carrera, intereses, racha) vive en Firestore, mientras que el tema, color de acento, tipografía bajo demanda, estilo de burbujas y movimiento reducido se guardan localmente en el teléfono con vista previa instantánea.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow violet"><span class="eyebrow-dot"></span> 09 · IDENTIDAD Y EXPERIENCIA</div>
+            <h2 class="slide-h2">Perfil universitario, rachas y personalización en vivo</h2>
+          </div>
+          <span class="chip violet">CARGA DE FUENTES BAJO DEMANDA · −85.2% BYTES</span>
+        </div>
+
+        <div class="split-phones-2">
+          <div class="phones-pair stagger">
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/10_perfil.png" alt="Pantalla Perfil de Flashly" /></div>
+                <div class="pin" data-pair="s10-1" style="top: 156px; right: 14px;">1</div>
+              </div>
+              <div class="phone-caption">Perfil, racha y momento del día</div>
+            </div>
+            <div class="phone-wrap">
+              <div class="phone-frame md">
+                <div class="phone-screen"><img src="assets/screens/11_ajustes.png" alt="Configuración y vista previa en vivo" /></div>
+                <div class="pin" data-pair="s10-2" style="top: 108px; right: 14px;">2</div>
+                <div class="pin" data-pair="s10-3" style="top: 332px; right: 14px;">3</div>
+              </div>
+              <div class="phone-caption">Ajustes con vista previa en vivo</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 14px;">
+            <div class="card callout-card stagger" data-pair="s10-1">
+              <div class="callout-num">1</div>
+              <div>
+                <h3>Identidad académica y racha diaria</h3>
+                <p>Muestra carrera, cuatrimestre, intereses, insignias, estado actual y racha calculada con los días publicados — fomentando constancia sin guardar fotos para siempre.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s10-2">
+              <div class="callout-num">2</div>
+              <div>
+                <h3>Apariencia 100% adaptable en el dispositivo</h3>
+                <p>Tema Claro/Oscuro/Sistema, paleta de acento (<em>Signal Volt</em> y 6+ opciones), estilo y forma de burbujas de chat y ajuste de accesibilidad de <strong>movimiento reducido</strong>.</p>
+              </div>
+            </div>
+
+            <div class="card callout-card stagger" data-pair="s10-3">
+              <div class="callout-num">3</div>
+              <div>
+                <h3>Tipografías bajo demanda y control de datos</h3>
+                <p>En web solo descarga la familia base y carga fuentes adicionales (Inter, Plus Jakarta, Poppins…) cuando el usuario las elige. Incluye exportación del perfil en JSON y baja segura de cuenta.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 11 · ARQUITECTURA, SEGURIDAD Y MÉTRICAS REALES
+           ========================================================= -->
+      <section class="slide" data-title="Arquitectura, Seguridad y Métricas" data-notes="Esta es la diapositiva que convence al jurado técnico: Clean Architecture en 4 capas con inyección de dependencias (por eso /demo y Nube usan las mismas pantallas), seguridad verificada en servidor con transparencia honesta (TLS en tránsito, 392 líneas de reglas Firestore, bloqueos bidireccionales, aclarando honestamente que no hay E2EE en v0.4.0) y métricas medidas en auditoría real.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow allow"><span class="eyebrow-dot"></span> 10 · INGENIERÍA Y SEGURIDAD</div>
+            <h2 class="slide-h2" style="font-size: 34px;">Clean Architecture, seguridad real y métricas medidas</h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip allow">160 pruebas · 33 suites</span>
+            <span class="chip cloud">392 líneas Firestore Rules</span>
+          </div>
+        </div>
+
+        <div style="flex: 1; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 28px; align-items: stretch;">
+          <!-- Izquierda: Clean Architecture + Seguridad transparente -->
+          <div class="stack" style="gap: 14px; justify-content: space-between;">
+            <div class="card stagger" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
+              <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--volt); letter-spacing: 0.06em;">CLEAN ARCHITECTURE · 4 CAPAS DESACOPLADAS</div>
+              <div class="arch-layer" style="border-left: 3px solid var(--volt);">
+                <div>
+                  <div class="arch-layer-title">1. Presentación</div>
+                  <div class="arch-layer-sub">Expo SDK 57 · React Native · Expo Router (28 rutas web)</div>
+                </div>
+                <span class="chip volt" style="padding: 3px 9px; font-size: 10.5px;">UI</span>
+              </div>
+              <div class="arch-layer" style="border-left: 3px solid var(--violet);">
+                <div>
+                  <div class="arch-layer-title">2. Aplicación</div>
+                  <div class="arch-layer-sub">Casos de uso, hooks y stores Zustand (useDirectChat, publishMoment)</div>
+                </div>
+                <span class="chip violet" style="padding: 3px 9px; font-size: 10.5px;">APP</span>
+              </div>
+              <div class="arch-layer" style="border-left: 3px solid var(--cloud);">
+                <div>
+                  <div class="arch-layer-title">3. Dominio</div>
+                  <div class="arch-layer-sub">Reglas puras, esquemas Zod, institution.ts y puertos</div>
+                </div>
+                <span class="chip cloud" style="padding: 3px 9px; font-size: 10.5px;">CORE</span>
+              </div>
+              <div class="arch-layer" style="border-left: 3px solid var(--allow);">
+                <div>
+                  <div class="arch-layer-title">4. Infraestructura</div>
+                  <div class="arch-layer-sub">Firebase · Cloudinary · Cloud Functions · Adaptadores Demo en memoria</div>
+                </div>
+                <span class="chip allow" style="padding: 3px 9px; font-size: 10.5px;">INFRA</span>
+              </div>
+            </div>
+
+            <div class="card stagger" style="padding: 16px 18px; border-color: rgba(16,185,129,0.35);">
+              <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--allow); letter-spacing: 0.06em; margin-bottom: 8px;">CONTROLES DE SEGURIDAD Y PRIVACIDAD</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; color: var(--text-2);">
+                <div><strong style="color:var(--allow);">✓</strong> Correo verificado UTSV + Zod</div>
+                <div><strong style="color:var(--allow);">✓</strong> /private/config aislado por UID</div>
+                <div><strong style="color:var(--allow);">✓</strong> Bloqueo bidireccional en DMs</div>
+                <div><strong style="color:var(--allow);">✓</strong> TLS en tránsito (HTTPS / gRPC)</div>
+                <div><strong style="color:var(--allow);">✓</strong> SafeSearch + baja ≥ 3 reportes</div>
+                <div><strong style="color:var(--allow);">✓</strong> Limpieza de medios por propietario</div>
+              </div>
+              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 11px; color: var(--amber);">
+                Transparencia técnica: cifrado en tránsito + reglas de participantes (sin E2EE en v0.4.0).
+              </div>
+            </div>
+          </div>
+
+          <!-- Derecha: KPIs y Gráfica real comparativa de auditoría -->
+          <div class="stack" style="gap: 14px; justify-content: space-between;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" class="stagger">
+              <div class="metric-kpi">
+                <div class="metric-val" style="color: var(--allow);">160</div>
+                <div class="metric-label">Pruebas automatizadas Jest</div>
+                <div class="metric-sub">33 suites pasando · Lint y TS limpios</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-val" style="color: var(--volt);">0</div>
+                <div class="metric-label">Errores JS y respuestas 4xx</div>
+                <div class="metric-sub">Verificado en navegación web /demo</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-val" style="color: var(--cloud);">−50.3%</div>
+                <div class="metric-label">Peso en primera visita web</div>
+                <div class="metric-sub">De 19.64 MB a 9.77 MB</div>
+              </div>
+              <div class="metric-kpi">
+                <div class="metric-val" style="color: var(--violet);">−85.2%</div>
+                <div class="metric-label">Bytes en fuentes iniciales</div>
+                <div class="metric-sub">De 70 peticiones a solo 5</div>
+              </div>
+            </div>
+
+            <!-- Gráfica comparativa de auditoría (SVG nítido offline + print) -->
+            <div class="card stagger" style="flex: 1; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--cloud);">OPTIMIZACIÓN MEDIDA EN REAUDITORÍA</div>
+                  <div style="font-size: 13px; color: var(--text-3); margin-top: 2px;">Auditoría base (gris) vs versión actual v0.4.0 (color)</div>
+                </div>
+              </div>
+
+              <div class="stack" style="gap: 14px; margin-top: 10px;">
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>Cuerpos de respuesta · Primera visita</span>
+                    <span style="font-family:var(--font-mono);color:var(--volt);">19.64 MB → 9.77 MB (−50.3%)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-before" style="width: 100%;"></div>
+                    <div class="bar-after" style="width: 49.7%; background: var(--volt);"></div>
+                  </div>
+                </div>
+
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>Descarga de fuentes al arrancar</span>
+                    <span style="font-family:var(--font-mono);color:var(--allow);">11.61 MB → 1.72 MB (−85.2%)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-before" style="width: 100%;"></div>
+                    <div class="bar-after" style="width: 14.8%; background: var(--allow);"></div>
+                  </div>
+                </div>
+
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>LCP muestra local (viewport móvil 390 px)</span>
+                    <span style="font-family:var(--font-mono);color:var(--cloud);">2.00 s → 1.28 s (−35.8%)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-before" style="width: 100%;"></div>
+                    <div class="bar-after" style="width: 64.2%; background: var(--cloud);"></div>
+                  </div>
+                </div>
+
+                <div class="bar-row">
+                  <div class="bar-head">
+                    <span>Tarea principal más larga (escenario simulado)</span>
+                    <span style="font-family:var(--font-mono);color:var(--violet);">3,018 ms → 1,523 ms (−49.5%)</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-before" style="width: 100%;"></div>
+                    <div class="bar-after" style="width: 50.5%; background: var(--violet);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 12 · PROPUESTA DE NEGOCIO (ECOSISTEMA DE 3 MOTORES)
+           ========================================================= -->
+      <section class="slide" data-title="Modelo de Negocio · 3 Motores" data-notes="Aquí conectas el valor social y técnico con sostenibilidad financiera real. Explica que Flashly no vende datos personales ni llena el feed de publicidad invasiva: opera con un modelo híbrido de 3 motores que se refuerzan entre sí — suscripciones estudiantiles accesibles en MXN, licencias institucionales para escuelas/universidades y planes de visibilidad QR para negocios locales cercanos al campus.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> 11 · PROPUESTA DE NEGOCIO</div>
+            <h2 class="slide-h2" style="font-size: 35px;">Un modelo sostenible de <span class="accent">3 motores complementarios</span></h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip allow">Sin venta de datos</span>
+            <span class="chip volt">Sin anuncios invasivos</span>
+          </div>
+        </div>
+
+        <div class="grid-3 stagger" style="gap: 18px;">
+          <div class="pain-card" style="padding: 20px 22px; border-color: rgba(212,255,0,0.35);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="icon-box volt">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span class="chip volt">B2C · ESTUDIANTES</span>
+            </div>
+            <h3 style="font-family:var(--font-display);font-size:20px;">Membresías Freemium (MXN)</h3>
+            <p style="font-size:13.8px;line-height:1.5;color:var(--text-2);">
+              La experiencia esencial es <strong>100% gratis</strong> para asegurar adopción masiva en el campus. Los alumnos más activos desbloquean capacidad extra (hasta 150 MB), personalización, rachas protegidas y beneficios con <strong>Plus ($29)</strong> y <strong>Pro ($59)</strong>.
+            </p>
+            <div class="mono-note" style="margin-top:auto;color:var(--volt);">Ingreso recurrente directo · Pago SPEI / OXXO / Tarjeta</div>
+          </div>
+
+          <div class="pain-card" style="padding: 20px 22px; border-color: rgba(56,189,248,0.35);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="icon-box cloud">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <span class="chip cloud">B2B · ESCUELAS</span>
+            </div>
+            <h3 style="font-family:var(--font-display);font-size:20px;">Licencia Campus SaaS</h3>
+            <p style="font-size:13.8px;line-height:1.5;color:var(--text-2);">
+              Cada universidad o preparatoria recibe su instancia configurada (<code style="font-family:var(--font-mono);color:var(--cloud);">institution.ts</code>): dominio oficial, panel de avisos y eventos, apoyo escolar por carrera, moderación y métricas agregadas de comunidad.
+            </p>
+            <div class="mono-note" style="margin-top:auto;color:var(--cloud);">Ingreso B2B estable · Piloto gratuito → Licencia por plantel</div>
+          </div>
+
+          <div class="pain-card" style="padding: 20px 22px; border-color: rgba(16,185,129,0.35);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="icon-box allow">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              </div>
+              <span class="chip allow">B2B · NEGOCIOS</span>
+            </div>
+            <h3 style="font-family:var(--font-display);font-size:20px;">Convenios y Comercio Local</h3>
+            <p style="font-size:13.8px;line-height:1.5;color:var(--text-2);">
+              Cafeterías, papelerías, fondas, transporte y tiendas cercanas al plantel llegan a una audiencia <strong>100% estudiantil verificada</strong> mediante cupones QR destacados y patrocinio de eventos del campus.
+            </p>
+            <div class="mono-note" style="margin-top:auto;color:var(--allow);">Tráfico real verificable · Sin intermediarios ni comisiones ocultas</div>
+          </div>
+        </div>
+
+        <!-- Efecto volante + Escenario ilustrativo por campus -->
+        <div class="stagger" style="margin-top: 18px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; padding: 18px 24px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 26px; align-items: center;">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--volt);letter-spacing:0.06em;">EFECTO VOLANTE (FLYWHEEL UNIVERSITARIO)</div>
+            <div style="font-family:var(--font-display);font-size:19px;font-weight:700;margin-top:4px;line-height:1.3;">
+              Más alumnos activos → más valor para la escuela y más clientes para negocios locales → mejores descuentos y herramientas que retienen a toda la comunidad.
+            </div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);margin-top:6px;">
+              Escenario ilustrativo para 1 plantel activo de 2,000 alumnos (8% conversión Plus/Pro + 1 licencia campus + 12 comercios).
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div style="padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);text-align:center;">
+              <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--volt);">~$6.2k</div>
+              <div style="font-size:11.5px;font-weight:700;margin-top:3px;">Estudiantes</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);">MXN / mes</div>
+            </div>
+            <div style="padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);text-align:center;">
+              <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--cloud);">$3.9k+</div>
+              <div style="font-size:11.5px;font-weight:700;margin-top:3px;">Licencia Campus</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-3);">MXN / mes</div>
+            </div>
+            <div style="padding:12px;border-radius:14px;background:var(--bg);border:1px solid rgba(16,185,129,0.45);text-align:center;">
+              <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--allow);">~$18k</div>
+              <div style="font-size:11.5px;font-weight:700;margin-top:3px;">Total / plantel</div>
+              <div style="font-family:var(--font-mono);font-size:10px;color:var(--allow);">~$216k MXN/año</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 13 · PLANES PARA ESTUDIANTES (B2C + CAPTURA REAL)
+           ========================================================= -->
+      <section class="slide" data-title="Planes para Estudiantes · B2C" data-notes="Muestra la pantalla real /memberships que ya está diseñada dentro de la app junto con la tabla clara de los 3 planes estudiantiles en pesos mexicanos. Recalca que lo esencial es gratis para siempre y que Plus ($29) y Pro Legend ($59) están pensados para el bolsillo universitario real, con pagos locales y activación prevista tras el piloto.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> 12 · PLANES PARA ESTUDIANTES (B2C)</div>
+            <h2 class="slide-h2" style="font-size: 35px;">Gratis para todo el campus. <span class="accent">Mejoras al precio de un café.</span></h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip volt">Precios en MXN</span>
+            <span class="chip amber">Cobro en fase de lanzamiento</span>
+          </div>
+        </div>
+
+        <div style="flex: 1; display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center;">
+          <!-- Captura real de /memberships -->
+          <div class="phone-wrap stagger">
+            <div class="phone-frame md">
+              <div class="phone-screen">
+                <img src="assets/screens/13_membresias.png" alt="Pantalla real de Membresías Flashly" />
+              </div>
+            </div>
+            <div class="phone-caption">Captura real · /memberships</div>
+          </div>
+
+          <!-- 3 Tarjetas de planes reales de src/domain/membership.ts -->
+          <div class="stack" style="gap: 14px; height: 100%; justify-content: center;">
+            <div class="grid-3 stagger" style="gap: 14px; align-items: stretch;">
+              <!-- FREE -->
+              <div class="tier-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-family:var(--font-display);font-size:18px;font-weight:700;">Flashly Free</span>
+                  <span class="chip" style="padding:3px 8px;font-size:10px;">ESTUDIANTE</span>
+                </div>
+                <div>
+                  <div class="tier-price" style="color:var(--text);">$0</div>
+                  <div class="tier-period">Gratis siempre · Toda la comunidad</div>
+                </div>
+                <ul class="tier-list">
+                  <li><span style="color:var(--text-3);">✓</span><span>1 Flash dual diario e Historias efímeras</span></li>
+                  <li><span style="color:var(--text-3);">✓</span><span>Chat de campus, DMs (hasta 15 MB) y Apoyo Escolar</span></li>
+                  <li><span style="color:var(--text-3);">✓</span><span>Acceso a Convenios QR estándar y eventos</span></li>
+                  <li><span style="color:var(--text-3);">✓</span><span>1 congelador de racha de emergencia al mes</span></li>
+                </ul>
+              </div>
+
+              <!-- PLUS -->
+              <div class="tier-card" style="border-color: rgba(16,185,129,0.45);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-family:var(--font-display);font-size:18px;font-weight:700;">Flashly Plus</span>
+                  <span class="chip allow" style="padding:3px 8px;font-size:10px;">ACTIVOS</span>
+                </div>
+                <div>
+                  <div class="tier-price" style="color:var(--allow);">$29</div>
+                  <div class="tier-period">MXN / mes · o $249/año (−28%)</div>
+                </div>
+                <ul class="tier-list">
+                  <li><span style="color:var(--allow);">✓</span><span>Insignia verificada turquesa neón</span></li>
+                  <li><span style="color:var(--allow);">✓</span><span>Adjuntos de hasta <strong>50 MB</strong> en DMs y tareas</span></li>
+                  <li><span style="color:var(--allow);">✓</span><span>2 congeladores de racha mensuales</span></li>
+                  <li><span style="color:var(--allow);">✓</span><span>3 paletas exclusivas + personalización avanzada</span></li>
+                  <li><span style="color:var(--allow);">✓</span><span>Beneficios extra en comercios aliados</span></li>
+                </ul>
+              </div>
+
+              <!-- PRO LEGEND -->
+              <div class="tier-card featured">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-family:var(--font-display);font-size:18px;font-weight:700;">Pro Legend</span>
+                  <span class="chip volt" style="padding:3px 8px;font-size:10px;">POPULAR</span>
+                </div>
+                <div>
+                  <div class="tier-price" style="color:var(--volt);">$59</div>
+                  <div class="tier-period">MXN / mes · o $499/año (−30%)</div>
+                </div>
+                <ul class="tier-list">
+                  <li><span style="color:var(--volt);">✓</span><span>Todo lo incluido en Flashly Plus</span></li>
+                  <li><span style="color:var(--volt);">✓</span><span><strong>Avatar animado GIF</strong> y modo incógnito en historias</span></li>
+                  <li><span style="color:var(--volt);">✓</span><span>Adjuntos pesados hasta <strong>150 MB</strong> (proyectos/datasets)</span></li>
+                  <li><span style="color:var(--volt);">✓</span><span>Congeladores semanales (4/mes)</span></li>
+                  <li><span style="color:var(--volt);">✓</span><span>Dudas escolares prioritarias y acceso anticipado</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card stagger" style="padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+              <div style="font-size: 13px; color: var(--text-2);">
+                <strong style="color:var(--text);">Accesibilidad estudiantil:</strong> planeado con pagos locales (Tarjeta, SPEI / CoDi, Mercado Pago y OXXO Pay) y cancelación en 1 clic sin penalizaciones.
+              </div>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-3);white-space:nowrap;">src/domain/membership.ts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 14 · PLANES PARA ESCUELAS Y NEGOCIOS LOCALES (B2B)
+           ========================================================= -->
+      <section class="slide" data-title="Planes · Escuelas y Negocios" data-notes="Esta diapositiva cierra la propuesta comercial mostrando los dos canales B2B: a la izquierda cómo se vende Flashly a escuelas y universidades aprovechando la arquitectura multi-institución; a la derecha cómo se monetizan los convenios locales con cafeterías, papelerías y negocios cerca del campus ofreciendo tráfico estudiantil verificado.">
+        <div class="slide-head stagger">
+          <div>
+            <div class="eyebrow cloud"><span class="eyebrow-dot"></span> 13 · PLANES B2B · ESCUELAS Y NEGOCIOS</div>
+            <h2 class="slide-h2" style="font-size: 35px;">Propuesta comercial para instituciones y comercios locales</h2>
+          </div>
+          <div class="badge-row">
+            <span class="chip cloud">Multi-institución · institution.ts</span>
+            <span class="chip allow">Convenios QR locales</span>
+          </div>
+        </div>
+
+        <div class="grid-2 stagger" style="gap: 24px; align-items: stretch;">
+          <!-- IZQUIERDA: PLANES PARA ESCUELAS Y UNIVERSIDADES -->
+          <div class="b2b-panel" style="border-color: rgba(56,189,248,0.38);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--cloud);letter-spacing:0.06em;">PARA ESCUELAS Y UNIVERSIDADES</div>
+                <div style="font-family:var(--font-display);font-size:21px;font-weight:700;margin-top:2px;">Licenciamiento Campus SaaS</div>
+              </div>
+              <span class="chip cloud">B2B EDTECH</span>
+            </div>
+
+            <div class="b2b-row">
+              <div class="b2b-top">
+                <span class="b2b-name">1. Piloto Campus (Evaluación)</span>
+                <span class="b2b-price" style="color:var(--allow);">$0 · 1 cuatrimestre</span>
+              </div>
+              <div class="b2b-desc">Despliegue controlado para validar adopción con hasta 500 alumnos, dominios oficiales verificados, catálogo de carreras/lugares y panel de avisos.</div>
+              <div class="b2b-meta">Cero riesgo institucional · Arranque en menos de 1 semana</div>
+            </div>
+
+            <div class="b2b-row hi-cloud">
+              <div class="b2b-top">
+                <span class="b2b-name">2. Campus Institucional</span>
+                <span class="b2b-price" style="color:var(--cloud);">Desde $3,900 MXN / mes</span>
+              </div>
+              <div class="b2b-desc">Entorno aislado por plantel, panel multi-rol (docentes, difusión y tutorías), avisos fijados en <em>Hoy</em> y <em>Descubrir</em>, moderación asistida y métricas agregadas anónimas.</div>
+              <div class="b2b-meta">O tarifa anual institucional (~$15 MXN/alumno/año)</div>
+            </div>
+
+            <div class="b2b-row">
+              <div class="b2b-top">
+                <span class="b2b-name">3. Red Multi-Plantel / Subsistema</span>
+                <span class="b2b-price" style="color:var(--text-2);">Plan a medida</span>
+              </div>
+              <div class="b2b-desc">Pensado para redes de universidades tecnológicas o preparatorias estatales: múltiples campus con aislamiento de reglas, soporte SLA e identidad institucional.</div>
+              <div class="b2b-meta">Mismo código base · Parametrizable por plantel</div>
+            </div>
+          </div>
+
+          <!-- DERECHA: PLANES PARA NEGOCIOS Y COMERCIOS LOCALES -->
+          <div class="b2b-panel" style="border-color: rgba(212,255,0,0.38);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--volt);letter-spacing:0.06em;">PARA NEGOCIOS CERCANOS AL CAMPUS</div>
+                <div style="font-family:var(--font-display);font-size:21px;font-weight:700;margin-top:2px;">Ecosistema de Convenios QR</div>
+              </div>
+              <span class="chip volt">B2B LOCAL</span>
+            </div>
+
+            <div class="b2b-row">
+              <div class="b2b-top">
+                <span class="b2b-name">1. Comercio Aliado (Entrada)</span>
+                <span class="b2b-price" style="color:var(--allow);">$0 / mes</span>
+              </div>
+              <div class="b2b-desc">A cambio de un beneficio exclusivo real para alumnos (ej. 15% en copias o combo estudiantil), el negocio aparece en <em>Convenios</em> con cupón QR de exhibición.</div>
+              <div class="b2b-meta">Cafeterías · Papelerías · Fondas · Transporte · Electrónica</div>
+            </div>
+
+            <div class="b2b-row hi">
+              <div class="b2b-top">
+                <span class="b2b-name">2. Comercio Destacado</span>
+                <span class="b2b-price" style="color:var(--volt);">$499 MXN / mes</span>
+              </div>
+              <div class="b2b-desc">Posición prioritaria en el listado, hasta 4 promociones flash al mes (horarios pico o cupo limitado), ficha destacada con horarios y reporte de aperturas de cupón.</div>
+              <div class="b2b-meta">Retorno inmediato con 15–20 alumnos nuevos al mes</div>
+            </div>
+
+            <div class="b2b-row">
+              <div class="b2b-top">
+                <span class="b2b-name">3. Patrocinador de Campus y Eventos</span>
+                <span class="b2b-price" style="color:var(--amber);">$1,490 MXN / mes</span>
+              </div>
+              <div class="b2b-desc">Presencia destacada en ferias de Integradora, torneos deportivos y semanas culturales, con campañas de temporada (inscripciones y cierre de cuatrimestre).</div>
+              <div class="b2b-meta">Audiencia 100% universitaria verificada · Sin ruido externo</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 15 · HOJA DE RUTA Y CIERRE (AIDA CTA)
+           ========================================================= -->
+      <section class="slide" data-title="Hoja de Ruta y Cierre" data-notes="Cierra con contundencia y credibilidad: resume lo que ya funciona hoy, traza los siguientes 3 hitos claros hacia el piloto oficial en la UTSV, la activación comercial y su expansión multi-campus, e invita a los asistentes a probar la demo interactiva en vivo o hacer preguntas.">
+        <div style="flex: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 38px; align-items: center;">
+          <div class="stack" style="gap: 18px;">
+            <div class="eyebrow stagger" style="margin: 0;"><span class="eyebrow-dot"></span> 14 · VISIÓN Y SIGUIENTES PASOS</div>
+            <h2 class="slide-h2 stagger" style="font-size: 46px; line-height: 1.05;">
+              Lista para demostrarse hoy.<br><span class="accent">Arquitectura lista para escalar.</span>
+            </h2>
+            <p class="lead stagger" style="font-size: 16px;">
+              Flashly conecta la vida social espontánea, el apoyo académico y los servicios locales en una plataforma diseñada con estándares de ingeniería reales y preparada para adaptarse a nuevas universidades.
+            </p>
+
+            <div class="stack stagger" style="gap: 11px;">
+              <div class="card" style="padding: 14px 18px; display: flex; gap: 14px; align-items: center; border-color: rgba(16,185,129,0.4);">
+                <span class="chip allow" style="min-width: 136px; justify-content: center;">FASE 1 · HOY</span>
+                <span style="font-size: 14px; color: var(--text-2);"><strong>v0.4.0 funcional:</strong> Android APK, Web PWA, 160 pruebas, Modo Demo y piloto UTSV.</span>
+              </div>
+              <div class="card" style="padding: 14px 18px; display: flex; gap: 14px; align-items: center; border-color: rgba(212,255,0,0.4);">
+                <span class="chip volt" style="min-width: 136px; justify-content: center;">FASE 2 · PILOTO</span>
+                <span style="font-size: 14px; color: var(--text-2);"><strong>Endurecimiento en producción:</strong> emulador de reglas en CI, adjuntos privados por chat y push remoto unificado.</span>
+              </div>
+              <div class="card" style="padding: 14px 18px; display: flex; gap: 14px; align-items: center; border-color: rgba(56,189,248,0.4);">
+                <span class="chip cloud" style="min-width: 136px; justify-content: center;">FASE 3 · ESCALA</span>
+                <span style="font-size: 14px; color: var(--text-2);"><strong>Multi-institución y sostenibilidad:</strong> planes estudiantiles accesibles (Free / Plus / Pro) y alianzas con comercios locales.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta de cierre Hero CTA con QR real de acceso a la PWA -->
+          <div class="stagger" style="background: linear-gradient(155deg, #131622 0%, #090A10 100%); border: 1.5px solid rgba(212,255,0,0.48); border-radius: 28px; padding: 30px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; box-shadow: 0 32px 80px rgba(0,0,0,0.75), 0 0 65px rgba(212,255,0,0.12);">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div style="width: 56px; height: 56px; border-radius: 17px; background: var(--bg); border: 2px solid var(--volt); box-shadow: 0 0 30px var(--volt-glow); display: flex; align-items: center; justify-content: center;">
+                <svg width="34" height="34" viewBox="128 128 768 768" fill="none">
+                  <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+                </svg>
+              </div>
+              <div style="text-align: left;">
+                <div style="font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1;">
+                  Flashly
+                </div>
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--volt); margin-top: 3px;">
+                  Haz que tu campus pase.
+                </div>
+              </div>
+            </div>
+
+            <!-- QR real escaneable apuntando al login de la PWA desplegada en Netlify -->
+            <div style="background: #FFFFFF; padding: 14px; border-radius: 20px; box-shadow: 0 18px 44px rgba(0,0,0,0.55); display: flex; flex-direction: column; align-items: center; gap: 6px;">
+              <img src="assets/qr_pwa_login.svg" alt="Código QR para iniciar sesión en la PWA de Flashly" style="width: 196px; height: 196px; display: block;" />
+              <div style="font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: #06070B; letter-spacing: 0.03em;">
+                ESCANEA PARA INICIAR SESIÓN EN LA PWA
+              </div>
+            </div>
+
+            <div style="width: 100%; padding: 11px 16px; border-radius: 13px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 12.5px; color: var(--text-2);">
+              <strong style="color: var(--volt);">https://flashly-utsv.netlify.app/login</strong>
+              <div style="font-size: 10.5px; color: var(--text-3); margin-top: 3px;">Inicia sesión con tu correo UTSV o toca «Probar Modo Demo»</div>
+            </div>
+
+            <div style="font-size: 13px; color: var(--text-3); line-height: 1.5;">
+              <strong style="color: var(--text);">José Jamin Garcia Garcia</strong> · @JaminGarcia-Dev<br>
+              Expo · React Native · TypeScript · Firebase · Clean Architecture
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-label">GUÍA DEL PRESENTADOR (TECLA N)</div>
+    <div class="notes-text" id="notesText"></div>
+  </aside>
+
+  <!-- Slide Index Modal -->
+  <div class="grid-modal" id="gridModal">
+    <div class="grid-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:700;">Índice de diapositivas · Flashly</div>
+        <button class="ctrl-btn" onclick="toggleGrid()">Cerrar (Esc)</button>
+      </div>
+      <div class="index-items" id="indexItems"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Navigation Controls -->
+  <nav class="deck-controls" aria-label="Controles de presentación">
+    <button class="ctrl-btn" onclick="prevSlide()" title="Anterior (←)">←</button>
+    <span class="ctrl-count" id="navCount">01 / 15</span>
+    <button class="ctrl-btn" onclick="nextSlide()" title="Siguiente (→)">→</button>
+    <button class="ctrl-btn" id="btnNotes" onclick="toggleNotes()" title="Notas del presentador (N)">Notas</button>
+    <button class="ctrl-btn" onclick="toggleGrid()" title="Índice de diapositivas (G)">Índice</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()" title="Pantalla completa (F)">Full</button>
+  </nav>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const stage = document.getElementById('stage');
+    const progressBar = document.getElementById('progressBar');
+    const chromeSection = document.getElementById('chromeSection');
+    const chromeCounter = document.getElementById('chromeCounter');
+    const navCount = document.getElementById('navCount');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesText = document.getElementById('notesText');
+    const btnNotes = document.getElementById('btnNotes');
+    const gridModal = document.getElementById('gridModal');
+    const indexItems = document.getElementById('indexItems');
+
+    let current = 0;
+
+    // Build segmented top progress bar & index modal
+    slides.forEach((slide, i) => {
+      const seg = document.createElement('div');
+      seg.className = 'prog-seg';
+      seg.title = `${String(i + 1).padStart(2, '0')} · ${slide.dataset.title || ''}`;
+      seg.addEventListener('click', (e) => { e.stopPropagation(); goTo(i); });
+      progressBar.appendChild(seg);
+
+      const item = document.createElement('button');
+      item.className = 'index-item';
+      item.innerHTML = `<div class="index-item-num">SLIDE ${String(i + 1).padStart(2, '0')}</div><div class="index-item-title">${slide.dataset.title || ''}</div>`;
+      item.addEventListener('click', () => { goTo(i); toggleGrid(false); });
+      indexItems.appendChild(item);
+    });
+
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitStage);
+    fitStage();
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      const pad = (n) => String(n).padStart(2, '0');
+      const total = pad(slides.length);
+
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      [...progressBar.children].forEach((seg, i) => {
+        seg.classList.toggle('done', i < current);
+        seg.classList.toggle('current', i === current);
+      });
+      [...indexItems.children].forEach((it, i) => it.classList.toggle('current', i === current));
+
+      const title = slides[current].dataset.title || '';
+      chromeSection.textContent = `${pad(current + 1)} · ${title}`;
+      chromeCounter.textContent = `${pad(current + 1)} / ${total}`;
+      navCount.textContent = `${pad(current + 1)} / ${total}`;
+      notesText.textContent = slides[current].dataset.notes || '';
+      history.replaceState(null, '', `#slide-${current + 1}`);
+    }
+
+    function nextSlide() { goTo(current + 1); }
+    function prevSlide() { goTo(current - 1); }
+
+    function toggleNotes() {
+      const isOpen = notesDrawer.classList.toggle('open');
+      btnNotes.classList.toggle('on', isOpen);
+    }
+    function toggleGrid(force) {
+      gridModal.classList.toggle('open', force);
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // Interactive spotlight linking numbered pins on screenshots <-> explanation cards
+    document.querySelectorAll('[data-pair]').forEach((el) => {
+      const key = el.dataset.pair;
+      const setLit = (on) => {
+        document.querySelectorAll(`[data-pair="${key}"]`).forEach((m) => m.classList.toggle('lit', on));
+      };
+      el.addEventListener('mouseenter', () => setLit(true));
+      el.addEventListener('mouseleave', () => setLit(false));
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const active = el.classList.contains('lit');
+        document.querySelectorAll('.lit').forEach((m) => m.classList.remove('lit'));
+        if (!active) setLit(true);
+      });
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'Home') goTo(0);
+      else if (e.key === 'End') goTo(slides.length - 1);
+      else if (e.key.toLowerCase() === 'n') toggleNotes();
+      else if (e.key.toLowerCase() === 'g') toggleGrid();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key === 'Escape') toggleGrid(false);
+    });
+
+    // Read initial hash (#slide-N) for direct jumps or automated verification
+    const hashMatch = location.hash.match(/slide-(\d+)/);
+    goTo(hashMatch ? parseInt(hashMatch[1], 10) - 1 : 0);
+  </script>
+</body>
+</html>
