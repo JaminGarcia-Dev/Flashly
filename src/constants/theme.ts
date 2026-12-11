@@ -1,6 +1,7 @@
 import { Platform, useColorScheme } from 'react-native';
 
 import { usePreferences, type AccentPreset } from '@/application/preferences-store';
+import { getAccessiblePaletteOverrides, isMotionSuppressed } from '@/domain/accessibility';
 import { FONT_STYLES, resolveFontFaceForWeight, type FontFaces } from '@/domain/personalization';
 
 /**
@@ -217,14 +218,21 @@ export const useResolvedScheme = (): 'light' | 'dark' => {
 export const usePalette = (): Palette => {
   const scheme = useResolvedScheme();
   const accent = usePreferences((s) => s.accent) || 'volt';
+  const colorVisionMode = usePreferences((s) => s.colorVisionMode);
+  const calmMode = usePreferences((s) => s.calmMode);
   const base = scheme === 'dark' ? dark : light;
   const custom = ACCENTS[accent] ? (scheme === 'dark' ? ACCENTS[accent].dark : ACCENTS[accent].light) : undefined;
-  if (!custom) return base;
+  const accessible = getAccessiblePaletteOverrides(scheme, colorVisionMode, calmMode);
   return {
     ...base,
     ...custom,
+    ...accessible,
   };
 };
+
+/** Devuelve true cuando debe evitarse cualquier animación de rebote o estímulo repetitivo. */
+export const useReducedMotion = (): boolean =>
+  usePreferences((s) => isMotionSuppressed(s.reduceMotion, s.calmMode));
 
 export const font = {
   regular: 'Inter_400Regular',

@@ -82,6 +82,6 @@ export const buildChatRows = (messages: ChatMessage[], uid: string): ChatRow[] =
   return rows;
 };
 
-/** Mensajes de otras personas que llegaron después de la última vez que abriste el chat. */
-export const countUnread = (messages: ChatMessage[], uid: string, lastSeenAt: number): number =>
-  messages.filter((message) => message.authorId !== uid && message.createdAt > lastSeenAt).length;
+/** Mensajes activos (< 24h) de otras personas que llegaron después de la última vez que abriste el chat. */
+export const countUnread = (messages: ChatMessage[], uid: string, lastSeenAt: number, now = Date.now()): number =>
+  messages.filter((message) => message.authorId !== uid && message.createdAt > lastSeenAt && isChatMessageActive(message, now)).length;

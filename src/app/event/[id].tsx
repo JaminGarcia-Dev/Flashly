@@ -12,12 +12,14 @@ import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
 import { useNow } from '@/application/use-now';
+import { useResponsive } from '@/application/use-responsive';
 import { EventCover, usePlaceLabel } from '@/components/event-card';
 import { useErrorText } from '@/components/localize-error';
 import { formatEventSpan, longDate } from '@/components/time-format';
-import { Button, Chip, EmptyState, IconButton, SheetHeader, Txt } from '@/components/ui';
-import { brand, space, system, usePalette } from '@/constants/theme';
-import { eventStatus, type CampusEvent } from '@/domain/event';
+import { Button, Chip, EmptyState, IconButton, SheetHeader, SpeakButton, Txt } from '@/components/ui';
+import { useReducedMotion, space, usePalette } from '@/constants/theme';
+import { buildAccessibleEventAnnouncement } from '@/domain/accessibility';
+import { eventStatus, formatEventAudienceLabel, type CampusEvent } from '@/domain/event';
 
 const InfoRow = ({ icon, text }: { icon: React.ReactNode; text: string }) => (
   <View style={styles.info}>
@@ -50,8 +52,10 @@ const ReminderButton = ({ event }: { event: CampusEvent }) => {
 
 export default function EventDetail() {
   const c = usePalette();
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { t } = useLang();
+  const { shellStyle } = useResponsive();
   const errorText = useErrorText();
   const placeLabel = usePlaceLabel();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -70,6 +74,9 @@ export default function EventDetail() {
 
   const status = eventStatus(event, now);
   const place = placeLabel(event.location);
+  const audienceLabel = formatEventAudienceLabel(event);
+  const spanLabel = formatEventSpan(t.time, event, now);
+  const speechSummary = buildAccessibleEventAnnouncement(event, spanLabel, place);
   const confirmDelete = () =>
     actionSheet.confirm({
       title: t.event.deleteTitle,
@@ -91,33 +98,41 @@ export default function EventDetail() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}>
-        <EventCover imageUri={event.imageUrl} imageAspect={event.imageAspect} imageFit={event.imageFit} />
-        <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.body}>
-          {status === 'live' ? <Chip label={t.event.live} color={system.red} textColor="#FFFFFF" /> : null}
-          {status === 'soon' ? <Chip label={t.event.soon} color={brand.flash} textColor={brand.flashInk} /> : null}
-          <Txt variant="title1">{event.title}</Txt>
-          <View style={{ gap: space.md }}>
-            <InfoRow icon={<CalendarDays size={20} color={c.tint} />} text={longDate(t.time, event.startsAt)} />
-            <InfoRow icon={<Clock size={20} color={c.tint} />} text={formatEventSpan(t.time, event, now)} />
-            {place ? <InfoRow icon={<MapPin size={20} color={c.tint} />} text={place} /> : null}
-          </View>
-          {event.description ? (
-            <View style={{ gap: space.xs }}>
-              <Txt variant="headline">{t.event.about}</Txt>
-              <Txt variant="body" color={c.secondary}>
-                {event.description}
-              </Txt>
+        <View style={shellStyle(820)}>
+          <EventCover imageUri={event.imageUrl} imageAspect={event.imageAspect} imageFit={event.imageFit} />
+          <Animated.View entering={reduceMotion ? undefined : FadeInDown.springify().damping(18)} style={styles.body}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+                {status === 'live' ? <Chip label={t.event.live} color={c.danger} textColor="#FFFFFF" /> : null}
+                {status === 'soon' ? <Chip label={t.event.soon} color={c.tint} textColor={c.onTint} /> : null}
+                {audienceLabel ? <Chip label={audienceLabel} color={c.tintFill} textColor={c.accentText} /> : null}
+              </View>
+              <SpeakButton id={`event-detail-${event.id}`} text={speechSummary} />
             </View>
-          ) : null}
-          {status === 'live' || status === 'ended' ? (
-            <Txt variant="footnote" color={c.secondary} center>
-              {status === 'live' ? t.event.reminderTooLate : t.event.ended}
-            </Txt>
-          ) : (
-            <ReminderButton event={event} />
-          )}
-          {isAdmin ? <Button title={t.event.deleteConfirm} variant="destructive" icon={<Trash2 size={18} color={c.danger} />} onPress={confirmDelete} /> : null}
-        </Animated.View>
+            <Txt variant="title1" accessibilityRole="header">{event.title}</Txt>
+            <View style={{ gap: space.md }}>
+              <InfoRow icon={<CalendarDays size={20} color={c.tint} />} text={longDate(t.time, event.startsAt)} />
+              <InfoRow icon={<Clock size={20} color={c.tint} />} text={formatEventSpan(t.time, event, now)} />
+              {place ? <InfoRow icon={<MapPin size={20} color={c.tint} />} text={place} /> : null}
+            </View>
+            {event.description ? (
+              <View style={{ gap: space.xs }}>
+                <Txt variant="headline">{t.event.about}</Txt>
+                <Txt variant="body" color={c.secondary}>
+                  {event.description}
+                </Txt>
+              </View>
+            ) : null}
+            {status === 'live' || status === 'ended' ? (
+              <Txt variant="footnote" color={c.secondary} center>
+                {status === 'live' ? t.event.reminderTooLate : t.event.ended}
+              </Txt>
+            ) : (
+              <ReminderButton event={event} />
+            )}
+            {isAdmin ? <Button title={t.event.deleteConfirm} variant="destructive" icon={<Trash2 size={18} color={c.danger} />} onPress={confirmDelete} /> : null}
+          </Animated.View>
+        </View>
       </ScrollView>
       <View style={[styles.close, { top: insets.top + space.sm }]}>
         <IconButton icon={<X size={20} color="#FFFFFF" />} label={t.common.close} variant="glass" onPress={() => router.back()} />

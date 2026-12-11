@@ -6,16 +6,26 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useLang } from '@/application/use-lang';
 import { brand, elevation, gradient, radius, space, system, usePalette } from '@/constants/theme';
-import { eventStatus, type CampusEvent } from '@/domain/event';
+import { eventStatus, formatEventAudienceLabel, type CampusEvent } from '@/domain/event';
 import { aspectFromDimensions, clampCoverAspect, type CoverFitMode } from '@/domain/media-aspect';
 import { isCampusPlace } from '@/domain/place';
 
 import { calendarBadge, formatEventSpan } from './time-format';
-import { PressableScale, Txt } from './ui';
+import { Chip, PressableScale, Txt } from './ui';
 
 type EventPreview = Pick<
   CampusEvent,
-  'title' | 'startsAt' | 'endsAt' | 'location' | 'imageUrl' | 'imageAspect' | 'imageFit' | 'kind' | 'isPermanent'
+  | 'title'
+  | 'startsAt'
+  | 'endsAt'
+  | 'location'
+  | 'imageUrl'
+  | 'imageAspect'
+  | 'imageFit'
+  | 'kind'
+  | 'isPermanent'
+  | 'targetCareer'
+  | 'targetSemester'
 >;
 
 type EventCoverProps = {
@@ -107,6 +117,7 @@ export const EventCard = ({ event, now, onPress, width }: EventCardProps) => {
   const { t } = useLang();
   const placeLabel = usePlaceLabel();
   const place = placeLabel(event.location);
+  const audienceLabel = formatEventAudienceLabel(event);
   return (
     <PressableScale
       onPress={onPress}
@@ -137,6 +148,11 @@ export const EventCard = ({ event, now, onPress, width }: EventCardProps) => {
               <Txt variant="footnote" color={c.secondary} numberOfLines={1}>
                 {place}
               </Txt>
+            </View>
+          ) : null}
+          {audienceLabel ? (
+            <View style={{ marginTop: 2, alignSelf: 'flex-start' }}>
+              <Chip label={audienceLabel} color={c.tintFill} textColor={c.accentText} />
             </View>
           ) : null}
         </View>

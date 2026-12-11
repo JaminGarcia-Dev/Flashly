@@ -15,7 +15,7 @@ const demoEvents = (now: number): CampusEvent[] => {
   };
   return [
     { id: 'demo-1', title: 'Torneo relámpago de fútbol', description: 'Arma tu equipo de 5 y ven a la cancha.', location: 'Cancha', kind: 'evento', startsAt: at(1, 13), endsAt: at(1, 13) + 2 * HOUR, createdBy: 'demo' },
-    { id: 'demo-2', title: 'Taller de fotografía con celular', description: 'Aprende a sacar mejores fotos para tu momento del día.', location: 'Aulas', kind: 'evento', startsAt: at(2, 11), endsAt: at(2, 11) + HOUR, createdBy: 'demo' },
+    { id: 'demo-2', title: 'Taller de fotografía con celular', description: 'Aprende a sacar mejores fotos para tu momento del día.', location: 'Aulas', kind: 'evento', targetCareer: 'ti-software', targetSemester: '5°', startsAt: at(2, 11), endsAt: at(2, 11) + HOUR, createdBy: 'demo' },
     { id: 'demo-3', title: 'Noche de cine en el auditorio', location: 'Auditorio', kind: 'evento', startsAt: at(3, 18), endsAt: at(3, 18) + 3 * HOUR, createdBy: 'demo' },
   ];
 };
@@ -31,9 +31,11 @@ export class LocalEventRepository implements EventRepository {
     return this.changes.subscribe(emit);
   }
 
-  async create(event: NewCampusEvent): Promise<void> {
-    this.events = [...this.events, { ...event, id: `local-${Date.now()}` }];
+  async create(event: NewCampusEvent): Promise<string> {
+    const id = `local-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    this.events = [...this.events, { ...event, id }];
     this.changes.notify();
+    return id;
   }
 
   async remove(eventId: string): Promise<void> {

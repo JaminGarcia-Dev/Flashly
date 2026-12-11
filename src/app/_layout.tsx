@@ -87,6 +87,7 @@ export default function RootLayout() {
         <DemoBanner />
         <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right' }}>
           <Stack.Screen name="index" options={{ animation: 'fade' }} />
+          <Stack.Screen name="privacy-gate" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
           <Stack.Screen name="verify" options={{ animation: 'fade' }} />
@@ -97,6 +98,7 @@ export default function RootLayout() {
           <Stack.Screen name="notifications" />
           <Stack.Screen name="academic-support" />
           <Stack.Screen name="settings" options={MODAL} />
+          <Stack.Screen name="feedback" options={MODAL} />
           <Stack.Screen name="find-friends" options={MODAL} />
           <Stack.Screen name="edit-profile" options={MODAL} />
           <Stack.Screen name="memberships" options={MODAL} />

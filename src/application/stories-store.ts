@@ -139,6 +139,7 @@ export const useStories = create<StoriesState & StoriesActions>()((set, get) => 
   remove: async (storyId) => {
     const target = get().stories.find((s) => s.id === storyId);
     await services.stories.delete(storyId);
+    void useNotifications.getState().purgeByTarget(storyId);
     set((state) => ({ stories: state.stories.filter((s) => s.id !== storyId) }));
     if (target?.mediaUri?.startsWith('https://')) {
       void services.photos.deleteByUrl?.(target.mediaUri)?.catch(() => undefined);

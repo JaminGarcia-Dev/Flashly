@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFeed } from '@/application/feed-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { LockedFeed } from '@/components/locked-feed';
 import { MomentList } from '@/components/moment-list';
 import { EmptyState, SheetHeader } from '@/components/ui';
@@ -17,6 +18,7 @@ export default function PlaceMoments() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { t } = useLang();
+  const { shellStyle } = useResponsive();
   const { name } = useLocalSearchParams<{ name: string }>();
   const locked = useFeed((s) => s.own === null);
   const moments = useFeed((s) => s.moments).filter((moment) => moment.location === name);
@@ -36,13 +38,15 @@ export default function PlaceMoments() {
         closeLabel={t.common.close}
       />
       <ScrollView contentContainerStyle={{ padding: space.xl, paddingBottom: insets.bottom + space.xxl }}>
-        {locked ? (
-          <LockedFeed onPost={goCapture} />
-        ) : moments.length === 0 ? (
-          <EmptyState icon={<MapPin size={24} color="#FFFFFF" />} title={t.place.empty} />
-        ) : (
-          <MomentList moments={moments} />
-        )}
+        <View style={shellStyle(1080)}>
+          {locked ? (
+            <LockedFeed onPost={goCapture} />
+          ) : moments.length === 0 ? (
+            <EmptyState icon={<MapPin size={24} color="#FFFFFF" />} title={t.place.empty} />
+          ) : (
+            <MomentList moments={moments} />
+          )}
+        </View>
       </ScrollView>
     </View>
   );

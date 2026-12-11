@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bitácora Modelo Libreta Chica — Flashly (Proyecto 41718)</title>
+<style>
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../assets/fonts/Manrope_400Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype');
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: 'Manrope';
+    src: url('../../assets/fonts/Manrope_700Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: 'Bricolage';
+    src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+
+  @page {
+    size: 148mm 210mm;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    width: 148mm;
+    background: #E5E7EB;
+    font-family: 'Segoe Print', 'Ink Free', 'Comic Sans MS', cursive;
+    color: #1F2430;
+  }
+
+  /* ====== PAGE SHELL (A5 / Libreta Chica 148 x 210 mm) ====== */
+  .nb-page {
+    width: 148mm;
+    height: 210mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background-color: #FAF7F0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nb-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Notebook sheet area (top 193mm) */
+  .sheet {
+    position: relative;
+    width: 148mm;
+    height: 193mm;
+    overflow: hidden;
+    background-color: #FAF7F0;
+    /* Subtle 5mm engineering notebook grid */
+    background-image:
+      linear-gradient(to right, rgba(132, 169, 214, 0.22) 0.5pt, transparent 0.5pt),
+      linear-gradient(to bottom, rgba(132, 169, 214, 0.22) 0.5pt, transparent 0.5pt);
+    background-size: 5mm 5mm;
+    background-position: 15mm 9mm;
+    padding: 8.5mm 8.5mm 6mm 19mm;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Left coral margin line */
+  .sheet::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 15.2mm;
+    width: 1.1pt;
+    background: rgba(220, 108, 108, 0.52);
+    z-index: 2;
+  }
+
+  /* Left spiral wire rings */
+  .spiral {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12mm;
+    height: 193mm;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Top header strip inside notebook */
+  .nb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.2pt solid rgba(30, 64, 175, 0.35);
+    padding-bottom: 1.4mm;
+    margin-bottom: 3mm;
+  }
+  .nb-date {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #1D4ED8;
+    letter-spacing: 0.1pt;
+  }
+  .nb-pnum {
+    font-size: 8.5pt;
+    color: #64748B;
+    font-weight: 700;
+  }
+
+  /* Handwritten pen ink helpers */
+  .ink-black { color: #1F2430; }
+  .ink-blue  { color: #1D4ED8; }
+  .ink-red   { color: #B91C1C; }
+  .ink-green { color: #15803D; }
+  .ink-muted { color: #525B6B; }
+
+  /* Yellow highlighter stroke */
+  .hl {
+    background: linear-gradient(104deg, rgba(254, 240, 138, 0) 0%, rgba(253, 224, 71, 0.65) 4%, rgba(253, 224, 71, 0.58) 95%, rgba(254, 240, 138, 0) 100%);
+    padding: 0 2.5pt;
+    border-radius: 2pt;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .hl-volt {
+    background: linear-gradient(104deg, rgba(217, 249, 157, 0) 0%, rgba(190, 242, 100, 0.68) 4%, rgba(190, 242, 100, 0.62) 95%, rgba(217, 249, 157, 0) 100%);
+    padding: 0 2.5pt;
+    border-radius: 2pt;
+  }
+  .hl-pink {
+    background: linear-gradient(104deg, rgba(254, 205, 211, 0) 0%, rgba(254, 205, 211, 0.65) 4%, rgba(254, 205, 211, 0.55) 95%, rgba(254, 205, 211, 0) 100%);
+    padding: 0 2.5pt;
+    border-radius: 2pt;
+  }
+
+  /* Honest pen strikethrough */
+  .strike {
+    text-decoration: line-through;
+    text-decoration-color: #B91C1C;
+    text-decoration-thickness: 1.5pt;
+    color: #6B7280;
+  }
+
+  /* Entry title */
+  h1.entry-title {
+    font-size: 13pt;
+    line-height: 1.28;
+    color: #1E3A8A;
+    font-weight: 700;
+    margin-bottom: 2.6mm;
+  }
+  h2.sub {
+    font-size: 10.2pt;
+    line-height: 1.25;
+    color: #1D4ED8;
+    font-weight: 700;
+    margin: 2.4mm 0 1.4mm 0;
+  }
+
+  /* Handwritten prose and bullets */
+  p.hand {
+    font-size: 9.2pt;
+    line-height: 1.46;
+    margin-bottom: 2.2mm;
+    color: #1F2430;
+  }
+  ul.hand-list {
+    list-style: none;
+    margin: 0 0 2.2mm 0;
+    padding: 0;
+  }
+  ul.hand-list li {
+    position: relative;
+    padding-left: 4.5mm;
+    font-size: 9pt;
+    line-height: 1.44;
+    margin-bottom: 1.5mm;
+    color: #1F2430;
+  }
+  ul.hand-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0.6mm;
+    top: -0.2mm;
+    color: #1D4ED8;
+    font-weight: 700;
+    font-size: 10.5pt;
+  }
+  ul.hand-list.checks li::before {
+    content: "✓";
+    color: #15803D;
+    font-size: 9.5pt;
+    top: 0;
+  }
+  ul.hand-list.arrows li::before {
+    content: "→";
+    color: #1D4ED8;
+    font-size: 9pt;
+    top: 0;
+  }
+
+  /* Hand-drawn framed note box */
+  .sketch-box {
+    border: 1.35pt solid #1E3A8A;
+    border-radius: 3pt 6pt 4pt 5pt / 5pt 3pt 6pt 4pt;
+    padding: 2.4mm 3.2mm;
+    background: rgba(255, 255, 255, 0.55);
+    margin: 2mm 0;
+  }
+  .sketch-box.red {
+    border-color: #B91C1C;
+    background: rgba(254, 242, 242, 0.55);
+  }
+  .sketch-box.green {
+    border-color: #15803D;
+    background: rgba(240, 253, 244, 0.58);
+  }
+  .sketch-box.dashed {
+    border-style: dashed;
+    border-color: #64748B;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  /* Post-it / tilted margin note */
+  .sticky-note {
+    background: #FEF9C3;
+    border: 1pt solid #CA8A04;
+    border-radius: 2pt 4pt 3pt 2pt;
+    padding: 2mm 2.8mm;
+    font-size: 8.3pt;
+    line-height: 1.38;
+    color: #713F12;
+    box-shadow: 1.5pt 1.5pt 0 rgba(180, 140, 20, 0.22);
+    transform: rotate(-0.7deg);
+    margin-top: 1.8mm;
+  }
+  .sticky-note.blue {
+    background: #EFF6FF;
+    border-color: #3B82F6;
+    color: #1E3A8A;
+    box-shadow: 1.5pt 1.5pt 0 rgba(59, 130, 246, 0.18);
+    transform: rotate(0.6deg);
+  }
+  .sticky-note.red {
+    background: #FEF2F2;
+    border-color: #DC2626;
+    color: #991B1B;
+    box-shadow: 1.5pt 1.5pt 0 rgba(220, 38, 38, 0.16);
+    transform: rotate(-0.5deg);
+  }
+
+  /* Handwritten code/URL inside notebook stays in ink pen style */
+  .sheet code {
+    font-family: 'Segoe Print', 'Ink Free', cursive;
+    font-weight: 700;
+    color: #1E3A8A;
+    font-size: 0.96em;
+  }
+
+  /* Sketch container */
+  .doodle-wrap {
+    margin: 2mm 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .doodle-wrap svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Two-column mini layout inside sheet */
+  .cols-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin: 1.8mm 0;
+  }
+
+  /* Hand-ruled table */
+  table.hand-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.8mm 0;
+    font-size: 8.1pt;
+    background: rgba(255,255,255,0.45);
+  }
+  table.hand-table th,
+  table.hand-table td {
+    border: 1pt solid #475569;
+    padding: 1.3mm 1.8mm;
+    text-align: left;
+    line-height: 1.3;
+  }
+  table.hand-table th {
+    background: rgba(219, 234, 254, 0.65);
+    color: #1E3A8A;
+    font-weight: 700;
+  }
+
+  /* Bottom copying tip footer (OUTSIDE the notebook page!) */
+  .copy-tip {
+    width: 148mm;
+    height: 17mm;
+    background: #141821;
+    color: #F1F5F9;
+    border-top: 2pt solid #C8FF00;
+    padding: 2.2mm 6.5mm;
+    font-family: 'Manrope', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+  .tip-badge {
+    flex-shrink: 0;
+    background: #C8FF00;
+    color: #0D1117;
+    font-family: 'Bricolage', 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 6.7pt;
+    letter-spacing: 0.4pt;
+    text-transform: uppercase;
+    padding: 1.2mm 2.2mm;
+    border-radius: 2.5pt;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .tip-text {
+    font-size: 7.1pt;
+    line-height: 1.34;
+    color: #E2E8F0;
+  }
+  .tip-text strong {
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .tip-pens {
+    color: #C8FF00;
+    font-weight: 600;
+  }
+
+  /* Cover-specific */
+  .cover-frame {
+    border: 1.8pt solid #1E3A8A;
+    border-radius: 4pt 8pt 5pt 7pt / 6pt 4pt 7pt 5pt;
+    padding: 4.5mm 4.8mm;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.42);
+    position: relative;
+  }
+  .sticker-zone {
+    border: 1.4pt dashed #64748B;
+    border-radius: 8pt;
+    padding: 3.2mm 4mm;
+    text-align: center;
+    background: rgba(254, 249, 195, 0.35);
+    margin: 2.5mm auto;
+    width: 78%;
+  }
+
+  /* Hand-drawn bar chart rows */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    margin-bottom: 1.6mm;
+    font-size: 8.3pt;
+    line-height: 1.25;
+  }
+  .bar-lbl {
+    width: 48.5mm;
+    flex-shrink: 0;
+    color: #1F2430;
+  }
+  .bar-track {
+    flex: 1;
+    height: 4.2mm;
+    border: 1pt solid #64748B;
+    border-radius: 2pt 3pt 2pt 2pt;
+    background: rgba(255,255,255,0.55);
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(29, 78, 216, 0.65),
+      rgba(29, 78, 216, 0.65) 2pt,
+      rgba(59, 130, 246, 0.35) 2pt,
+      rgba(59, 130, 246, 0.35) 4pt
+    );
+  }
+  .bar-fill.red {
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(185, 28, 28, 0.65),
+      rgba(185, 28, 28, 0.65) 2pt,
+      rgba(248, 113, 113, 0.35) 2pt,
+      rgba(248, 113, 113, 0.35) 4pt
+    );
+  }
+  .bar-fill.green {
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(21, 128, 61, 0.68),
+      rgba(21, 128, 61, 0.68) 2pt,
+      rgba(74, 222, 128, 0.38) 2pt,
+      rgba(74, 222, 128, 0.38) 4pt
+    );
+  }
+  .bar-val {
+    width: 11.5mm;
+    text-align: right;
+    font-weight: 700;
+    color: #1E3A8A;
+    flex-shrink: 0;
+  }
+  .bar-val.red { color: #B91C1C; }
+  .bar-val.green { color: #15803D; }
+
+  .flex-spacer { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- Reusable SVG spiral binding symbol -->
+<svg style="display:none;" aria-hidden="true">
+  <defs>
+    <g id="spiral-rings">
+      <rect x="0" y="0" width="9.5" height="193" fill="#EFEAE0" opacity="0.55"/>
+      <!-- 18 spiral rings spaced every 10.2mm -->
+      <g stroke="#475569" stroke-width="0.9" fill="none" stroke-linecap="round">
+        <circle cx="8.2" cy="10" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,8.5 C 3,7 6.8,7.8 8.2,10 C 6.8,12 3,12.5 0,11.2"/>
+        <circle cx="8.2" cy="20.2" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,18.7 C 3,17.2 6.8,18 8.2,20.2 C 6.8,22.2 3,22.7 0,21.4"/>
+        <circle cx="8.2" cy="30.4" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,28.9 C 3,27.4 6.8,28.2 8.2,30.4 C 6.8,32.4 3,32.9 0,31.6"/>
+        <circle cx="8.2" cy="40.6" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,39.1 C 3,37.6 6.8,38.4 8.2,40.6 C 6.8,42.6 3,43.1 0,41.8"/>
+        <circle cx="8.2" cy="50.8" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,49.3 C 3,47.8 6.8,48.6 8.2,50.8 C 6.8,52.8 3,53.3 0,52"/>
+        <circle cx="8.2" cy="61" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,59.5 C 3,58 6.8,58.8 8.2,61 C 6.8,63 3,63.5 0,62.2"/>
+        <circle cx="8.2" cy="71.2" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,69.7 C 3,68.2 6.8,69 8.2,71.2 C 6.8,73.2 3,73.7 0,72.4"/>
+        <circle cx="8.2" cy="81.4" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,79.9 C 3,78.4 6.8,79.2 8.2,81.4 C 6.8,83.4 3,83.9 0,82.6"/>
+        <circle cx="8.2" cy="91.6" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,90.1 C 3,88.6 6.8,89.4 8.2,91.6 C 6.8,93.6 3,94.1 0,92.8"/>
+        <circle cx="8.2" cy="101.8" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,100.3 C 3,98.8 6.8,99.6 8.2,101.8 C 6.8,103.8 3,104.3 0,103"/>
+        <circle cx="8.2" cy="112" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,110.5 C 3,109 6.8,109.8 8.2,112 C 6.8,114 3,114.5 0,113.2"/>
+        <circle cx="8.2" cy="122.2" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,120.7 C 3,119.2 6.8,120 8.2,122.2 C 6.8,124.2 3,124.7 0,123.4"/>
+        <circle cx="8.2" cy="132.4" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,130.9 C 3,129.4 6.8,130.2 8.2,132.4 C 6.8,134.4 3,134.9 0,133.6"/>
+        <circle cx="8.2" cy="142.6" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,141.1 C 3,139.6 6.8,140.4 8.2,142.6 C 6.8,144.6 3,145.1 0,143.8"/>
+        <circle cx="8.2" cy="152.8" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,151.3 C 3,149.8 6.8,150.6 8.2,152.8 C 6.8,154.8 3,155.3 0,154"/>
+        <circle cx="8.2" cy="163" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,161.5 C 3,160 6.8,160.8 8.2,163 C 6.8,165 3,165.5 0,164.2"/>
+        <circle cx="8.2" cy="173.2" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,171.7 C 3,170.2 6.8,171 8.2,173.2 C 6.8,175.2 3,175.7 0,174.4"/>
+        <circle cx="8.2" cy="183.4" r="1.8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.5"/><path d="M 0,181.9 C 3,180.4 6.8,181.2 8.2,183.4 C 6.8,185.4 3,185.9 0,184.6"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 1: PORTADA DE LIBRETA                                          -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="cover-frame">
+      <div style="text-align:center;">
+        <div class="ink-blue" style="font-size:8.6pt; font-weight:700; letter-spacing:0.4pt;">INFOMATRIX IBEROAMÉRICA XXI · VERACRUZ SUR 2026</div>
+        <div style="font-size:8pt; color:#64748B; margin-top:0.8mm;">Desarrollo de Software · Nivel Universidad</div>
+        <svg viewBox="0 0 260 12" width="210" height="10" style="margin:2mm auto 1mm auto; display:block;">
+          <path d="M 8,6 Q 65,2 130,6 T 252,5" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 38,10 Q 130,7 222,10" fill="none" stroke="#93C5FD" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+
+        <div style="font-size:11pt; color:#475569; margin-top:2mm;">Bitácora de proyecto</div>
+        <div style="font-size:26pt; font-weight:700; color:#111827; line-height:1.1; margin:1mm 0;">
+          <span class="hl">FLASHLY</span>
+        </div>
+        <div style="font-size:9.2pt; color:#334155; line-height:1.38; max-width:95mm; margin:1.5mm auto 0 auto;">
+          Plataforma digital de comunicación y colaboración académica verificada
+        </div>
+      </div>
+
+      <div class="sticker-zone">
+        <!-- Quick outline of Flashly lightning monogram as guide -->
+        <svg viewBox="0 0 60 44" width="46" height="34" style="margin:0 auto 1.2mm auto; display:block;">
+          <rect x="10" y="3" width="40" height="38" rx="9" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+          <path d="M 27,11 L 20,25 L 28,25 L 25,34 L 39,19 L 31,19 L 34,11 Z" fill="#FEF08A" stroke="#475569" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <div class="ink-muted" style="font-size:8pt; font-weight:700;">[ Pega aquí un sticker grande de Flashly ]</div>
+        <div style="font-size:7.3pt; color:#64748B;">(o dibuja el rayo con marcatextos amarillo)</div>
+      </div>
+
+      <div style="border-top:1.2pt dashed #94A3B8; padding-top:3.2mm; font-size:8.6pt; line-height:1.52;">
+        <div><strong class="ink-blue">Proyecto:</strong> <span class="hl-volt">41718</span> &nbsp;·&nbsp; <strong class="ink-blue">Equipo:</strong> Nuevo2025</div>
+        <div><strong class="ink-blue">Autores:</strong> Bárbara Alejandra Díaz Pérez <span class="ink-muted">(22190183)</span></div>
+        <div style="padding-left:15.5mm;">José Jamín García García <span class="ink-muted">(23190296)</span></div>
+        <div><strong class="ink-blue">Asesora:</strong> Mtra. Esbeidy Gómez Manuel</div>
+        <div><strong class="ink-blue">Escuela:</strong> Univ. Tecnológica del Sureste de Veracruz (UTSV)</div>
+        <div><strong class="ink-blue">Carrera:</strong> Ing. en Gestión y Desarrollo de Software Multiplataforma</div>
+        <div style="margin-top:1.4mm; text-align:right; font-size:8.2pt;" class="ink-blue">Periodo: septiembre a diciembre 2026</div>
+      </div>
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 1<br>PORTADA</div>
+    <div class="tip-text">Usa solo <strong>4 cosas en toda la libreta</strong>: <span class="tip-pens">pluma negra</span> (texto), <span class="tip-pens">azul</span> (fechas y títulos), <span class="tip-pens">roja</span> (tachones/alertas) y <span class="tip-pens">marcatextos amarillo</span>. En el recuadro punteado pega un sticker de tu hoja <code>03_Plantillas_Stickers</code>.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 2: ÍNDICE Y 4 FASES DEL PROYECTO                               -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">Resumen inicial</span>
+      <span class="nb-pnum">Pág. 02</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Cómo organizamos esta bitácora</span></h1>
+
+    <p class="hand">
+      Aquí anotamos todo lo que pasó desde que salió la idea hasta el cierre para INFOMATRIX. Dejamos también los errores y cambios, no solo lo que salió bien.
+    </p>
+
+    <div class="sketch-box" style="padding:2.2mm 3.2mm;">
+      <div class="ink-blue" style="font-size:8.8pt; font-weight:700; margin-bottom:1.1mm;">Índice rápido</div>
+      <div style="font-size:8.1pt; line-height:1.48;">
+        <div><strong class="ink-blue">Págs. 3 a 5:</strong> Idea, problema en UTSV, alcance y lecturas</div>
+        <div><strong class="ink-blue">Págs. 6 a 9:</strong> Bocetos, arquitectura, ciclo 24h y seguridad</div>
+        <div><strong class="ink-blue">Págs. 10 a 12:</strong> Despliegue, piloto real (n = 30) y resultados</div>
+        <div><strong class="ink-blue">Págs. 13 y 14:</strong> Fallas que corregimos y auditoría técnica</div>
+        <div><strong class="ink-blue">Pág. 15:</strong> Revisión con asesora y cierre de cartel</div>
+        <div><strong class="ink-blue">Págs. 16 a 19:</strong> Accesibilidad, Admin PC, inclusión, buzón y privacidad</div>
+        <div><strong class="ink-blue">Pág. 20:</strong> Qué sigue para Flashly y firma de evaluadores</div>
+      </div>
+    </div>
+
+    <h2 class="sub" style="margin:2mm 0 1mm 0;">Las 4 fases de trabajo (sep a dic 2026)</h2>
+
+    <!-- Hand-drawn 4-phase flow -->
+    <div class="doodle-wrap" style="margin:1.5mm 0 1.4mm 0;">
+      <svg viewBox="0 0 380 185" width="368" height="164">
+        <!-- Box 1 -->
+        <rect x="8" y="8" width="166" height="62" rx="7" fill="#FEF9C3" stroke="#1E3A8A" stroke-width="1.8"/>
+        <text x="20" y="29" font-family="Segoe Print, cursive" font-size="11.5" font-weight="700" fill="#1E3A8A">1. Diagnóstico</text>
+        <text x="20" y="47" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">Ver cómo se pierden avisos</text>
+        <text x="20" y="61" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">en la UTSV (sep)</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <path d="M 176,38 Q 192,35 202,38" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 196,33 L 204,38 L 196,43" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 2 -->
+        <rect x="206" y="8" width="166" height="62" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+        <text x="218" y="29" font-family="Segoe Print, cursive" font-size="11.5" font-weight="700" fill="#1E3A8A">2. Desarrollo</text>
+        <text x="218" y="47" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">Pantallas, código PWA/APK</text>
+        <text x="218" y="61" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">y reglas Firebase (oct)</text>
+
+        <!-- Curved arrow 2 -> 3 -->
+        <path d="M 290,72 C 292,94 275,98 200,98 C 120,98 92,96 92,110" fill="none" stroke="#1D4ED8" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <path d="M 86,105 L 92,113 L 98,105" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 3 -->
+        <rect x="8" y="115" width="166" height="62" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8"/>
+        <text x="20" y="136" font-family="Segoe Print, cursive" font-size="11.5" font-weight="700" fill="#15803D">3. Validación</text>
+        <text x="20" y="154" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">Piloto con 30 voluntarios</text>
+        <text x="20" y="168" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">14 y 15 de noviembre</text>
+
+        <!-- Arrow 3 -> 4 -->
+        <path d="M 176,146 Q 192,143 202,146" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 196,141 L 204,146 L 196,151" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 4 -->
+        <rect x="206" y="115" width="166" height="62" rx="7" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8"/>
+        <text x="218" y="136" font-family="Segoe Print, cursive" font-size="11.5" font-weight="700" fill="#B91C1C">4. Evaluación</text>
+        <text x="218" y="154" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">Estadística, arreglos reales</text>
+        <text x="218" y="168" font-family="Segoe Print, cursive" font-size="9.5" fill="#1F2430">y auditoría técnica (nov-dic)</text>
+      </svg>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Nota:</strong> Tipo de estudio: <u>investigación aplicada con evaluación cuantitativa descriptiva y validación tecnológica</u>.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 2<br>ESQUEMA</div>
+    <div class="tip-text">Dibuja los 4 cuadros a mano alzada (sin obsesionarte con que queden rectos) y pásales tantito marcatextos por el borde interno. La notita de abajo puedes hacerla en un <strong>post-it amarillo real</strong> pegado en la esquina.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 3: 8 SEP 2026 — CÓMO NACIÓ LA IDEA                             -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">8 de septiembre de 2026</span>
+      <span class="nb-pnum">Pág. 03</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Cómo nació la idea de Flashly</span></h1>
+
+    <p class="hand">
+      Todo empezó por un problema que nos pasa casi cada semana en la UTSV. Los avisos de becas, horarios o cambios de salón se suben a Facebook, se reenvían en grupos de WhatsApp o se quedan en el portal que casi nadie revisa diario.
+    </p>
+    <p class="hand">
+      Al final varios compañeros se enteran tarde, cuando ya cerró el registro, o mandan el clásico "¿alguien sabe si hay clase hoy?" en tres grupos distintos.
+    </p>
+
+    <!-- Hand-drawn before vs after doodle -->
+    <div class="doodle-wrap" style="margin:2.2mm 0;">
+      <svg viewBox="0 0 385 128" width="385" height="124">
+        <!-- Left chaotic box -->
+        <rect x="6" y="8" width="160" height="110" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="4 2.5"/>
+        <text x="16" y="25" font-family="Segoe Print, cursive" font-size="10" font-weight="700" fill="#B91C1C">Hoy en el campus ✕</text>
+        <!-- Messy chat bubbles -->
+        <rect x="16" y="34" width="84" height="20" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+        <text x="23" y="47" font-family="Segoe Print, cursive" font-size="8.2" fill="#475569">¿Y la beca??</text>
+        <rect x="68" y="58" width="88" height="20" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+        <text x="74" y="71" font-family="Segoe Print, cursive" font-size="8.2" fill="#475569">meme + spam</text>
+        <rect x="18" y="84" width="102" height="22" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.2"/>
+        <text x="25" y="98" font-family="Segoe Print, cursive" font-size="8.2" fill="#991B1B">Aviso perdido :(</text>
+
+        <!-- Big hand arrow -->
+        <path d="M 174,64 Q 194,58 210,64" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M 203,57 L 213,64 L 203,71" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="176" y="51" font-family="Segoe Print, cursive" font-size="8.5" font-weight="700" fill="#1D4ED8">Idea</text>
+
+        <!-- Right clean phone doodle -->
+        <rect x="220" y="8" width="156" height="110" rx="11" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8"/>
+        <text x="234" y="26" font-family="Segoe Print, cursive" font-size="10" font-weight="700" fill="#15803D">Con Flashly ✓</text>
+        <rect x="232" y="35" width="132" height="24" rx="4" fill="#FEF08A" stroke="#1E3A8A" stroke-width="1.3"/>
+        <text x="240" y="50" font-family="Segoe Print, cursive" font-size="8.6" font-weight="700" fill="#1E3A8A">Avisos UTSV arriba</text>
+        <rect x="232" y="64" width="132" height="20" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+        <text x="240" y="77" font-family="Segoe Print, cursive" font-size="8.2" fill="#1F2430">Apoyo escolar por tema</text>
+        <rect x="232" y="89" width="132" height="20" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+        <text x="240" y="102" font-family="Segoe Print, cursive" font-size="8.2" fill="#1F2430">Solo correo verificado</text>
+      </svg>
+    </div>
+
+    <h2 class="sub">Lo que nos propusimos resolver</h2>
+    <ul class="hand-list">
+      <li>Juntar los avisos escolares en un solo lugar, sin ruido de cuentas ajenas.</li>
+      <li>Dar espacio rápido para pedir ayuda entre alumnos con tareas o dudas.</li>
+      <li>Sumar una parte social diaria (historias de 24 h) para que la gente sí abra la app y no se quede olvidada como un portal normal.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note blue">
+      <strong>Ojo:</strong> Que no parezca otra red social más. El centro tiene que ser la escuela y la confianza de saber con quién hablas.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 3<br>DIBUJITO</div>
+    <div class="tip-text">Los dos cuadritos de <strong>"Hoy ✕ → Con Flashly ✓"</strong> se hacen en 30 segundos: dibuja 3 globitos chuecos a la izquierda con pluma roja y un rectángulo tipo celular a la derecha con pluma verde. Subraya "Avisos UTSV" con amarillo.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 4: 14 SEP 2026 — ALCANCE: QUÉ SÍ ENTRA Y QUÉ DEJAMOS FUERA     -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">14 de septiembre de 2026</span>
+      <span class="nb-pnum">Pág. 04</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Alcance: qué sí entra y qué quitamos</span></h1>
+
+    <p class="hand">
+      Al sentarnos a listar funciones se nos fue la mano y queríamos meter de todo. Si no recortábamos a tiempo, no íbamos a llegar al piloto de noviembre con algo estable.
+    </p>
+
+    <div class="cols-2">
+      <div class="sketch-box green">
+        <div class="ink-green" style="font-size:9.5pt; font-weight:700; margin-bottom:1.5mm;">SÍ ENTRA ✓</div>
+        <ul class="hand-list checks" style="margin-bottom:0;">
+          <li>Acceso con correo institucional verificado.</li>
+          <li>Tablero fijo de avisos y eventos.</li>
+          <li>Foro de Apoyo Escolar por materia.</li>
+          <li>Historias de 24 h con cámara dual.</li>
+          <li>Chats privados con bloqueo mutuo.</li>
+          <li>Modo <strong>/demo</strong> para enseñar sin cuenta.</li>
+        </ul>
+      </div>
+
+      <div class="sketch-box red">
+        <div class="ink-red" style="font-size:9.5pt; font-weight:700; margin-bottom:1.5mm;">MEJOR NO ✕</div>
+        <div style="font-size:8.6pt; line-height:1.45;">
+          <div style="margin-bottom:2mm;">
+            <span class="strike">GPS en tiempo real</span><br>
+            <span class="ink-muted">→ Invade privacidad. Mejor solo texto del lugar ("Edificio B").</span>
+          </div>
+          <div style="margin-bottom:2mm;">
+            <span class="strike">Registro público libre</span><br>
+            <span class="ink-muted">→ Entran cuentas falsas y se pierde la confianza.</span>
+          </div>
+          <div>
+            <span class="strike">Solo para la UTSV fija</span><br>
+            <span class="ink-muted">→ Mejor dejarla lista para adaptarse a otras escuelas.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sub">Objetivo que definimos para el proyecto</h2>
+    <div class="sketch-box" style="margin-top:1mm;">
+      <p class="hand" style="margin-bottom:0; font-size:8.7pt;">
+        Desarrollar y evaluar una plataforma digital multiplataforma con acceso institucional verificado, orientada a centralizar la comunicación académica, fortalecer la colaboración estudiantil y mejorar la percepción de seguridad en comunidades educativas.
+      </p>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note red">
+      <strong>Decisión importante:</strong> Hacerla PWA (navegador) + APK Android con el mismo código, así no obligamos a nadie a bajar 100 MB solo para probarla.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 4<br>TACHONES</div>
+    <div class="tip-text">Los <strong>tachones en pluma roja</strong> (como <em>GPS en tiempo real</em>) hacen que tu bitácora se vea 100% real ante el jurado porque muestran criterio propio. Divide la mitad de la hoja con una línea vertical en pluma azul.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 5: 22 SEP 2026 — LECTURAS Y BASE TEÓRICA                       -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">22 de septiembre de 2026</span>
+      <span class="nb-pnum">Pág. 05</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Lecturas que respaldan el diseño</span></h1>
+
+    <p class="hand">
+      Antes de tirar código buscamos artículos serios para no diseñar "a ojo" y para sustentar el reporte científico. Estas cinco referencias fueron las que más nos sirvieron:
+    </p>
+
+    <!-- Hand-drawn bracket map connecting study -> feature -->
+    <div class="doodle-wrap" style="margin:1.5mm 0;">
+      <svg viewBox="0 0 385 270" width="385" height="256">
+        <!-- Row 1 -->
+        <rect x="4" y="6" width="150" height="44" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.4"/>
+        <text x="12" y="23" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#1E3A8A">Davis (1989) · TAM</text>
+        <text x="12" y="39" font-family="Segoe Print, cursive" font-size="8.2" fill="#334155">Utilidad + facilidad de uso</text>
+        <path d="M 157,28 L 182,28" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 176,23 L 184,28 L 176,33" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="188" y="6" width="192" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+        <text x="196" y="23" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430">Si cuesta entrar, la abandonan.</text>
+        <text x="196" y="39" font-family="Segoe Print, cursive" font-size="8.3" fill="#15803D">→ PWA ligera sin descargas</text>
+
+        <!-- Row 2 -->
+        <rect x="4" y="59" width="150" height="44" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+        <text x="12" y="76" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#B91C1C">Matthes et al. (2020)</text>
+        <text x="12" y="92" font-family="Segoe Print, cursive" font-size="8.2" fill="#334155">Sobrecarga informativa</text>
+        <path d="M 157,81 L 182,81" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 176,76 L 184,81 L 176,86" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="188" y="59" width="192" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+        <text x="196" y="76" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430">Tantos grupos cansan y distraen.</text>
+        <text x="196" y="92" font-family="Segoe Print, cursive" font-size="8.3" fill="#15803D">→ Tablero limpio de avisos</text>
+
+        <!-- Row 3 -->
+        <rect x="4" y="112" width="150" height="44" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+        <text x="12" y="129" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#15803D">Galioto et al. (2025)</text>
+        <text x="12" y="145" font-family="Segoe Print, cursive" font-size="8.2" fill="#334155">Entornos seguros</text>
+        <path d="M 157,134 L 182,134" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 176,129 L 184,134 L 176,139" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="188" y="112" width="192" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+        <text x="196" y="129" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430">Verificar cuentas da confianza.</text>
+        <text x="196" y="145" font-family="Segoe Print, cursive" font-size="8.3" fill="#15803D">→ Acceso solo con dominio escolar</text>
+
+        <!-- Row 4 -->
+        <rect x="4" y="165" width="150" height="44" rx="6" fill="#FEF9C3" stroke="#A16207" stroke-width="1.4"/>
+        <text x="12" y="182" font-family="Segoe Print, cursive" font-size="9.2" font-weight="700" fill="#854D0E">Yang &amp; Xiang (2025)</text>
+        <text x="12" y="198" font-family="Segoe Print, cursive" font-size="8.2" fill="#334155">Colaboración entre pares</text>
+        <path d="M 157,187 L 182,187" stroke="#A16207" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 176,182 L 184,187 L 176,192" fill="none" stroke="#A16207" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="188" y="165" width="192" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+        <text x="196" y="182" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430">Ayudarse entre alumnos motiva.</text>
+        <text x="196" y="198" font-family="Segoe Print, cursive" font-size="8.3" fill="#15803D">→ Módulo de Apoyo Escolar</text>
+
+        <!-- Row 5 -->
+        <rect x="4" y="218" width="150" height="44" rx="6" fill="#F3E8FF" stroke="#6B21A8" stroke-width="1.4"/>
+        <text x="12" y="235" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#6B21A8">Pinch et al. (2025)</text>
+        <text x="12" y="251" font-family="Segoe Print, cursive" font-size="8.2" fill="#334155">Contenido efímero 24 h</text>
+        <path d="M 157,240 L 182,240" stroke="#6B21A8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 176,235 L 184,240 L 176,245" fill="none" stroke="#6B21A8" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="188" y="218" width="192" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+        <text x="196" y="235" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430">Menos presión de "likes" eternos.</text>
+        <text x="196" y="251" font-family="Segoe Print, cursive" font-size="8.3" fill="#15803D">→ Historias de 24 h + cámara dual</text>
+      </svg>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Para recordar:</strong> Si el jurado pregunta "por qué 24 horas", citar a Pinch et al. (2025): baja la ansiedad social y la gente sube fotos más reales.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 5<br>FLECHAS</div>
+    <div class="tip-text">No hace falta dibujar las 10 cajitas perfectas: escribe el autor a la izquierda en <strong>pluma azul</strong>, traza una flecha larga <code>---&gt;</code> y anota la decisión en <strong>negro</strong>. Así queda súper claro y se lee rapidísimo.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 6: 30 SEP 2026 — PRIMEROS BOCETOS DE PANTALLAS (WIREFRAMES)    -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">30 de septiembre de 2026</span>
+      <span class="nb-pnum">Pág. 06</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Primeros bocetos de pantallas</span></h1>
+
+    <p class="hand">
+      Rayamos primero en papel cómo se verían las tres pantallas principales antes de abrir React Native. La regla fue que todo cupiera con un solo pulgar en celular.
+    </p>
+
+    <!-- 3 hand-drawn phone wireframes -->
+    <div class="doodle-wrap" style="margin:2.5mm 0 2mm 0;">
+      <svg viewBox="0 0 388 198" width="388" height="192">
+        <!-- Phone 1: Login -->
+        <rect x="6" y="18" width="112" height="164" rx="12" fill="#FFFFFF" stroke="#1F2430" stroke-width="1.8"/>
+        <line x1="46" y1="26" x2="78" y2="26" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <text x="16" y="11" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#1D4ED8">1. Acceso</text>
+        <path d="M 59,43 L 52,55 L 60,55 L 57,65 L 70,51 L 62,51 Z" fill="#FEF08A" stroke="#1F2430" stroke-width="1.2"/>
+        <text x="38" y="80" font-family="Segoe Print, cursive" font-size="9" font-weight="700" fill="#1F2430">Flashly</text>
+        <rect x="16" y="90" width="92" height="19" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+        <text x="20" y="102" font-family="Segoe Print, cursive" font-size="7.2" fill="#64748B">user@utsv.edu</text>
+        <rect x="16" y="115" width="92" height="19" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+        <text x="22" y="127" font-family="Segoe Print, cursive" font-size="7.5" fill="#64748B">••••••••</text>
+        <rect x="16" y="142" width="92" height="22" rx="5" fill="#FEF08A" stroke="#1E3A8A" stroke-width="1.4"/>
+        <text x="41" y="156" font-family="Segoe Print, cursive" font-size="8.5" font-weight="700" fill="#1E3A8A">Entrar</text>
+
+        <!-- Phone 2: Hoy / Feed -->
+        <rect x="138" y="18" width="112" height="164" rx="12" fill="#FFFFFF" stroke="#1F2430" stroke-width="1.8"/>
+        <line x1="178" y1="26" x2="210" y2="26" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <text x="148" y="11" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#1D4ED8">2. Hoy (Muro)</text>
+        <!-- Pinned notices -->
+        <rect x="147" y="34" width="94" height="26" rx="4" fill="#FEF08A" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="152" y="46" font-family="Segoe Print, cursive" font-size="7.4" font-weight="700" fill="#991B1B">★ Avisos UTSV</text>
+        <text x="152" y="56" font-family="Segoe Print, cursive" font-size="6.8" fill="#1F2430">Becas · Horarios</text>
+        <!-- Dual camera photo sketch -->
+        <rect x="147" y="66" width="94" height="72" rx="5" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.3"/>
+        <path d="M 155,126 L 176,102 L 194,119 L 214,96 L 234,126 Z" fill="none" stroke="#64748B" stroke-width="1.2"/>
+        <!-- Mini front camera inset -->
+        <rect x="153" y="72" width="24" height="30" rx="3" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <circle cx="165" cy="84" r="4.5" fill="none" stroke="#1D4ED8" stroke-width="1.1"/>
+        <path d="M 158,97 Q 165,91 172,97" fill="none" stroke="#1D4ED8" stroke-width="1.1"/>
+        <!-- Bottom bar -->
+        <circle cx="194" cy="161" r="10" fill="#BEF264" stroke="#1F2430" stroke-width="1.3"/>
+        <text x="194" y="164.5" text-anchor="middle" font-family="Segoe Print, cursive" font-size="10" font-weight="700" fill="#1F2430">+</text>
+
+        <!-- Phone 3: Apoyo Escolar -->
+        <rect x="270" y="18" width="112" height="164" rx="12" fill="#FFFFFF" stroke="#1F2430" stroke-width="1.8"/>
+        <line x1="310" y1="26" x2="342" y2="26" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+        <text x="274" y="11" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#1D4ED8">3. Apoyo Escolar</text>
+        <rect x="279" y="34" width="44" height="14" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1"/>
+        <text x="285" y="44" font-family="Segoe Print, cursive" font-size="6.8" fill="#15803D">Cálculo</text>
+        <rect x="327" y="34" width="44" height="14" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1"/>
+        <text x="334" y="44" font-family="Segoe Print, cursive" font-size="6.8" fill="#1D4ED8">Progra</text>
+        <!-- Question card 1 -->
+        <rect x="279" y="55" width="94" height="48" rx="4" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+        <text x="284" y="68" font-family="Segoe Print, cursive" font-size="7.3" font-weight="700" fill="#1F2430">¿Alguien tiene guía</text>
+        <text x="284" y="79" font-family="Segoe Print, cursive" font-size="7.3" fill="#1F2430">de redes unidad 2?</text>
+        <text x="284" y="96" font-family="Segoe Print, cursive" font-size="7" fill="#15803D">✓ 3 respuestas</text>
+        <!-- Question card 2 -->
+        <rect x="279" y="109" width="94" height="44" rx="4" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+        <text x="284" y="122" font-family="Segoe Print, cursive" font-size="7.3" font-weight="700" fill="#1F2430">Duda con React</text>
+        <text x="284" y="133" font-family="Segoe Print, cursive" font-size="7.3" fill="#1F2430">hooks en proyecto</text>
+        <text x="284" y="147" font-family="Segoe Print, cursive" font-size="7" fill="#1D4ED8">Responder →</text>
+        <rect x="279" y="159" width="94" height="16" rx="4" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.1"/>
+        <text x="293" y="170" font-family="Segoe Print, cursive" font-size="7.4" font-weight="700" fill="#1E3A8A">+ Nueva pregunta</text>
+      </svg>
+    </div>
+
+    <ul class="hand-list">
+      <li><span class="ink-red">Cambio en caliente:</span> al inicio pusimos los avisos en una pestaña aparte, pero nadie los iba a ver. Los movimos arriba del muro de "Hoy".</li>
+      <li>Agregamos navegación inferior simple (5 íconos) y botón grande al centro para subir momento.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note blue">
+      <strong>Tip de diseño:</strong> Fondo oscuro tipo app moderna + acento amarillo/volt para que resalte lo importante sin cansar la vista.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 6<br>WIREFRAMES</div>
+    <div class="tip-text">¡Esta hoja se ve <strong>increíble</strong> en una bitácora de software! Dibuja 3 rectángulos con esquinas redondeadas (usa la cuadrícula de la libreta para medir 9×14 cuadritos cada uno) y ponles rayitas simples adentro.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 7: 8 OCT 2026 — ARQUITECTURA Y TECNOLOGÍAS ELEGIDAS            -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">8 de octubre de 2026</span>
+      <span class="nb-pnum">Pág. 07</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Arquitectura y stack elegido</span></h1>
+
+    <p class="hand">
+      Elegimos <strong class="ink-blue">Expo + React Native + TypeScript</strong> para escribir una sola base de código y compilar tanto PWA (web móvil) como APK Android. Separamos el proyecto en cuatro capas para que no se mezcle la interfaz con la base de datos:
+    </p>
+
+    <!-- Hand-drawn 4-layer stack diagram -->
+    <div class="doodle-wrap" style="margin:2mm 0;">
+      <svg viewBox="0 0 385 164" width="385" height="158">
+        <!-- Layer 1 -->
+        <rect x="14" y="6" width="356" height="31" rx="5" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.6"/>
+        <text x="24" y="25" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#1E3A8A">1. Presentación</text>
+        <text x="142" y="25" font-family="Segoe Print, cursive" font-size="8.6" fill="#1F2430">Pantallas y componentes (React Native / Web)</text>
+
+        <path d="M 192,38 L 192,45" stroke="#64748B" stroke-width="1.6"/>
+
+        <!-- Layer 2 -->
+        <rect x="14" y="46" width="356" height="31" rx="5" fill="#FEF9C3" stroke="#A16207" stroke-width="1.6"/>
+        <text x="24" y="65" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#854D0E">2. Aplicación</text>
+        <text x="142" y="65" font-family="Segoe Print, cursive" font-size="8.6" fill="#1F2430">Hooks, estado y rutas (Expo Router)</text>
+
+        <path d="M 192,78 L 192,85" stroke="#64748B" stroke-width="1.6"/>
+
+        <!-- Layer 3 -->
+        <rect x="14" y="86" width="356" height="31" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+        <text x="24" y="105" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#15803D">3. Dominio</text>
+        <text x="142" y="105" font-family="Segoe Print, cursive" font-size="8.6" fill="#1F2430">Reglas, tipos y validaciones (TypeScript)</text>
+
+        <path d="M 192,118 L 192,125" stroke="#64748B" stroke-width="1.6"/>
+
+        <!-- Layer 4 -->
+        <rect x="14" y="126" width="356" height="31" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6"/>
+        <text x="24" y="145" font-family="Segoe Print, cursive" font-size="9.5" font-weight="700" fill="#B91C1C">4. Infraestructura</text>
+        <text x="142" y="145" font-family="Segoe Print, cursive" font-size="8.6" fill="#1F2430">Firebase Auth/Firestore + Cloudflare R2/Workers</text>
+      </svg>
+    </div>
+
+    <ul class="hand-list">
+      <li><strong class="ink-blue">Firebase:</strong> inicio de sesión, base en tiempo real y reglas de seguridad.</li>
+      <li><strong class="ink-blue">Cloudflare R2 + Workers:</strong> guarda fotos sin cobro por descarga y borra las historias al cumplirse las 24 h.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sketch-box dashed" style="text-align:center; padding:3.5mm 3.5mm; margin-top:2mm;">
+      <div class="ink-muted" style="font-size:8.4pt; font-weight:700;">[ Pega aquí 3 o 4 stickers chicos del stack ]</div>
+      <div style="font-size:7.8pt; color:#64748B;">React · TypeScript · Firebase · Cloudflare (hoja de stickers del kit)</div>
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 7<br>STICKERS</div>
+    <div class="tip-text">Aquí luce muchísimo pegar <strong>3 o 4 stickers de tecnologías</strong> (de tu hoja <code>Stickers_Tecnologias_Stack_Carta.pdf</code>) en el espacio punteado de abajo. Dibuja las 4 capas como rectángulos apilados con regla.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 8: 18 OCT 2026 — REGLA "PUBLICA PARA VER" Y FLUJO 24 HORAS     -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">18 de octubre de 2026</span>
+      <span class="nb-pnum">Pág. 08</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Ciclo "Publica para ver" y 24 h</span></h1>
+
+    <p class="hand">
+      Para que la comunidad no se vuelva pura gente viendo sin participar, metimos la dinámica diaria de cámara dual. Si quieres ver los momentos del día de tus compañeros, primero subes el tuyo.
+    </p>
+
+    <!-- Hand-drawn 4-step cycle -->
+    <div class="doodle-wrap" style="margin:2.5mm 0;">
+      <svg viewBox="0 0 385 118" width="385" height="114">
+        <!-- Step 1 -->
+        <rect x="4" y="14" width="80" height="86" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.5"/>
+        <text x="15" y="34" font-family="Segoe Print, cursive" font-size="9" font-weight="700" fill="#854D0E">1. Aviso</text>
+        <circle cx="44" cy="57" r="13" fill="#FFFFFF" stroke="#A16207" stroke-width="1.3"/>
+        <path d="M 44,50 L 44,57 L 50,60" fill="none" stroke="#A16207" stroke-width="1.4" stroke-linecap="round"/>
+        <text x="18" y="88" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Ventana 2 min</text>
+
+        <path d="M 86,57 L 99,57" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 94,52 L 101,57 L 94,62" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Step 2 -->
+        <rect x="103" y="14" width="80" height="86" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+        <text x="111" y="34" font-family="Segoe Print, cursive" font-size="9" font-weight="700" fill="#1E3A8A">2. Foto dual</text>
+        <rect x="121" y="44" width="44" height="28" rx="4" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.3"/>
+        <circle cx="146" cy="58" r="7" fill="none" stroke="#1D4ED8" stroke-width="1.3"/>
+        <rect x="125" y="48" width="11" height="11" rx="2" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1"/>
+        <text x="113" y="88" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Frontal+trasera</text>
+
+        <path d="M 185,57 L 198,57" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 193,52 L 200,57 L 193,62" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Step 3 -->
+        <rect x="202" y="14" width="80" height="86" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+        <text x="211" y="34" font-family="Segoe Print, cursive" font-size="9" font-weight="700" fill="#15803D">3. Muro</text>
+        <path d="M 232,62 L 239,69 L 254,50" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="210" y="88" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Se desbloquea</text>
+
+        <path d="M 284,57 L 297,57" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 292,52 L 299,57 L 292,62" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Step 4 -->
+        <rect x="301" y="14" width="80" height="86" rx="7" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
+        <text x="313" y="34" font-family="Segoe Print, cursive" font-size="9" font-weight="700" fill="#B91C1C">4. 24 horas</text>
+        <!-- Hand-drawn trash can -->
+        <line x1="327" y1="47" x2="355" y2="47" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M 336,47 L 336,43 L 346,43 L 346,47" fill="none" stroke="#B91C1C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 330,47 L 332,70 L 350,70 L 352,47" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.6" stroke-linejoin="round"/>
+        <line x1="337" y1="52" x2="337.5" y2="65" stroke="#B91C1C" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="345" y1="52" x2="344.5" y2="65" stroke="#B91C1C" stroke-width="1.3" stroke-linecap="round"/>
+        <text x="308" y="88" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Se borra (R2)</text>
+      </svg>
+    </div>
+
+    <h2 class="sub">Lo que sí se queda guardado</h2>
+    <p class="hand">
+      Aquí nos preguntaron en pruebas si los avisos importantes también iban a desaparecer al día siguiente. Aclaramos la regla desde la base de datos:
+    </p>
+    <ul class="hand-list checks">
+      <li><strong>Avisos escolares y eventos:</strong> siguen visibles hasta que pasa la fecha.</li>
+      <li><strong>Apoyo Escolar:</strong> las preguntas y respuestas se quedan como archivo útil para otros alumnos.</li>
+      <li><strong>Historias diarias:</strong> se eliminan solas a las 24 horas en el Worker de Cloudflare, sin ocupar espacio de más.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Ventaja extra:</strong> Al borrar fotos diarias automáticamente, reducimos el costo de almacenamiento si entran cientos de alumnos.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 8<br>FLUJO</div>
+    <div class="tip-text">Los 4 pasos con un relojito, una cámara cuadrada, una palomita y un bote de basura son súper fáciles de trazar. Remarca con <strong>marcatextos</strong> la frase "Avisos escolares y Apoyo Escolar NO se borran".</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 9: 28 OCT 2026 — SEGURIDAD, REGLAS Y TROPIEZOS EN FIRESTORE    -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">28 de octubre de 2026</span>
+      <span class="nb-pnum">Pág. 09</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Seguridad y reglas en Firestore</span></h1>
+
+    <p class="hand">
+      Al inicio teníamos la base casi abierta para avanzar rápido con las pantallas. Hoy nos sentamos a cerrar <code>firestore.rules</code> y a revisar qué podría pasar si alguien intenta hacer trampa desde el navegador.
+    </p>
+
+    <!-- Hand-drawn security shield / lock diagram -->
+    <div class="doodle-wrap" style="margin:2mm 0;">
+      <svg viewBox="0 0 385 112" width="385" height="108">
+        <!-- Padlock sketch -->
+        <g transform="translate(14,12)">
+          <path d="M 18,36 L 18,22 C 18,9 46,9 46,22 L 46,36" fill="none" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round"/>
+          <rect x="10" y="34" width="44" height="38" rx="6" fill="#FEF08A" stroke="#1E3A8A" stroke-width="2"/>
+          <circle cx="32" cy="50" r="4.5" fill="#1E3A8A"/>
+          <line x1="32" y1="54" x2="32" y2="62" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="2" y="89" font-family="Segoe Print, cursive" font-size="8.2" font-weight="700" fill="#1E3A8A">Reglas server</text>
+        </g>
+
+        <!-- 3 security bars -->
+        <rect x="96" y="8" width="282" height="27" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.3"/>
+        <text x="106" y="25" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430"><tspan fill="#15803D" font-weight="700">✓</tspan> Solo correo verificado puede escribir en la app</text>
+
+        <rect x="96" y="42" width="282" height="27" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="106" y="59" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430"><tspan fill="#B91C1C" font-weight="700">✕</tspan> Bloqueado que un usuario se cambie <tspan fill="#B91C1C" font-weight="700">isAdmin</tspan></text>
+
+        <rect x="96" y="76" width="282" height="27" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+        <text x="106" y="93" font-family="Segoe Print, cursive" font-size="8.5" fill="#1F2430"><tspan fill="#1D4ED8" font-weight="700">✓</tspan> Subdocumento <tspan font-weight="700">/private/config</tspan> oculto a terceros</text>
+      </svg>
+    </div>
+
+    <h2 class="sub">Otros candados que dejamos listos</h2>
+    <ul class="hand-list">
+      <li>Bloqueo mutuo en mensajes: si bloqueas a alguien, ni tú ni esa persona pueden mandarse mensajes ni ver su actividad.</li>
+      <li>Reportes de publicaciones ofensivas y lista blanca de enlaces (solo <code>http/https</code>) para evitar links maliciosos.</li>
+      <li>Subida de fotos por firma temporal desde el servidor, sin exponer llaves secretas en la app.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note red">
+      <strong>Tropiezo del día:</strong> Al activar las reglas estrictas, el modo <code>/demo</code> dejó de cargar datos de prueba. Tuvimos que separarlo por completo con datos locales ficticios para que nunca toque la base real.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 9<br>CANDADO</div>
+    <div class="tip-text">Dibuja un <strong>candadito sencillo</strong> a la izquierda (un arco arriba y un cuadrito amarillo abajo) y usa pluma roja para el tache de <code>isAdmin</code>. A los evaluadores de software les encanta ver que probaste y cerraste tus propias reglas.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 10: 7 NOV 2026 — PREPARANDO DESPLIEGUE Y ENCUESTA PILOTO       -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">7 de noviembre de 2026</span>
+      <span class="nb-pnum">Pág. 10</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Listos para la prueba piloto</span></h1>
+
+    <p class="hand">
+      Esta semana cerramos todo para poder probar Flashly con alumnos reales de la UTSV. No queríamos que se cayera el mero día, así que armamos una lista de revisión antes de salir.
+    </p>
+
+    <div class="sketch-box green" style="padding:2.8mm 3.6mm;">
+      <div class="ink-green" style="font-size:9.5pt; font-weight:700; margin-bottom:1.6mm;">Checklist antes del piloto</div>
+      <div style="font-size:8.9pt; line-height:1.62;">
+        <div><strong class="ink-green">[ ✓ ]</strong> Subir PWA a Cloudflare Pages (<code>flashly-utsv.pages.dev</code>)</div>
+        <div><strong class="ink-green">[ ✓ ]</strong> Compilar APK Android para quien prefiera app instalada</div>
+        <div><strong class="ink-green">[ ✓ ]</strong> Dejar ruta <code>/demo</code> funcionando sin pedir cuenta</div>
+        <div><strong class="ink-green">[ ✓ ]</strong> Revisar encuesta anónima de 19 reactivos con Mtra. Esbeidy</div>
+        <div><strong class="ink-green">[ ✓ ]</strong> Probar en Android y iPhone con datos móviles del campus</div>
+      </div>
+    </div>
+
+    <h2 class="sub">Cómo armamos la encuesta (19 reactivos)</h2>
+    <p class="hand">
+      La dividimos en tres bloques cortos para que nadie se aburriera contestando (toma menos de 4 minutos):
+    </p>
+
+    <!-- Mini 3-part bracket sketch -->
+    <div class="doodle-wrap" style="margin:1.5mm 0;">
+      <svg viewBox="0 0 385 68" width="385" height="65">
+        <rect x="6" y="8" width="116" height="52" rx="6" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.4"/>
+        <text x="15" y="27" font-family="Segoe Print, cursive" font-size="8.8" font-weight="700" fill="#1E3A8A">1. Perfil</text>
+        <text x="15" y="42" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Carrera, celular</text>
+        <text x="15" y="53" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">y si usó PWA/APK</text>
+
+        <rect x="134" y="8" width="116" height="52" rx="6" fill="#FEF9C3" stroke="#A16207" stroke-width="1.4"/>
+        <text x="143" y="27" font-family="Segoe Print, cursive" font-size="8.8" font-weight="700" fill="#854D0E">2. Diagnóstico</text>
+        <text x="143" y="42" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Cómo se enteran</text>
+        <text x="143" y="53" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">hoy de los avisos</text>
+
+        <rect x="262" y="8" width="116" height="52" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+        <text x="271" y="27" font-family="Segoe Print, cursive" font-size="8.8" font-weight="700" fill="#15803D">3. Evaluación</text>
+        <text x="271" y="42" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Escala 1 a 5 +</text>
+        <text x="271" y="53" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">nota del 1 al 10</text>
+      </svg>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note blue">
+      <strong>Nota ética:</strong> Encuesta 100% anónima y voluntaria. No pedimos matrícula ni nombre para que respondieran con sinceridad.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 10<br>CHECKLIST</div>
+    <div class="tip-text">Dibuja las casillas cuadradas <code>[ ]</code> en negro y pon las <strong>palomitas con pluma verde</strong> (o azul gruesa). Si quieres, recorta un <strong>QR chiquito</strong> de tu demo y pégalo junto al título de esta hoja.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 11: 14 Y 15 NOV 2026 — PRUEBA PILOTO EN LA UTSV (n = 30)       -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">14 y 15 de noviembre de 2026</span>
+      <span class="nb-pnum">Pág. 11</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Prueba piloto en UTSV (n = 30)</span></h1>
+
+    <p class="hand">
+      Pasamos dos días invitando a compañeros de distintas carreras a probar Flashly en sus propios celulares. Participaron <strong class="ink-blue">30 voluntarios</strong> sin presión ni incentivo.
+    </p>
+
+    <div class="sketch-box" style="padding:2mm 3mm; font-size:8.4pt; line-height:1.48;">
+      <div><strong class="ink-blue">Quiénes probaron:</strong> 16 hombres (53.3%) y 14 mujeres (46.7%).</div>
+      <div><strong class="ink-blue">Carreras:</strong> 53.3% TI/Software · 33.3% otras carreras UTSV · 13.3% otro nivel/egresados.</div>
+      <div><strong class="ink-blue">Equipos:</strong> 63.3% Android · 36.7% iOS | <span class="hl">90% PWA (27)</span> · 10% APK (3).</div>
+    </div>
+
+    <h2 class="sub">Lo que encontramos en el diagnóstico</h2>
+
+    <!-- Hand-drawn hatched bar chart -->
+    <div style="margin:2mm 0 2.5mm 0;">
+      <div class="bar-row">
+        <div class="bar-lbl">Pierde avisos entre ruido</div>
+        <div class="bar-track"><div class="bar-fill red" style="width:80%;"></div></div>
+        <div class="bar-val red">80.0%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Perdió convocatoria (23/30)</div>
+        <div class="bar-track"><div class="bar-fill red" style="width:76.7%;"></div></div>
+        <div class="bar-val red">76.7%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Batalla para hallar ayuda</div>
+        <div class="bar-track"><div class="bar-fill red" style="width:70%;"></div></div>
+        <div class="bar-val red">70.0%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Usa portal o correo oficial</div>
+        <div class="bar-track"><div class="bar-fill" style="width:10%;"></div></div>
+        <div class="bar-val">10.0%</div>
+      </div>
+    </div>
+
+    <p class="hand" style="font-size:8.6pt;">
+      Hoy la mayoría se entera por Facebook/redes (56.7%), WhatsApp (46.7%) o preguntando a compañeros y maestros (40.0%).
+    </p>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Reacción en campo:</strong> Varios nos preguntaron al principio "¿tengo que descargar algo?". Cuando vieron que abría directo desde el enlace web en segundos, se animaron mucho más rápido.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 11<br>GRÁFICA</div>
+    <div class="tip-text">Dibuja las <strong>4 barritas usando la cuadrícula</strong> de la libreta (por ejemplo: 10 cuadritos = 100%, así 80% son 8 cuadritos y 10% es 1 cuadrito). Rellénalas con rayitas diagonales en pluma roja para el problema y azul para el 10%.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 12: 17 NOV 2026 — RESULTADOS NUMÉRICOS DEL PILOTO              -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">17 de noviembre de 2026</span>
+      <span class="nb-pnum">Pág. 12</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Resultados después de probarla</span></h1>
+
+    <p class="hand">
+      Vaciamos las 30 encuestas y sacamos promedios (escala 1 a 5) y porcentaje de acuerdo (respuestas 4 y 5). Los números confirmaron que la idea sí pega en el campus:
+    </p>
+
+    <div style="margin:2.2mm 0 2.6mm 0;">
+      <div class="bar-row">
+        <div class="bar-lbl">Difusión de eventos <span class="ink-muted">(4.73)</span></div>
+        <div class="bar-track"><div class="bar-fill green" style="width:93.3%;"></div></div>
+        <div class="bar-val green">93.3%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Confianza verificada <span class="ink-muted">(4.70)</span></div>
+        <div class="bar-track"><div class="bar-fill green" style="width:90%;"></div></div>
+        <div class="bar-val green">90.0%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Utilidad Apoyo Escolar <span class="ink-muted">(4.67)</span></div>
+        <div class="bar-track"><div class="bar-fill green" style="width:90%;"></div></div>
+        <div class="bar-val green">90.0%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Avisos y comunidad <span class="ink-muted">(4.67)</span></div>
+        <div class="bar-track"><div class="bar-fill green" style="width:90%;"></div></div>
+        <div class="bar-val green">90.0%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Necesidad de la app <span class="ink-muted">(4.60)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:86.7%;"></div></div>
+        <div class="bar-val">86.7%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Chat e Historias 24h <span class="ink-muted">(4.47)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:83.3%;"></div></div>
+        <div class="bar-val">83.3%</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl">Facilidad inicial* <span class="ink-muted">(4.41)</span></div>
+        <div class="bar-track"><div class="bar-fill red" style="width:82.8%;"></div></div>
+        <div class="bar-val red">82.8%</div>
+      </div>
+    </div>
+
+    <div style="font-size:7.6pt; color:#64748B; margin-bottom:2mm;">*Facilidad inicial: 24 de 29 respuestas válidas.</div>
+
+    <!-- Big highlighted result box -->
+    <div class="sketch-box green" style="display:flex; justify-content:space-between; align-items:center; padding:2.6mm 3.6mm;">
+      <div>
+        <div style="font-size:8.6pt; color:#15803D; font-weight:700;">Recomendación promedio</div>
+        <div style="font-size:7.9pt; color:#334155;">DE = 1.66 · Mediana 10.0 · 86.7% promotores</div>
+      </div>
+      <div style="font-size:17pt; font-weight:700; color:#15803D;">
+        <span class="hl">9.30 / 10</span>
+      </div>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note red">
+      <strong>Ojo aquí:</strong> Aunque 9.30/10 es muy bueno, la <u>facilidad inicial</u> fue la más baja (82.8%). A varios les tardó un poco la primera carga o dudaron al llenar su carrera. Hay que arreglar eso ya.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 12<br>IMPACTO</div>
+    <div class="tip-text">Encierra el <strong>9.30 / 10</strong> en un recuadro con doble línea y pásale marcatextos amarillo por encima. Pintar la última barra (<strong>82.8%</strong>) en rojo demuestra que analizas tus áreas de mejora con honestidad.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 13: 21 NOV 2026 — PROBLEMAS DETECTADOS Y CÓMO LOS ARREGLAMOS   -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">21 de noviembre de 2026</span>
+      <span class="nb-pnum">Pág. 13</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Fallas que salieron y arreglos</span></h1>
+
+    <p class="hand">
+      Probar en la vida real siempre destapa cosas que en nuestra laptop nunca fallaron. Anotamos las cuatro fallas más claras que salieron del piloto y cómo quedó cada corrección:
+    </p>
+
+    <!-- 4 before -> after sketched cards -->
+    <div class="doodle-wrap" style="margin:2mm 0;">
+      <svg viewBox="0 0 385 246" width="385" height="238">
+        <!-- Fix 1 -->
+        <rect x="4" y="5" width="170" height="50" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="12" y="21" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#B91C1C">1. Carrera a mano ✕</text>
+        <text x="12" y="35" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">Ponían "TI", "t.i.", "sistemas"</text>
+        <text x="12" y="47" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">y rompía los filtros.</text>
+        <path d="M 178,30 L 198,30" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 192,25 L 200,30 L 192,35" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <rect x="204" y="5" width="176" height="50" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.3"/>
+        <text x="212" y="21" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#15803D">Selector cerrado ✓</text>
+        <text x="212" y="35" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Lista oficial de carreras</text>
+        <text x="212" y="47" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">sin errores de dedo.</text>
+
+        <!-- Fix 2 -->
+        <rect x="4" y="66" width="170" height="50" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="12" y="82" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#B91C1C">2. QR con correo ✕</text>
+        <text x="12" y="96" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">El QR del perfil exponía</text>
+        <text x="12" y="108" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">el correo institucional.</text>
+        <path d="M 178,91 L 198,91" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 192,86 L 200,91 L 192,96" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <rect x="204" y="66" width="176" height="50" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.3"/>
+        <text x="212" y="82" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#15803D">QR limpio ✓</text>
+        <text x="212" y="96" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Solo manda ID de usuario,</text>
+        <text x="212" y="108" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">cero correo expuesto.</text>
+
+        <!-- Fix 3 -->
+        <rect x="4" y="127" width="170" height="50" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="12" y="143" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#B91C1C">3. DMs duplicados ✕</text>
+        <text x="12" y="157" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">Con señal floja en pasillos</text>
+        <text x="12" y="169" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">se enviaban dos veces.</text>
+        <path d="M 178,152 L 198,152" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 192,147 L 200,152 L 192,157" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <rect x="204" y="127" width="176" height="50" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.3"/>
+        <text x="212" y="143" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#15803D">Envío atómico ✓</text>
+        <text x="212" y="157" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Usamos writeBatch +</text>
+        <text x="212" y="169" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">reintento sin duplicar.</text>
+
+        <!-- Fix 4 -->
+        <rect x="4" y="188" width="170" height="52" rx="5" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.3"/>
+        <text x="12" y="204" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#B91C1C">4. Fuentes pesadas ✕</text>
+        <text x="12" y="218" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">Bajaba 11.61 MB (70 pet.)</text>
+        <text x="12" y="230" font-family="Segoe Print, cursive" font-size="7.8" fill="#334155">solo de tipografías al abrir.</text>
+        <path d="M 178,214 L 198,214" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 192,209 L 200,214 L 192,219" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+        <rect x="204" y="188" width="176" height="52" rx="5" fill="#F0FDF4" stroke="#15803D" stroke-width="1.3"/>
+        <text x="212" y="204" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#15803D">Carga diferida ✓</text>
+        <text x="212" y="218" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">Bajó a 1.72 MB (5 pet.)</text>
+        <text x="212" y="230" font-family="Segoe Print, cursive" font-size="7.8" fill="#1F2430">y abre mucho más rápido.</text>
+      </svg>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Lección real:</strong> El fallo #4 de las fuentes nos sorprendió. En WiFi de casa ni se notaba, pero en red lenta del campus duplicaba la espera.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 13<br>ANTES/DESPUÉS</div>
+    <div class="tip-text">Esta es de las páginas más valiosas para el jurado de Ingeniería. Pon un <strong>tache rojo</strong> a la izquierda, una flecha gorda <code>=&gt;</code> al centro y una <strong>palomita verde</strong> a la derecha en cada uno de los 4 puntos.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 14: 27 NOV 2026 — AUDITORÍA TÉCNICA Y PRUEBAS QA               -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">27 de noviembre de 2026</span>
+      <span class="nb-pnum">Pág. 14</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Auditoría técnica y pruebas QA</span></h1>
+
+    <p class="hand">
+      Después de las optimizaciones medimos todo otra vez en Chrome móvil (390×844, sin caché) para comparar con datos reales y no suponer que "se siente más rápida".
+    </p>
+
+    <table class="hand-table">
+      <thead>
+        <tr>
+          <th>Métrica medida</th>
+          <th>Antes</th>
+          <th>Después</th>
+          <th>Cambio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Peso 1ra visita PWA</td>
+          <td>19.64 MB</td>
+          <td><strong>9.77 MB</strong></td>
+          <td><span class="hl-volt ink-green"><strong>-50.3%</strong></span></td>
+        </tr>
+        <tr>
+          <td>Fuentes iniciales</td>
+          <td>11.61 MB (70)</td>
+          <td><strong>1.72 MB (5)</strong></td>
+          <td><strong class="ink-green">-85.2%</strong></td>
+        </tr>
+        <tr>
+          <td>LCP local</td>
+          <td>2.00 s</td>
+          <td><strong>1.28 s</strong></td>
+          <td><strong class="ink-green">-35.8%</strong></td>
+        </tr>
+        <tr>
+          <td>LCP red lenta (1.6 Mb/s)</td>
+          <td>103.74 s</td>
+          <td><strong>53.06 s</strong></td>
+          <td><strong class="ink-green">-48.9%</strong></td>
+        </tr>
+        <tr>
+          <td>Tarea más larga (lento)</td>
+          <td>3,018 ms</td>
+          <td><strong>1,523 ms</strong></td>
+          <td><strong class="ink-green">-49.5%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub">Pruebas automáticas (Jest + revisión de código)</h2>
+
+    <div class="sketch-box green" style="display:flex; align-items:center; gap:3mm; padding:2.5mm 3.2mm;">
+      <svg viewBox="0 0 54 54" width="44" height="44" style="flex-shrink:0;">
+        <circle cx="27" cy="24" r="17" fill="#FEF08A" stroke="#15803D" stroke-width="2"/>
+        <path d="M 19,24 L 25,30 L 36,18" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 19,39 L 15,51 L 24,46 L 27,41" fill="#DCFCE7" stroke="#15803D" stroke-width="1.3"/>
+        <path d="M 35,39 L 39,51 L 30,46 L 27,41" fill="#DCFCE7" stroke="#15803D" stroke-width="1.3"/>
+      </svg>
+      <div style="font-size:8.6pt; line-height:1.48;">
+        <div>Subimos de 147 (30 suites) a <strong class="ink-green">164 pruebas en 33 suites</strong>.</div>
+        <div><strong class="ink-blue">0 errores</strong> en TypeScript, ESLint y Cloud Functions.</div>
+        <div>Versión congelada para feria: <strong>Flashly v0.4.0</strong>.</div>
+      </div>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note blue">
+      <strong>Nota:</strong> Red lenta se simuló con 1.6 Mb/s y CPU ×4 en DevTools para imitar un celular económico en zona con poca señal.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 14<br>TABLA</div>
+    <div class="tip-text">Usa una <strong>regla chiquita</strong> para trazar las 4 columnas de la tabla (guiándote con los cuadros de la libreta) y resalta <strong>-50.3%</strong> y <strong>-85.2%</strong> con marcatextos amarillo. La medallita verde se dibuja en 10 segundos.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 15: 4 AL 8 DIC 2026 — REVISIÓN CON ASESORA Y CIERRE INFOMATRIX -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">4 al 8 de diciembre de 2026</span>
+      <span class="nb-pnum">Pág. 15</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Revisión con Mtra. Esbeidy y cierre</span></h1>
+
+    <p class="hand">
+      Le mandamos el borrador del cartel y el reporte a la maestra Esbeidy. Nos dio observaciones puntuales que nos ayudaron a limpiar bastante el material antes de imprimir.
+    </p>
+
+    <h2 class="sub">Cambios que aplicamos de su revisión</h2>
+    <ul class="hand-list">
+      <li><strong class="ink-red">Metodología:</strong> quitamos <span class="strike">investigación mixta</span> (porque no hicimos entrevistas cualitativas) y dejamos <em>investigación aplicada con evaluación cuantitativa descriptiva y validación tecnológica</em>.</li>
+      <li><strong class="ink-blue">Cartel 120×120 cm:</strong> quitamos bloques repetidos, equilibramos colores y dejamos 10 secciones limpias.</li>
+      <li><strong class="ink-green">Rúbrica de Software:</strong> metimos tabla comparativa de Flashly frente a WhatsApp, Facebook y Classroom.</li>
+    </ul>
+
+    <!-- Tiny hand-drawn triptych sketch -->
+    <div class="doodle-wrap" style="margin:2mm 0;">
+      <svg viewBox="0 0 385 106" width="385" height="102">
+        <!-- Left panel -->
+        <rect x="20" y="8" width="102" height="78" rx="3" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+        <rect x="20" y="8" width="102" height="14" fill="#1F2430"/>
+        <text x="28" y="36" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">1. Problema</text>
+        <text x="28" y="49" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">2. Objetivo</text>
+        <text x="28" y="62" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">3. Hipótesis</text>
+        <text x="28" y="75" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">4. 4 Fases</text>
+
+        <!-- Center panel -->
+        <rect x="128" y="8" width="128" height="78" rx="3" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.8"/>
+        <rect x="128" y="8" width="128" height="14" fill="#1F2430"/>
+        <text x="192" y="18.5" text-anchor="middle" font-family="Segoe Print, cursive" font-size="8" font-weight="700" fill="#FEF08A">FLASHLY</text>
+        <rect x="138" y="28" width="108" height="22" rx="3" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1"/>
+        <text x="192" y="42" text-anchor="middle" font-family="Segoe Print, cursive" font-size="7.6" fill="#1E3A8A">5. App (pantallas)</text>
+        <text x="138" y="63" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">6. Comparativa ✓/✕</text>
+        <text x="138" y="77" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">7. Seguridad</text>
+
+        <!-- Right panel -->
+        <rect x="262" y="8" width="102" height="78" rx="3" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+        <rect x="262" y="8" width="102" height="14" fill="#1F2430"/>
+        <text x="270" y="36" font-family="Segoe Print, cursive" font-size="7.8" font-weight="700" fill="#15803D">8. 9.30 / 10</text>
+        <text x="270" y="51" font-family="Segoe Print, cursive" font-size="7.8" font-weight="700" fill="#1D4ED8">9. -50.3% peso</text>
+        <text x="270" y="66" font-family="Segoe Print, cursive" font-size="7.7" fill="#334155">10. Cierre</text>
+        <rect x="339" y="67" width="19" height="14" fill="#FEF08A" stroke="#1F2430" stroke-width="1"/>
+        <text x="348.5" y="77" text-anchor="middle" font-family="Segoe Print, cursive" font-size="6.4" font-weight="700" fill="#1F2430">QR</text>
+
+        <text x="192" y="101" text-anchor="middle" font-family="Segoe Print, cursive" font-size="7.8" fill="#64748B">Mini croquis del tríptico 120×120 cm</text>
+      </svg>
+    </div>
+
+    <p class="hand" style="font-size:8.6pt; margin-top:1mm;">
+      También preparamos el stand completo: QR de mesa a <code>/demo</code>, tríptico chico, láminas con 6 pantallas, stickers y ensayo de las 12 preguntas posibles del jurado.
+    </p>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Meta para el 11 de diciembre (CBTis 213):</strong> Mostrar primero la app viva en el celular o QR, y respaldar cada dato con el reporte y esta bitácora.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 15<br>CROQUIS</div>
+    <div class="tip-text">No olvides copiar el tachón rojo de <em>investigación mixta</em>: muestra que incorporaste la retroalimentación de tu asesora. El mini dibujo del tríptico de 3 paneles cierra perfecto la historia del proyecto.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 16: 9 DIC 2026 — ACCESIBILIDAD UNIVERSAL Y PANEL ADMIN PC     -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">9 de diciembre de 2026 (Parte 1)</span>
+      <span class="nb-pnum">Pág. 16</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Accesibilidad y panel de Admin</span></h1>
+
+    <p class="hand">
+      Antes de mover interfaces guardamos un respaldo limpio en ZIP de la versión <code>v0.4.0</code> para no arriesgar lo validado. Después metimos los ajustes de accesibilidad y un centro de control pensado para usarse cómodo en computadora.
+    </p>
+
+    <!-- Hand-drawn Accessibility 4-tiles + Admin PC layout -->
+    <div class="doodle-wrap" style="margin:1.8mm 0;">
+      <svg viewBox="0 0 385 112" width="385" height="106">
+        <!-- Left box: 4 accessibility tools -->
+        <rect x="4" y="6" width="174" height="100" rx="7" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5"/>
+        <text x="14" y="22" font-family="Segoe Print, cursive" font-size="8.6" font-weight="700" fill="#1E3A8A">4 ayudas en Ajustes</text>
+
+        <rect x="12" y="29" width="76" height="32" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1"/>
+        <text x="18" y="43" font-family="Segoe Print, cursive" font-size="7.6" font-weight="700" fill="#1F2430">Aa Escala</text>
+        <text x="18" y="55" font-family="Segoe Print, cursive" font-size="7" fill="#475569">Normal/Gde/Ext</text>
+
+        <rect x="94" y="29" width="76" height="32" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1"/>
+        <text x="100" y="43" font-family="Segoe Print, cursive" font-size="7.6" font-weight="700" fill="#1F2430">Daltonismo</text>
+        <text x="100" y="55" font-family="Segoe Print, cursive" font-size="7" fill="#475569">3 paletas reales</text>
+
+        <rect x="12" y="67" width="76" height="32" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1"/>
+        <text x="18" y="81" font-family="Segoe Print, cursive" font-size="7.6" font-weight="700" fill="#1F2430">Modo Calma</text>
+        <text x="18" y="93" font-family="Segoe Print, cursive" font-size="7" fill="#475569">Menos estímulo</text>
+
+        <rect x="94" y="67" width="76" height="32" rx="4" fill="#FEF08A" stroke="#1D4ED8" stroke-width="1.1"/>
+        <text x="100" y="81" font-family="Segoe Print, cursive" font-size="7.6" font-weight="700" fill="#1E3A8A">Lectura voz</text>
+        <text x="100" y="93" font-family="Segoe Print, cursive" font-size="7" fill="#1E3A8A">Web + iOS fix</text>
+
+        <!-- Arrow -->
+        <path d="M 183,56 L 198,56" stroke="#1D4ED8" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M 193,51 L 200,56 L 193,61" fill="none" stroke="#1D4ED8" stroke-width="1.9" stroke-linecap="round"/>
+
+        <!-- Right box: Admin PC layout -->
+        <rect x="204" y="6" width="176" height="100" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+        <text x="214" y="22" font-family="Segoe Print, cursive" font-size="8.6" font-weight="700" fill="#15803D">Panel Admin (PC/Tablet)</text>
+        <!-- Sidebar -->
+        <rect x="212" y="29" width="46" height="70" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.1"/>
+        <line x1="218" y1="39" x2="250" y2="39" stroke="#15803D" stroke-width="1.4"/>
+        <line x1="218" y1="49" x2="248" y2="49" stroke="#64748B" stroke-width="1.2"/>
+        <line x1="218" y1="59" x2="250" y2="59" stroke="#64748B" stroke-width="1.2"/>
+        <line x1="218" y1="69" x2="245" y2="69" stroke="#64748B" stroke-width="1.2"/>
+        <line x1="218" y1="79" x2="249" y2="79" stroke="#64748B" stroke-width="1.2"/>
+        <!-- Main content area -->
+        <rect x="263" y="29" width="108" height="70" rx="3" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+        <text x="270" y="42" font-family="Segoe Print, cursive" font-size="7.3" font-weight="700" fill="#1F2430">Eventos · Convenios QR</text>
+        <text x="270" y="55" font-family="Segoe Print, cursive" font-size="7.3" fill="#334155">Reportes y usuarios</text>
+        <text x="270" y="68" font-family="Segoe Print, cursive" font-size="7.3" fill="#1D4ED8">Pestaña Buzón nueva</text>
+        <rect x="270" y="76" width="94" height="16" rx="3" fill="#FEF08A" stroke="#CA8A04" stroke-width="1"/>
+        <text x="276" y="87" font-family="Segoe Print, cursive" font-size="6.9" font-weight="700" fill="#713F12">Cero texto cortado ✓</text>
+      </svg>
+    </div>
+
+    <h2 class="sub">Fallas reales que cachamos probando en iPhone</h2>
+    <ul class="hand-list">
+      <li><strong class="ink-red">Voz muda en Safari iOS:</strong> bloqueaba el audio automático si no se disparaba directo en el toque del botón; además faltaba el selector de perfil Admin visible dentro de la web móvil.</li>
+      <li><strong class="ink-blue">Botones salidos de pantalla:</strong> en texto grande los botones de "Abrir ventana" y "Resumen JSON" se cortaban. Quitamos anchos fijos para que todo baje de línea y se adapte.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Nota práctica:</strong> Subimos el Service Worker a <code>v10</code> en esa entrega para que los iPhone ya instalados cargaran el cambio sin borrar historial.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 16<br>BOCETO PC</div>
+    <div class="tip-text">Dibuja el recuadro de <strong>Panel Admin</strong> dividiéndolo en una columna angosta a la izquierda (menú) y un rectángulo ancho a la derecha. Subraya con rojo el bug real que encontraste en tu iPhone.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 17: 9 DIC 2026 — CUATRIMESTRES, INCLUSIÓN Y NOTIFICACIONES     -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">9 de diciembre de 2026 (Parte 2)</span>
+      <span class="nb-pnum">Pág. 17</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Cuatrimestres, inclusión y avisos</span></h1>
+
+    <p class="hand">
+      Metimos tres mejoras que hacían falta para ordenar la vida escolar: segmentar por grado sin enredos, hacer más inclusivo Apoyo Escolar y limpiar notificaciones caducadas.
+    </p>
+
+    <ul class="hand-list">
+      <li><strong class="ink-blue">Carrera y cuatrimestre (1° a 10°):</strong> pusimos selector manual al registrarse, filtros opcionales al publicar eventos/avisos en Admin o Descubrir, y un aviso automático para que cuentas viejas actualicen su cuatrimestre.</li>
+      <li><strong class="ink-green">Apoyo Escolar inclusivo:</strong> agregamos filtros y espacios opcionales (<code>General</code>, <code>Mujeres</code>, <code>Hombres</code>, <code>LGBTQ+</code>) junto con pronombres voluntarios en el perfil. Por respeto a la privacidad decidimos <strong>no pedir sexo biológico</strong>.</li>
+    </ul>
+
+    <h2 class="sub">Regla de vida para las notificaciones</h2>
+
+    <!-- Hand-drawn notification lifecycle diagram -->
+    <div class="doodle-wrap" style="margin:1.6mm 0 1.4mm 0;">
+      <svg viewBox="0 0 385 68" width="385" height="65">
+        <rect x="6" y="6" width="114" height="54" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+        <text x="14" y="23" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#1E3A8A">Fotos e historias</text>
+        <text x="14" y="38" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Caducan en <tspan font-weight="700" fill="#1D4ED8">24 h</tspan></text>
+        <text x="14" y="52" font-family="Segoe Print, cursive" font-size="7.4" fill="#475569">+ chat global activo</text>
+
+        <rect x="135" y="6" width="114" height="54" rx="6" fill="#FEF9C3" stroke="#A16207" stroke-width="1.4"/>
+        <text x="143" y="23" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#854D0E">Avisos y Buzón</text>
+        <text x="143" y="38" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Tope de <tspan font-weight="700" fill="#854D0E">48 h máx.</tspan></text>
+        <text x="143" y="52" font-family="Segoe Print, cursive" font-size="7.4" fill="#475569">o al cerrar evento</text>
+
+        <rect x="264" y="6" width="115" height="54" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.4"/>
+        <text x="272" y="23" font-family="Segoe Print, cursive" font-size="8.4" font-weight="700" fill="#B91C1C">Borrado / Leído</text>
+        <text x="272" y="38" font-family="Segoe Print, cursive" font-size="8" fill="#1F2430">Si borras un post o</text>
+        <text x="272" y="52" font-family="Segoe Print, cursive" font-size="7.5" fill="#991B1B">abres chat → se quita</text>
+      </svg>
+    </div>
+
+    <div class="sketch-box green" style="padding:2mm 3mm; font-size:8.3pt; line-height:1.42;">
+      <strong class="ink-green">✓ Ojo técnico:</strong> Como los avisos se limpian a las 48 h, respaldamos aparte los <strong>+50 pts Mentor</strong> con <code>helperId</code> sobre cada duda resuelta para no perder el historial.
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note blue">
+      <strong>Bug evitado:</strong> Con el cambio de cuatrimestres, un perfil con <code>"5°"</code> llegaba a mostrar <code>"5°° Cuatrimestre"</code>. Hicimos una función única para limpiar el símbolo antes de pintarlo.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 17<br>REGLAS</div>
+    <div class="tip-text">Dibuja las <strong>3 cajitas de arriba en fila</strong> (24 h, 48 h y Leído/Borrado) y debajo encierra en verde la nota de <code>helperId</code>. Remarca con amarillo "<strong>No pedir sexo biológico</strong>".</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 18: 9 Y 10 DIC 2026 — BUZÓN KISS Y PRIVACIDAD OBLIGATORIA      -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">9 y 10 de diciembre de 2026</span>
+      <span class="nb-pnum">Pág. 18</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Buzón KISS y candado de entrada</span></h1>
+
+    <p class="hand">
+      Revisamos cada pantalla pensando en alguien apurado que nunca lee las instrucciones. Si una pantalla te hace pensar demasiado o esconde botones, el usuario se confunde y abandona la app.
+    </p>
+
+    <div class="cols-2" style="margin:1.6mm 0;">
+      <div class="sketch-box green" style="padding:2.2mm 2.8mm;">
+        <div class="ink-green" style="font-size:9pt; font-weight:700; margin-bottom:1.2mm;">Buzón en 2 toques</div>
+        <div style="font-size:8pt; line-height:1.45;">
+          <div><strong>1.</strong> Elige categoría (Fallo, Idea, Queja, Privacidad).</div>
+          <div><strong>2.</strong> Toca un motivo ya escrito (texto extra es opcional).</div>
+          <div class="ink-blue" style="margin-top:1mm;">→ Admin responde rápido desde la pestaña <strong>Buzón</strong>.</div>
+        </div>
+      </div>
+
+      <div class="sketch-box red" style="padding:2.2mm 2.8mm;">
+        <div class="ink-red" style="font-size:9pt; font-weight:700; margin-bottom:1.2mm;">Privacidad obligatoria</div>
+        <div style="font-size:8pt; line-height:1.45;">
+          <div>Creamos <code>/privacy-gate</code> antes de entrar.</div>
+          <div>Si el selector está en <strong>NO</strong> (o entra directo a <code>/today</code> o <code>/demo</code>), queda bloqueado.</div>
+          <div class="ink-green" style="margin-top:1mm;">✓ Igual exigido en Entrar y Crear cuenta.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sub">Ajustes "a prueba de distraídos" que sumamos</h2>
+    <ul class="hand-list arrows">
+      <li><strong>Matrícula y checklist en Login:</strong> si teclean solo su número sin <code>@</code>, salen botones directos para pegar el dominio UTSV y ya no deshabilitamos el botón sin explicar qué falta.</li>
+      <li><strong>Cámara dual en 3 pasos:</strong> indicador fijo arriba (<code>1. Entorno › 2. Selfie › 3. Publicar</code>) + botón para elegir foto de galería en PC/Web sin cámara.</li>
+      <li><strong>Botones claros:</strong> etiquetamos <code>Campus</code> arriba para no confundirlo con DMs, sugerimos compañeros si no hay chats y pusimos visible <code>+ Pedir ayuda</code> en Apoyo Escolar.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note red">
+      <strong>Aprendizaje KISS:</strong> La mejor explicación es la que sobra cuando el botón dice exactamente qué hace en dos palabras.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 18<br>ANTI-TONTOS</div>
+    <div class="tip-text">Divide la parte de arriba en dos cuadros (verde para el <strong>Buzón de 2 toques</strong>, rojo para el <strong>Candado de Privacidad</strong>). Usa flechitas azules <code>→</code> para enumerar los ajustes de pantalla.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 19: 10 DIC 2026 — PRUEBAS FINALES Y DESPLIEGUE EN PRODUCCIÓN   -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">10 de diciembre de 2026</span>
+      <span class="nb-pnum">Pág. 19</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Pruebas finales y cierre en vivo</span></h1>
+
+    <p class="hand">
+      Con todo integrado actualizamos las reglas de seguridad en Firebase, subimos la versión nueva de la PWA a Cloudflare Pages y probamos cada candado en el navegador real.
+    </p>
+
+    <table class="hand-table">
+      <thead>
+        <tr>
+          <th>Verificación realizada</th>
+          <th>Nov (piloto)</th>
+          <th>Hoy (dic 10)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pruebas unitarias Jest</td>
+          <td>164 (33 suites)</td>
+          <td><span class="hl-volt ink-green"><strong>188 (37 suites)</strong></span></td>
+        </tr>
+        <tr>
+          <td>Errores TypeScript y ESLint</td>
+          <td>0 errores</td>
+          <td><strong class="ink-green">0 errores</strong></td>
+        </tr>
+        <tr>
+          <td>Rutas web exportadas (dist)</td>
+          <td>28 rutas</td>
+          <td><strong>30 rutas</strong> (+ buzón, gate)</td>
+        </tr>
+        <tr>
+          <td>Service Worker caché PWA</td>
+          <td>v10</td>
+          <td><strong>v12</strong> (refresco iOS)</td>
+        </tr>
+        <tr>
+          <td>Reglas Firestore desplegadas</td>
+          <td>Base campus</td>
+          <td><strong>+ /feedback y avisos 48h</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub">Pruebas de extremo a extremo en <code>flashly-utsv.pages.dev</code></h2>
+    <div class="sketch-box green" style="padding:2.4mm 3.2mm;">
+      <ul class="hand-list checks" style="margin-bottom:0;">
+        <li>Verificamos en PC (<code>1280×800</code>) y celular (<code>390×844</code>) que intentar abrir directo <code>/today</code> o <code>/demo</code> sin aceptar privacidad redirige al candado.</li>
+        <li>Probamos Login con matrícula sin dominio, Apoyo Escolar inclusivo, filtros de eventos por cuatrimestre <code>5°</code> y respuesta desde Admin Buzón con <strong>0 errores en consola</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="flex-spacer"></div>
+    <div class="sticky-note">
+      <strong>Listos para mañana 11 de dic (CBTis 213):</strong> Ya todo corre en producción con el mismo código y respaldado por pruebas automáticas.
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 19<br>CIERRE QA</div>
+    <div class="tip-text">Traza la tabla de 3 columnas con tu regla usando la cuadrícula para alinear los números y resalta el salto a <strong>188 pruebas (37 suites)</strong> con marcatextos verde o amarillo.</div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- PÁGINA 20: TRABAJO A FUTURO Y OBSERVACIONES DEL JURADO                -->
+<!-- ===================================================================== -->
+<section class="nb-page">
+  <div class="sheet">
+    <svg class="spiral" viewBox="0 0 12 193"><use href="#spiral-rings"/></svg>
+
+    <div class="nb-top">
+      <span class="nb-date">Cierre y siguientes pasos</span>
+      <span class="nb-pnum">Pág. 20</span>
+    </div>
+
+    <h1 class="entry-title"><span class="hl">Qué sigue para Flashly</span></h1>
+
+    <p class="hand">
+      El piloto de dos días probó buena respuesta (9.30/10) y con estos anexos dejamos accesibilidad, buzón y privacidad cerrados. Esto es lo que sigue a mediano plazo:
+    </p>
+
+    <ul class="hand-list arrows">
+      <li><strong>Piloto largo (1 cuatrimestre):</strong> medir cuántos alumnos siguen abriendo la app después de las primeras semanas.</li>
+      <li><strong>Aislamiento por plantel:</strong> separar colecciones y dominios para que otra universidad o prepa entre sin mezclarse.</li>
+      <li><strong>Seguridad en archivos:</strong> enlaces firmados con caducidad y Firebase App Check en producción.</li>
+      <li><strong>Registro y tiendas:</strong> trámite ante INDAUTOR y publicación en Google Play y App Store.</li>
+    </ul>
+
+    <div class="flex-spacer"></div>
+
+    <!-- Real signature & jury notes box -->
+    <div class="sketch-box" style="padding:3.2mm 4mm; background:rgba(255,255,255,0.72);">
+      <div class="ink-blue" style="font-size:9.3pt; font-weight:700; margin-bottom:2mm;">
+        Observaciones / Firma de evaluadores (INFOMATRIX 2026)
+      </div>
+      <div style="border-bottom:1pt dotted #94A3B8; height:9.5mm;"></div>
+      <div style="border-bottom:1pt dotted #94A3B8; height:9.5mm;"></div>
+      <div style="border-bottom:1pt dotted #94A3B8; height:9.5mm;"></div>
+      <div style="border-bottom:1pt dotted #94A3B8; height:9.5mm;"></div>
+      <div style="display:flex; justify-content:space-between; margin-top:4.5mm; font-size:7.8pt; color:#64748B;">
+        <span>Nombre / Firma: ______________________</span>
+        <span>Fecha: 11 / dic / 2026</span>
+      </div>
+    </div>
+  </div>
+  <div class="copy-tip">
+    <div class="tip-badge">TIP PÁG. 20<br>TOQUE FINAL</div>
+    <div class="tip-text">Deja las <strong>4 líneas punteadas en blanco</strong> al final de tu libreta: en INFOMATRIX a los jueces les da súper buena impresión poder firmarte o dejarte una recomendación ahí mismo al cerrar tu evaluación.</div>
+  </div>
+</section>
+
+</body>
+</html>

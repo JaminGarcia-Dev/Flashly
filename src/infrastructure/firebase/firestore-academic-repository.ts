@@ -4,7 +4,7 @@ import {
 } from 'firebase/firestore';
 
 import type {
-  AcademicComment, AcademicPost, AcademicPostType, NewAcademicComment, NewAcademicPost, UtsvCareer,
+  AcademicAudience, AcademicComment, AcademicPost, AcademicPostType, NewAcademicComment, NewAcademicPost, UtsvCareer,
 } from '@/domain/academic-support';
 import type { AcademicSupportRepository, ErrorListener, Unsubscribe } from '@/domain/ports';
 
@@ -30,14 +30,17 @@ export class FirestoreAcademicRepository implements AcademicSupportRepository {
               id: d.id,
               career: (data.career as UtsvCareer) ?? 'ti-software',
               type: (data.type as AcademicPostType) ?? 'duda',
+              audience: typeof data.audience === 'string' ? (data.audience as AcademicAudience) : 'general',
               title: String(data.title ?? ''),
               description: String(data.description ?? ''),
               authorId: String(data.authorId ?? ''),
               authorName: String(data.authorName ?? ''),
               authorAvatar: typeof data.authorAvatar === 'string' && data.authorAvatar ? data.authorAvatar : undefined,
               authorGroup: typeof data.authorGroup === 'string' && data.authorGroup ? data.authorGroup : undefined,
+              authorPronouns: typeof data.authorPronouns === 'string' && data.authorPronouns ? data.authorPronouns : undefined,
               createdAt: millis(data.createdAt, now),
               solved: Boolean(data.solved),
+              helperId: typeof data.helperId === 'string' && data.helperId ? data.helperId : undefined,
               likes: Array.isArray(data.likes) ? (data.likes as string[]) : [],
               commentsCount: typeof data.commentsCount === 'number' ? data.commentsCount : 0,
             };
@@ -48,25 +51,32 @@ export class FirestoreAcademicRepository implements AcademicSupportRepository {
     );
   }
 
-  async createPost(post: NewAcademicPost): Promise<void> {
-    await addDoc(collection(this.db, COLLECTION), {
+  async createPost(post: NewAcademicPost): Promise<string> {
+    const ref = await addDoc(collection(this.db, COLLECTION), {
       career: post.career,
       type: post.type,
+      audience: post.audience ?? 'general',
       title: post.title.trim().slice(0, 120),
       description: post.description.trim().slice(0, 600),
       authorId: post.authorId,
       authorName: post.authorName.slice(0, 60),
       authorAvatar: post.authorAvatar ?? null,
       authorGroup: post.authorGroup ?? null,
+      authorPronouns: post.authorPronouns ? post.authorPronouns.slice(0, 24) : null,
       solved: false,
+      helperId: null,
       likes: [],
       commentsCount: 0,
       createdAt: serverTimestamp(),
     });
+    return ref.id;
   }
 
-  async solvePost(postId: string): Promise<void> {
-    await updateDoc(doc(this.db, COLLECTION, postId), { solved: true });
+  async solvePost(postId: string, helperId?: string): Promise<void> {
+    await updateDoc(doc(this.db, COLLECTION, postId), {
+      solved: true,
+      ...(helperId ? { helperId } : {}),
+    });
   }
 
   async deletePost(postId: string): Promise<void> {

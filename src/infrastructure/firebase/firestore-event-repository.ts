@@ -3,6 +3,7 @@ import {
   type DocumentData, type Firestore,
 } from 'firebase/firestore';
 
+import type { UtsvCareer } from '@/domain/academic-support';
 import { upcomingEvents, type CampusEvent, type NewCampusEvent } from '@/domain/event';
 import type { ErrorListener, EventRepository, Unsubscribe } from '@/domain/ports';
 
@@ -20,6 +21,8 @@ const toEvent = (id: string, data: DocumentData): CampusEvent | null => {
     location: data.location ? String(data.location) : undefined,
     kind: data.kind === 'aviso' ? 'aviso' : data.kind === 'evento' ? 'evento' : undefined,
     isPermanent: data.isPermanent === true ? true : undefined,
+    targetCareer: typeof data.targetCareer === 'string' && data.targetCareer ? (data.targetCareer as UtsvCareer) : undefined,
+    targetSemester: typeof data.targetSemester === 'string' && data.targetSemester ? data.targetSemester : undefined,
     startsAt: data.startsAt.toMillis(),
     endsAt: data.endsAt.toMillis(),
     createdBy: String(data.createdBy ?? ''),
@@ -45,9 +48,9 @@ export class FirestoreEventRepository implements EventRepository {
     );
   }
 
-  async create(event: NewCampusEvent): Promise<void> {
+  async create(event: NewCampusEvent): Promise<string> {
     // Firestore no acepta undefined: los campos opcionales vacíos se guardan como null.
-    await addDoc(collection(this.db, COLLECTION), {
+    const ref = await addDoc(collection(this.db, COLLECTION), {
       title: event.title,
       description: event.description ?? null,
       location: event.location ?? null,
@@ -56,11 +59,14 @@ export class FirestoreEventRepository implements EventRepository {
       imageFit: event.imageFit ?? null,
       kind: event.kind ?? 'evento',
       isPermanent: Boolean(event.isPermanent),
+      targetCareer: event.targetCareer ?? null,
+      targetSemester: event.targetSemester ?? null,
       startsAt: Timestamp.fromMillis(event.startsAt),
       endsAt: Timestamp.fromMillis(event.endsAt),
       createdBy: event.createdBy,
       createdAt: serverTimestamp(),
     });
+    return ref.id;
   }
 
   async remove(eventId: string): Promise<void> {

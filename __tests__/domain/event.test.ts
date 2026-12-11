@@ -1,5 +1,5 @@
 import { DomainError } from '@/domain/domain-error';
-import { buildEvent, eventStatus, upcomingEvents } from '@/domain/event';
+import { buildEvent, eventStatus, filterEventsByAudience, formatEventAudienceLabel, upcomingEvents } from '@/domain/event';
 import { defaultStart, isSameDay, moveToDay, timeSlots, upcomingDays } from '@/domain/event-schedule';
 
 const at = (hour: number, minute = 0, dayOffset = 0) => new Date(2026, 9, 15 + dayOffset, hour, minute).getTime();
@@ -45,6 +45,46 @@ describe('eventos del campus', () => {
     expect(aviso.kind).toBe('aviso');
     expect(aviso.isPermanent).toBe(true);
     expect(upcomingEvents([aviso], at(10) + 999 * 24 * HOUR)).toHaveLength(1);
+  });
+
+  it('filtra opcionalmente por carrera y cuatrimestre normalizado (1°–10°)', () => {
+    const targeted = buildEvent(
+      {
+        title: 'Hackathon TI',
+        description: 'Exclusivo TI 5°',
+        location: 'Lab 2',
+        targetCareer: 'ti-software',
+        targetSemester: '5',
+        startsAt: at(12),
+        durationMinutes: 120,
+      },
+      'admin-1',
+      at(10),
+    );
+    const general = buildEvent(
+      {
+        title: 'Feria UTSV',
+        description: 'Todo el campus',
+        location: 'Explanada',
+        startsAt: at(13),
+        durationMinutes: 120,
+      },
+      'admin-1',
+      at(10),
+    );
+    expect(targeted.targetSemester).toBe('5°');
+    expect(formatEventAudienceLabel(targeted)).toContain('5° Cuatri');
+    expect(formatEventAudienceLabel(general)).toBeNull();
+
+    const list = [
+      { ...targeted, id: 't1' },
+      { ...general, id: 'g1' },
+    ];
+    // Vista alumno incluye avisos generales + los suyos
+    expect(filterEventsByAudience(list, { career: 'ti-software', semester: '5°', includeGeneral: true }).map((e) => e.id)).toEqual(['t1', 'g1']);
+    expect(filterEventsByAudience(list, { career: 'gastronomia', semester: '2°', includeGeneral: true }).map((e) => e.id)).toEqual(['g1']);
+    // Vista de filtro explícito restringe exactamente a esa carrera o cuatrimestre
+    expect(filterEventsByAudience(list, { career: 'ti-software', semester: 'all', includeGeneral: false }).map((e) => e.id)).toEqual(['t1']);
   });
 });
 

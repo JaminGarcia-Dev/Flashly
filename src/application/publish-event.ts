@@ -47,17 +47,20 @@ export const createPublishEvent = ({ compressor, photos, events, notifications, 
     }
 
     onProgress?.('save');
-    await events.create({ ...event, imageUrl });
+    const createdEventId = await events.create({ ...event, imageUrl });
 
     if (notifications) {
       await notifications
         .create({
           kind: 'announcement',
+          ...(event.targetCareer ? { career: event.targetCareer } : {}),
           actorId: input.createdBy,
           actorName: input.createdByName ?? 'Campus UTSV',
           title: `Anuncio escolar: ${event.title}`,
           body: event.description || (event.location ? `Lugar: ${event.location}` : 'Nuevo anuncio o evento en el campus.'),
-          targetRoute: '/(tabs)/discover',
+          ...(typeof createdEventId === 'string' && createdEventId ? { targetId: createdEventId } : {}),
+          targetRoute: typeof createdEventId === 'string' && createdEventId ? `/event/${createdEventId}` : '/(tabs)/discover',
+          expiresAt: event.endsAt,
         })
         .catch(() => undefined);
     }

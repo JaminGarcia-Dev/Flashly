@@ -203,11 +203,38 @@ export const ConversationsList = ({
                     : 'Cuando alguien que no tengas como amigo te envíe un mensaje, aparecerá aquí para que lo aceptes.'}
                 </Txt>
                 {activeTab === 'friends' ? (
-                  <Button
-                    title="Descubrir compañeros"
-                    onPress={() => router.push('/(tabs)/discover')}
-                    style={{ marginTop: space.sm }}
-                  />
+                  <>
+                    <Button
+                      title="Descubrir compañeros"
+                      onPress={() => router.push('/(tabs)/discover')}
+                      style={{ marginTop: space.sm }}
+                    />
+                    {people.filter((p) => p.id !== myUid).length > 0 ? (
+                      <View style={{ width: '100%', gap: space.xs, marginTop: space.md }}>
+                        <Txt variant="caption" color={c.secondary} center style={{ fontWeight: '700' }}>
+                          O toca a un compañero para escribirle al instante:
+                        </Txt>
+                        {people
+                          .filter((p) => p.id !== myUid)
+                          .slice(0, 4)
+                          .map((person) => (
+                            <PressableScale
+                              key={person.id}
+                              onPress={() => onOpenChatWithPerson(person)}
+                              style={[styles.convCard, { backgroundColor: c.card, borderColor: c.separator }]}>
+                              <Avatar name={person.name} uri={person.photoUrl} source={person.avatar} size={40} ring frame={person.avatarFrame} />
+                              <View style={styles.convMeta}>
+                                <Txt variant="headline" numberOfLines={1}>{person.name}</Txt>
+                                <Txt variant="caption" color={c.secondary} numberOfLines={1}>
+                                  {person.group || 'Comunidad UTSV'}
+                                </Txt>
+                              </View>
+                              <MessageSquare size={18} color={c.tint} />
+                            </PressableScale>
+                          ))}
+                      </View>
+                    ) : null}
+                  </>
                 ) : null}
               </View>
             }

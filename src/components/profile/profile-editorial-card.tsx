@@ -227,9 +227,9 @@ const styles = StyleSheet.create({
   banner: { alignSelf: 'stretch', height: 84, marginHorizontal: -space.lg },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   heroOverBanner: { marginTop: -36 },
-  heroMeta: { flex: 1, gap: 4 },
+  heroMeta: { flex: 1, minWidth: 0, gap: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statsInline: { flexDirection: 'row', alignItems: 'center', gap: space.lg, marginTop: 4 },
+  statsInline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.lg, marginTop: 4 },
   stat: { alignItems: 'flex-start' },
   badgeStrip: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   statusBox: {
@@ -242,5 +242,5 @@ const styles = StyleSheet.create({
   },
   pinnedRow: { flexDirection: 'row', gap: space.xs },
   pinnedThumb: { flex: 1, maxWidth: 96, aspectRatio: 3 / 4, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth },
-  actionsRow: { flexDirection: 'row', gap: space.sm, paddingTop: space.xs },
+  actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.xs },
 });

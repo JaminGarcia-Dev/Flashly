@@ -16,18 +16,20 @@ export class LocalAcademicRepository implements AcademicSupportRepository {
     return this.watch(() => this.store.get<AcademicPost[]>(POSTS_KEY, []), onChange, onError);
   }
 
-  async createPost(post: NewAcademicPost): Promise<void> {
+  async createPost(post: NewAcademicPost): Promise<string> {
     const current = await this.store.get<AcademicPost[]>(POSTS_KEY, []);
     const next: AcademicPost = {
       id: `ap-${Date.now()}`,
       career: post.career,
       type: post.type,
+      audience: post.audience ?? 'general',
       title: post.title.trim(),
       description: post.description.trim(),
       authorId: post.authorId,
       authorName: post.authorName,
       authorAvatar: post.authorAvatar,
       authorGroup: post.authorGroup,
+      authorPronouns: post.authorPronouns,
       createdAt: Date.now(),
       solved: false,
       likes: [],
@@ -35,13 +37,14 @@ export class LocalAcademicRepository implements AcademicSupportRepository {
     };
     await this.store.set(POSTS_KEY, [next, ...current]);
     this.changes.notify();
+    return next.id;
   }
 
-  async solvePost(postId: string): Promise<void> {
+  async solvePost(postId: string, helperId?: string): Promise<void> {
     const current = await this.store.get<AcademicPost[]>(POSTS_KEY, []);
     await this.store.set(
       POSTS_KEY,
-      current.map((p) => (p.id === postId ? { ...p, solved: true } : p)),
+      current.map((p) => (p.id === postId ? { ...p, solved: true, ...(helperId ? { helperId } : {}) } : p)),
     );
     this.changes.notify();
   }

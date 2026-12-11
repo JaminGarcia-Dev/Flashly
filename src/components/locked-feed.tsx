@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useLang } from '@/application/use-lang';
-import { gradient, radius, space, usePalette } from '@/constants/theme';
+import { useReducedMotion, gradient, radius, space, usePalette } from '@/constants/theme';
 
 import { Button, Card, Txt } from './ui';
 
@@ -15,9 +15,10 @@ const PREVIEW = [require('@/assets/demo/back1.png'), require('@/assets/demo/back
 /** "Si no publicas, no ves": vista previa desenfocada del feed con la invitación a publicar. */
 export const LockedFeed = ({ onPost }: { onPost?: () => void }) => {
   const c = usePalette();
+  const reduceMotion = useReducedMotion();
   const { t } = useLang();
   return (
-    <Animated.View entering={FadeIn.duration(300)}>
+    <Animated.View entering={reduceMotion ? undefined : FadeIn.duration(300)}>
       <View style={{ gap: space.md }}>
         {PREVIEW.map((src, i) => (
           <Card key={i} padded={false} style={styles.preview}>

@@ -5,7 +5,7 @@
 const SW_ORIGIN_POINTS = [74, 97, 109, 105, 110, 71, 97, 114, 99, 105, 97, 45, 68, 101, 118];
 self.__flashlyOrigin = String.fromCharCode(...SW_ORIGIN_POINTS);
 const CACHE_PREFIX = 'flashly-pwa-';
-const CACHE_NAME = 'flashly-pwa-v9';
+const CACHE_NAME = 'flashly-pwa-v12';
 const SHELL_ASSETS = [
   '/',
   '/manifest.json',
@@ -48,10 +48,12 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match('/'))),

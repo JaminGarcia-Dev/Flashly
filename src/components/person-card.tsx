@@ -5,6 +5,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { usePreferences } from '@/application/preferences-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { getCardSurfaceStyle } from '@/components/appearance/surface-styles';
 import { elevation, radius, space, usePalette } from '@/constants/theme';
 import { UTSV_CAREERS } from '@/domain/academic-support';
@@ -28,6 +29,8 @@ export const FollowButton = ({
 }) => {
   const c = usePalette();
   const { t } = useLang();
+  const { iconSize, textMultiplier } = useResponsive();
+  const minHeight = Math.round((wide ? 44 : 34) * (1 + (textMultiplier - 1) * 0.4));
   return (
     <PressableScale
       onPress={onPress}
@@ -35,9 +38,16 @@ export const FollowButton = ({
       scaleTo={0.92}
       accessibilityLabel={following ? t.discover.following : t.discover.follow}
       accessibilityState={{ selected: following }}
-      style={[styles.follow, wide && styles.followWide, { backgroundColor: following ? c.fill : c.tint }, style]}>
-      {following ? <Check size={15} color={c.tint} /> : <UserPlus size={15} color="#FFFFFF" />}
-      <Txt variant="subhead" color={following ? c.tint : '#FFFFFF'}>
+      style={[
+        styles.follow,
+        wide && styles.followWide,
+        { minHeight, backgroundColor: following ? c.fill : c.tint },
+        style,
+      ]}>
+      <View style={styles.iconSlot}>
+        {following ? <Check size={iconSize(15)} color={c.tint} /> : <UserPlus size={iconSize(15)} color="#FFFFFF" />}
+      </View>
+      <Txt variant="subhead" color={following ? c.tint : '#FFFFFF'} style={styles.followText}>
         {following ? t.discover.following : t.discover.follow}
       </Txt>
     </PressableScale>
@@ -111,13 +121,15 @@ export const PersonRow = ({ person, following, onToggleFollow, onPress }: Person
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
-  rowIdentity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  rowIdentity: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.md },
   identity: { alignItems: 'center', gap: 6, alignSelf: 'stretch' },
   card: {
-    width: 148, alignItems: 'center', gap: space.md, paddingVertical: space.lg, paddingHorizontal: space.md,
+    width: 158, alignItems: 'center', gap: space.md, paddingVertical: space.lg, paddingHorizontal: space.md,
     borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden',
   },
   miniBanner: { alignSelf: 'stretch', height: 34, marginTop: -space.lg, marginHorizontal: -space.md },
-  follow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill },
-  followWide: { alignSelf: 'stretch', justifyContent: 'center', height: 44 },
+  follow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill, maxWidth: '100%' },
+  followWide: { alignSelf: 'stretch', justifyContent: 'center' },
+  iconSlot: { flexShrink: 0 },
+  followText: { flexShrink: 1, textAlign: 'center' },
 });

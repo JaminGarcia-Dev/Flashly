@@ -65,10 +65,13 @@ export const ReviewPanel = ({ caption, onCaption, place, onPlace, step, onRetake
           </Txt>
         ) : null}
       </View>
+      <Txt variant="caption" color="rgba(255,255,255,0.75)" center style={{ fontWeight: '700' }}>
+        Paso 3 de 3 · Toca Publicar para compartir tu momento de hoy
+      </Txt>
       <View style={styles.actions}>
         <Button title={t.capture.retake} variant="secondary" onPress={onRetake} disabled={publishing} style={{ flex: 1 }} />
         <Button
-          title={t.capture.publish}
+          title={`⚡ ${t.capture.publish}`}
           variant="flash"
           onPress={onPublish}
           loading={publishing}

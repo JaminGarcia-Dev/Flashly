@@ -1,9 +1,9 @@
 # Contexto Completo de Flashly (Estado Actualizado · Diciembre 2026)
 
-> **Documento maestro de contexto del proyecto Flashly (`v0.4.0`)**  
+> **Documento maestro de contexto del proyecto Flashly (`v0.4.0` · Edición INFOMATRIX 2026)**  
 > **Autor:** José Jamin Garcia Garcia ([@JaminGarcia-Dev](https://github.com/JaminGarcia-Dev))  
 > **Repositorio:** `https://github.com/JaminGarcia-Dev/Flashly` (rama activa: `develop`)  
-> **PWA desplegada (Netlify):** `https://flashly-utsv.netlify.app` · Acceso directo a inicio de sesión / Modo Demo: `https://flashly-utsv.netlify.app/login`
+> **PWA en producción (Cloudflare Pages):** `https://flashly-utsv.pages.dev` · Acceso directo a Modo Demo: `https://flashly-utsv.pages.dev/demo` · Respaldo Netlify: `https://flashly-utsv.netlify.app`
 
 ---
 
@@ -20,18 +20,19 @@
 ## 2. Todo lo que se ha realizado hasta hoy (Resumen integral)
 
 ### 2.1 Arquitectura del cliente (`src/`)
-La aplicación usa **Clean Architecture en 4 capas desacopladas** (`src/domain`, `src/application`, `src/infrastructure`, `src/components` + `src/app` con Expo Router, **28 rutas web exportadas**):
+La aplicación usa **Clean Architecture en 4 capas desacopladas** (`src/domain`, `src/application`, `src/infrastructure`, `src/components` + `src/app` con Expo Router, **30 rutas web estáticas exportadas**):
 
 - **Raíz de composición única ([src/infrastructure/container.ts](src/infrastructure/container.ts)):** Conecta todos los puertos del dominio a implementaciones de **Nube** (Firebase + Cloudinary/Storage) o a implementaciones en **Modo Demo en memoria** ([src/infrastructure/demo-runtime.ts](src/infrastructure/demo-runtime.ts)) sin modificar ninguna pantalla.
 - **Multi-institución configurable ([src/domain/institution.ts](src/domain/institution.ts)):** Parametriza dominios de correo permitidos (`@alumnos.utsv.edu.mx`, `@utsv.edu.mx`), zona horaria (`America/Mexico_City`), catálogo de carreras y lugares del plantel.
 - **Modo Demo interactivo (`/demo`):** Permite probar la app completa con cuentas, momentos, chats, apoyo escolar, convenios y panel admin ficticios en memoria local, sin credenciales ni escrituras en la nube.
 
 ### 2.2 Módulos funcionales implementados
-1. **Acceso, registro y verificación (`/login`, `/verify`, `/onboarding`):**
-   - Validación estricta con **Zod** ([src/domain/student.ts](src/domain/student.ts)), autocompletado de dominio UTSV, selector de carrera, registro con Firebase Auth, constancia de aceptación de términos y aislamiento del correo y token push en la subcolección privada `/users/{uid}/private/config`.
-2. **Hoy y Cámara Dual (`/(tabs)/today`, `/capture`):**
-   - Ventana diaria de 2 minutos ([src/domain/flash-window.ts](src/domain/flash-window.ts)), captura trasera + frontal, compresión en paralelo (`1080px` trasera / `540px` frontal), subida paralela HTTPS ([src/application/publish-moment.ts](src/application/publish-moment.ts)), guardado en Firestore con ID determinista `dia_uid` y campo TTL `expiresAt` (24 h).
-   - Desbloqueo del feed verificado en servidor (`publishedIn(day)`) con filtro **Todos / Siguiendo**, reacciones, comentarios y avisos escolares en cabecera.
+1. **Candado obligatorio de Privacidad y Acceso (`/privacy-gate`, `/login`, `/verify`, `/onboarding`):**
+   - **Privacidad obligatoria al ingresar ([src/app/privacy-gate.tsx](src/app/privacy-gate.tsx) y [src/domain/privacy.ts](src/domain/privacy.ts)):** Bloquea todas las entradas (`/`, `/demo`, `/onboarding`, `/login` y `/(tabs)`) hasta activar el selector de consentimiento (`v1.0`).
+   - **Login "a prueba de tontos" (KISS):** Validación con **Zod** ([src/domain/student.ts](src/domain/student.ts)), autocompletado directo de dominio `@alumnos.utsv.edu.mx` / `@utsv.edu.mx`, selector manual de carrera y cuatrimestre (`1°`–`10°`), checklist vivo, constancia de términos y subdocumento privado `/users/{uid}/private/config`.
+2. **Hoy, Notificaciones inteligentes y Cámara Dual (`/(tabs)/today`, `/capture`, `/notifications`):**
+   - Ventana diaria de 2 minutos ([src/domain/flash-window.ts](src/domain/flash-window.ts)), captura trasera + frontal en **3 pasos visibles** (`1. Entorno › 2. Selfie › 3. Publicar`) + selector de galería en Web, compresión en paralelo y expiración TTL a **24 h**.
+   - **Ciclo de notificaciones ([src/domain/notification.ts](src/domain/notification.ts)):** Contenido efímero (momentos, historias y chat global) caduca en **24 h**, avisos/apoyo/respuestas en máx. **48 h**, y toda notificación se purga al instante si se elimina la publicación o se lee el chat.
 3. **Notas efímeras e Historias 24 h (`src/components/stories/`):**
    - Notas cortas (≤ 60 caracteres) encima del avatar que se ocultan tras 24 h.
    - Historias independientes con foto o texto con fondo, visor interactivo con vistas, reacciones, bandeja de comentarios en vivo y botón de reporte.
@@ -41,27 +42,27 @@ La aplicación usa **Clean Architecture en 4 capas desacopladas** (`src/domain`,
 5. **Chat Global y Mensajes Directos 1 a 1 (`/campus-chat`, `/messages`):**
    - **Chat del Campus:** Sala compartida para cuentas verificadas con texto, fotos, audios y *FlashStamps*, sincronizada vía `onSnapshot`.
    - **DMs 1 a 1 ([src/application/use-direct-chat.ts](src/application/use-direct-chat.ts) y [src/infrastructure/firebase/firestore-direct-message-repository.ts](src/infrastructure/firebase/firestore-direct-message-repository.ts)):** Estado optimista (`Enviando…`), identificador estable con reconciliación idempotente para reintentos, **escritura atómica en lote (`writeBatch`)** de mensaje + resumen, **solicitudes de mensaje** (`Aceptar / Rechazar`), **bloqueo bidireccional** reforzado en reglas de Firestore, escucha de los **150 mensajes más recientes** y paginación de historial anterior por cursor.
-6. **Apoyo Escolar por carrera (`/academic-support`):**
-   - Publicación de dudas de materias, laboratorios e **Integradora** filtradas por carreras UTSV, alertas por área, hilo de respuestas en vivo, cierre como *Resuelto* y reconocimiento entre pares.
-7. **Avisos, Eventos, Convenios QR y Panel Admin (`/event/[id]`, `/promotions`, `/admin`):**
-   - Avisos y eventos compartidos entre *Hoy* y *Descubrir* con recordatorios locales en el dispositivo ([src/application/event-reminders-store.ts](src/application/event-reminders-store.ts)).
-   - **Convenios estudiantiles:** Generación local de **código QR de exhibición** ([src/domain/promo-qr.ts](src/domain/promo-qr.ts)) **sin exponer el correo institucional** del estudiante.
-   - **Panel de Administración:** Creación de avisos fijos, eventos con portada/horario y promociones, restringido en servidor mediante la función `isAdmin()`.
-8. **Perfil, Rachas, Personalización y Membresías (`/(tabs)/profile`, `/edit-profile`, `/settings`, `/memberships`):**
-   - Separación limpia: datos compartidos en Firestore vs preferencias de apariencia en el dispositivo (tema Claro/Oscuro/Sistema, color de acento *Signal Volt*, estilo/forma de burbujas, movimiento reducido y vista previa en vivo).
-   - **Carga perezosa de tipografías web ([src/constants/fonts.ts](src/constants/fonts.ts)):** Descarga solo la familia base al inicio y carga fuentes adicionales bajo demanda.
-   - Exportación de perfil en JSON, cálculo de racha por días publicados y pantalla de planes **Free / Plus / Pro Legend** ([src/domain/membership.ts](src/domain/membership.ts)).
+6. **Apoyo Escolar inclusivo por carrera (`/academic-support`):**
+   - Publicación de dudas, proyectos e **Integradora** con botón visible **`+ Pedir ayuda`**, títulos rápidos de un toque, filtrado opcional por carrera y espacios inclusivos (`General`, `Mujeres`, `Hombres`, `LGBTQ+`) más pronombres voluntarios ([src/app/edit-profile.tsx](src/app/edit-profile.tsx)) **sin recolectar sexo biológico**.
+   - Respaldo persistente de puntos de mentoría (`+50 pts Mentor UTSV`) vía `helperId` aunque expiren las notificaciones a las 48 h.
+7. **Avisos, Eventos, Convenios QR, Buzón KISS y Panel Admin (`/event/[id]`, `/promotions`, `/feedback`, `/admin`):**
+   - Avisos y eventos con segmentación opcional por **Carrera y Cuatrimestre (`1°–10°`)** al publicar y en *Descubrir* (`Todos` / `Para mí` / filtros), más banner automático para actualizar cuentas previas ([src/components/profile/academic-update-banner.tsx](src/components/profile/academic-update-banner.tsx)).
+   - **Buzón de Quejas y Sugerencias KISS (`/feedback`):** Flujo en 2 toques (4 categorías + motivos listos, texto opcional) conectado a la pestaña **Buzón** en `/admin` para responder con 1 toque.
+   - **Panel Admin multidispositivo (`/admin`):** Adaptado a PC (barra lateral fija), tablet y móvil para eventos/avisos, convenios QR, reportes, buzón y directorio.
+8. **Accesibilidad Universal, Perfil, Rachas y Personalización (`/(tabs)/profile`, `/settings`, `/memberships`):**
+   - **Accesibilidad ([src/domain/accessibility.ts](src/domain/accessibility.ts), [src/application/speak.ts](src/application/speak.ts)):** Lectura en voz alta (`Web Speech` con soporte iOS Safari PWA + `expo-speech`), 3 escalas de texto adaptables sin desbordes (`Normal`, `Grande`, `Extra`), 3 modos de daltonismo (Protanopía, Deuteranopía, Tritanopía) y Modo Calma.
+   - Separación limpia entre datos compartidos y preferencias locales, descarga JSON de perfil, cálculo de racha y Service Worker `flashly-pwa-v12` ([public/sw.js](public/sw.js)).
 
 ### 2.3 Backend, seguridad y automatización (`firebase/`, `functions/`, `workers/`)
-- **Reglas de Firestore ([firebase/firestore.rules](firebase/firestore.rules) — 392 líneas) y Storage ([firebase/storage.rules](firebase/storage.rules)):**
-  - Exige cuenta institucional verificada (`isStudent()`), bloqueo de auto-escalación de `isAdmin`, aislamiento de `/users/{uid}/private/{docId}`, 1 momento por día, URLs `https://` obligatorias, lectura del feed condicionada a publicación (`publishedIn`), participantes inmutables y bloqueo bidireccional en DMs (`!exists(blocks)`).
+- **Reglas de Firestore ([firebase/firestore.rules](firebase/firestore.rules) — 426 líneas) y Storage ([firebase/storage.rules](firebase/storage.rules)):**
+  - Exige cuenta institucional verificada (`isStudent()`), bloqueo de auto-escalación de `isAdmin`, aislamiento de `/users/{uid}/private/{docId}`, 1 momento por día, URLs `https://` obligatorias, lectura del feed condicionada a publicación (`publishedIn`), participantes inmutables, bloqueo bidireccional en DMs (`!exists(blocks)`), colección `/feedback` con acceso por autor/Admin, notificaciones `feedback_reply` restringidas a Admin y borrado limpio por receptor/emisor.
   - *Transparencia técnica:* la conexión usa **TLS en tránsito (HTTPS/gRPC)** y el acceso está restringido por reglas a los participantes, pero **v0.4.0 no implementa cifrado de extremo a extremo (E2EE)**.
 - **Cloud Functions v2 (`functions/src/`):** Módulos separados para notificaciones push (`push.ts`), moderación con Cloud Vision SafeSearch y baja automática por ≥ 3 reportes (`moderation.ts`), purga y limpieza de archivos validando propiedad por carpeta `ownerUid` (`cleanup.ts`, `media-cleanup.ts`) y ventana diaria (`window.ts`).
 - **Cloudflare Worker (`workers/media-cleanup/`):** Servicio auxiliar de borde para borrado autenticado de multimedia en Cloudinary y limpieza programada (configuración de plantilla en `workers/media-cleanup/wrangler.example.toml`).
-- **Despliegue PWA en Netlify ([netlify.toml](netlify.toml)):** Configurado con `npm run export:web` → `dist/`, encabezados de caché para `sw.js`, `manifest.json` y assets inmutables, más fallback SPA `/* -> /index.html`. Sitio activo: `https://flashly-utsv.netlify.app`.
+- **Despliegue PWA en Cloudflare Pages (`flashly-utsv.pages.dev`) y respaldo en Netlify ([netlify.toml](netlify.toml)):** Compilación estática con `npm run export:web` → `dist/`, headers inmutables y SW `flashly-pwa-v12` para refresco automático en iOS/Android/PC.
 
 ### 2.4 Calidad, métricas medidas y pendientes honestos antes de producción masiva
-- **Pruebas automatizadas:** **160+ pruebas en 33 suites con Jest** (`npm test`), `npm run typecheck` y `npm run lint` pasando, compilación TypeScript de `functions/` limpia.
+- **Pruebas automatizadas:** **188 pruebas aprobadas en 37 suites con Jest** (`npm test`), `npm run typecheck` (`0` errores) y `npm run lint` (`0` errores), verificadas además en vivo sobre `https://flashly-utsv.pages.dev` en escritorio (`1280×800`) y móvil (`390×844`) con `0` errores de consola y `0` peticiones fallidas.
 - **Optimización web verificada:**
   - Peso de primera visita: **19.64 MB → 9.77 MB (−50.3%)**.
   - Descarga inicial de fuentes: **11.61 MB (70 peticiones) → 1.72 MB (5 peticiones) (−85.2%)**.
@@ -82,11 +83,13 @@ La aplicación usa **Clean Architecture en 4 capas desacopladas** (`src/domain`,
 3. **B2B Negocios Locales (Ecosistema Convenios QR):**
    - **Comercio Aliado (\$0/mes a cambio de descuento estudiantil)** → **Comercio Destacado (\$499 MXN/mes)** → **Patrocinador de Campus y Eventos (\$1,490 MXN/mes)**.
 
-### 2.6 Material de presentación y video realizado recientemente
+### 2.6 Material de presentación, stand INFOMATRIX 2026 y video
+- **Kit completo de stand INFOMATRIX 2026 (`stand-kit/`, `poster/`):**
+  - **Cartel / Tríptico 120×120 cm** adaptado a evaluación oficial y guías de doblez: [poster/Flashly_Triptico_Infomatrix_120x120cm.pdf](poster/Flashly_Triptico_Infomatrix_120x120cm.pdf).
+  - **Bitácora modelo libreta chica (`148×210 mm`, 20 págs. + extracto págs. 16–20):** [stand-kit/Flashly_Kit_Stand_Infomatrix_2026/07_Bitacora_Modelo_Libreta/Bitacora_Libreta_Flashly_Proyecto_41718.pdf](stand-kit/Flashly_Kit_Stand_Infomatrix_2026/07_Bitacora_Modelo_Libreta/Bitacora_Libreta_Flashly_Proyecto_41718.pdf).
+  - **Material impreso adicional:** QR de mesa para `/demo`, tríptico folleto doble cara, tríptico visual de 6 pantallas, stickers del logo/stack y guía de defensa (12 preguntas del jurado) generados con [scripts/build-stand-kit.mjs](scripts/build-stand-kit.mjs) y [scripts/export-poster-infomatrix.mjs](scripts/export-poster-infomatrix.mjs).
 - **Presentación ejecutiva/explainer interactiva (15 diapositivas · 16:9):**
-  - HTML interactivo con atajos (`←`/`→`, `N` notas del presentador, `G` índice, `F` pantalla completa), 14 capturas reales 2x Retina de la app, propuesta de negocio completa y **QR escaneable de inicio de sesión en la PWA** (`https://flashly-utsv.netlify.app/login`): [presentation/index.html](presentation/index.html)
-  - Copia lista en PDF 16:9 (15 páginas): [presentation/Flashly_Presentacion_Proyecto.pdf](presentation/Flashly_Presentacion_Proyecto.pdf)
-  - Scripts de captura y exportación: [scripts/capture-presentation-screens.mjs](scripts/capture-presentation-screens.mjs) y [scripts/verify-and-export-presentation.mjs](scripts/verify-and-export-presentation.mjs)
+  - HTML interactivo con atajos (`←`/`→`, `N` notas del presentador, `G` índice, `F` pantalla completa), 14 capturas reales 2x Retina de la app, propuesta de negocio completa y **QR escaneable**: [presentation/index.html](presentation/index.html) y [presentation/Flashly_Presentacion_Proyecto.pdf](presentation/Flashly_Presentacion_Proyecto.pdf).
 - **Video explicativo animado «Flashly por dentro» (7m30s · 1920×1080 @ 30 fps):**
   - Proyecto en Remotion (`videos/comercial-16x9/src/explainer/`), 11 capítulos con locución neuronal en español (`edge-tts`), subtítulos por palabra, pista ambiental con *ducking* y efectos táctiles. *(La carpeta `videos/` se mantiene local en `.gitignore` por el límite de 100 MB de GitHub).*
 
@@ -179,8 +182,8 @@ cd ../..
 ```bash
 npm run typecheck      # Verificación estricta de TypeScript
 npm run lint           # Auditoría estática ESLint / Expo
-npm test               # Suite Jest (33 suites · 160+ pruebas)
-npm run export:web     # Genera la PWA estática en dist/ lista para Netlify
+npm test               # Suite Jest (37 suites · 188 pruebas)
+npm run export:web     # Genera la PWA estática en dist/ lista para Cloudflare Pages / Netlify
 ```
 
 ### Paso 6: Abrir o regenerar la Presentación de Proyecto (`presentation/`)
@@ -204,19 +207,21 @@ flashly/
 ├── firebase.json                # Configuración de Firestore Rules, Storage y Functions
 ├── .env.example                 # Plantilla de variables de entorno (sin secretos)
 ├── src/
-│   ├── app/                     # 28 pantallas Expo Router (today, discover, messages, admin, demo, etc.)
-│   ├── application/             # Casos de uso, hooks y stores Zustand
-│   ├── domain/                  # Reglas puras, esquemas Zod, institution.ts, membership.ts, promo-qr.ts
+│   ├── app/                     # 30 pantallas Expo Router (privacy-gate, today, discover, feedback, admin, demo, etc.)
+│   ├── application/             # Casos de uso, stores Zustand, lector speak.ts y use-admin-data.ts
+│   ├── domain/                  # Reglas puras, Zod, accessibility.ts, feedback.ts, privacy.ts, institution.ts
 │   ├── infrastructure/          # Adaptadores Firebase, Cloudinary, Expo y demo-runtime.ts
-│   ├── components/              # UI reutilizable, historias, eventos, perfil, promociones
+│   ├── components/              # UI adaptativa, admin/, profile/accessibility-group, historias, eventos
 │   └── constants/               # Tema, paleta Obsidian/Signal Volt, fuentes bajo demanda y textos
-├── firebase/                    # firestore.rules (392 líneas), firestore.indexes.json, storage.rules
+├── firebase/                    # firestore.rules (426 líneas), firestore.indexes.json, storage.rules
 ├── functions/                   # Cloud Functions v2 (push, moderation, cleanup, media-cleanup, window)
 ├── workers/media-cleanup/       # Cloudflare Worker auxiliar de borrado en Cloudinary
 ├── presentation/                # Presentación interactiva HTML (15 slides), capturas reales 2x, QR PWA y PDF
-├── scripts/                     # Scripts de captura de pantallas y exportación PDF de presentación
+├── poster/                      # Tríptico INFOMATRIX 120×120 cm, logos oficiales y PDF de impresión
+├── stand-kit/                   # Folletos, QR demo, stickers, bitácora modelo libreta y guía de defensa
+├── scripts/                     # Scripts de captura, cartel INFOMATRIX y armado del stand-kit
 ├── docs/                        # Arquitectura, pruebas, hoja de ruta y políticas públicas
-└── __tests__/                   # 33 suites Jest (160+ pruebas automatizadas)
+└── __tests__/                   # 37 suites Jest (188 pruebas automatizadas)
 ```
 
-> **Archivos que se mantienen fuera de Git (`.gitignore`):** `.env`, `node_modules/`, `dist/`, `coverage/`, `tmp/`, `videos/`, `audio/`, `files/`, `workers/media-cleanup/wrangler.toml` y reportes internos de auditoría, para proteger credenciales y respetar el límite de tamaño de GitHub.
+> **Archivos que se mantienen fuera de Git (`.gitignore`):** `.env`, `node_modules/`, `dist/`, `coverage/`, `tmp/`, `*/out-check/`, `stand-kit/Flashly_Kit_Stand_Infomatrix_2026.zip`, `backups/`, `videos/`, `audio/`, `files/`, `workers/media-cleanup/wrangler.toml` y reportes internos de auditoría, para proteger credenciales y respetar el límite de tamaño de GitHub.

@@ -11,6 +11,7 @@ import { useDirectory } from '@/application/directory-store';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { ChatBubble, DaySeparator } from '@/components/chat-bubble';
 import { ChatComposer } from '@/components/chat-composer';
 import { ChatEmpty, LiveSubtitle } from '@/components/chat-extras';
@@ -30,6 +31,7 @@ export default function CampusChat() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { t } = useLang();
+  const { shellStyle } = useResponsive();
   const errorText = useErrorText();
   const kb = useAndroidKeyboardPadding(insets.bottom);
   const student = useSession((s) => s.student);
@@ -165,7 +167,7 @@ export default function CampusChat() {
   return (
     <View onLayout={kb.onLayout} style={{ flex: 1, backgroundColor: c.background }}>
       <KeyboardAvoidingView
-        style={{ flex: 1, paddingBottom: kb.paddingBottom }}
+        style={[{ flex: 1, paddingBottom: kb.paddingBottom }, shellStyle(960)]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}>
         <SheetHeader variant="back" title={t.chat.title} subtitle={<LiveSubtitle />} onClose={() => router.back()} closeLabel={t.common.close} />

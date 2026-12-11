@@ -45,10 +45,10 @@ export const PressableScale = ({
   onPress, onLongPress, delayLongPress, onContextMenu, disabled, scaleTo = 0.97, haptic = false, hitSlop, style, children,
   accessibilityRole = 'button', ...a11y
 }: PressableScaleProps) => {
-  const reduceMotion = usePreferences((s) => s.reduceMotion);
+  const motionSuppressed = usePreferences((s) => s.reduceMotion || s.calmMode);
   const pressed = useSharedValue(0);
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: reduceMotion ? 1 : interpolate(pressed.value, [0, 1], [1, scaleTo]) }],
+    transform: [{ scale: motionSuppressed ? 1 : interpolate(pressed.value, [0, 1], [1, scaleTo]) }],
   }));
 
   const webMenuProp = onContextMenu ? ({ onContextMenu } as Record<string, unknown>) : undefined;
@@ -56,10 +56,10 @@ export const PressableScale = ({
   return (
     <AnimatedPressable
       onPressIn={() => {
-        if (!reduceMotion) pressed.set(withSpring(1, motion.spring.snappy));
+        if (!motionSuppressed) pressed.set(withSpring(1, motion.spring.snappy));
       }}
       onPressOut={() => {
-        if (!reduceMotion) pressed.set(withSpring(0, motion.spring.snappy));
+        if (!motionSuppressed) pressed.set(withSpring(0, motion.spring.snappy));
       }}
       onPress={() => {
         playHaptic(haptic);

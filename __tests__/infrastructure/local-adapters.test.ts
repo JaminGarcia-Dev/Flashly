@@ -6,6 +6,8 @@ import { LocalChatRepository } from '@/infrastructure/local/local-chat-repositor
 import { LocalDirectMessageRepository } from '@/infrastructure/local/local-direct-message-repository';
 import { LocalEventRepository } from '@/infrastructure/local/local-event-repository';
 import { LocalMomentRepository } from '@/infrastructure/local/local-moment-repository';
+import { LocalNotificationRepository } from '@/infrastructure/local/local-notification-repository';
+import { LocalReportRepository } from '@/infrastructure/local/local-report-repository';
 import { LocalSocialGraph } from '@/infrastructure/local/local-social-graph';
 
 import { InMemoryStore } from '../../test-support/in-memory-store';
@@ -163,5 +165,47 @@ describe('modo demostración: tiempo real', () => {
 
     const older = await repo.loadOlderMessages('u1_u2', 2000, 10, 'm-3');
     expect(older.map((m) => m.id)).toEqual(['m-1', 'm-2']);
+  });
+
+  it('observa, resuelve y limpia reportes y comunicados locales en modo administración', async () => {
+    const reports = new LocalReportRepository();
+    let latestId = '';
+    let listLength = 0;
+    let firstStatus = '';
+    const stop = reports.observeReports((items) => {
+      listLength = items.length;
+      latestId = items[0]?.id ?? '';
+      firstStatus = items[0]?.status ?? '';
+    }, () => undefined);
+
+    await reports.report({ kind: 'story', targetId: 'st-1', authorId: 'u2', reportedBy: 'u1' });
+    expect(listLength).toBe(1);
+    expect(firstStatus).toBe('pending');
+    expect(latestId).toBeTruthy();
+
+    await reports.resolveReport(latestId, 'dismissed', 'admin-1');
+    expect(firstStatus).toBe('dismissed');
+
+    await reports.deleteReport(latestId);
+    expect(listLength).toBe(0);
+    stop();
+
+    const notifs = new LocalNotificationRepository(new InMemoryStore());
+    await notifs.create({
+      kind: 'announcement',
+      actorId: 'admin-1',
+      actorName: 'Admin',
+      title: 'Aviso test',
+      body: 'Prueba',
+    });
+    const before = await new Promise<string[]>((resolve) =>
+      notifs.observeForUser('u2', 'ti-software', (items) => resolve(items.map((x) => x.id)), () => undefined),
+    );
+    expect(before).toHaveLength(1);
+    await notifs.remove(before[0]);
+    const after = await new Promise<string[]>((resolve) =>
+      notifs.observeForUser('u2', 'ti-software', (items) => resolve(items.map((x) => x.id)), () => undefined),
+    );
+    expect(after).toEqual([]);
   });
 });

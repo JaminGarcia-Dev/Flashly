@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { useVerificationPoll } from '@/application/use-verification-poll';
 import { Button, Txt } from '@/components/ui';
 import { space, usePalette } from '@/constants/theme';
@@ -33,6 +34,7 @@ export default function Verify() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { t } = useLang();
+  const { shellStyle } = useResponsive();
   const email = useSession((s) => s.student?.email);
   const refreshVerification = useSession((s) => s.refreshVerification);
   const resendVerification = useSession((s) => s.resendVerification);
@@ -72,6 +74,7 @@ export default function Verify() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background, paddingTop: insets.top + 80, paddingBottom: insets.bottom + space.xl }]}>
+      <View style={[shellStyle(520), { gap: space.lg }]}>
       <FloatingMail />
       <Animated.View entering={FadeInDown.springify().damping(18)} style={{ gap: space.md }}>
         <Txt variant="largeTitle">{t.verify.title}</Txt>
@@ -96,6 +99,7 @@ export default function Verify() {
             router.replace('/login');
           }}
         />
+      </View>
       </View>
     </View>
   );

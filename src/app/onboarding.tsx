@@ -19,6 +19,7 @@ export default function Onboarding() {
   const { t } = useLang();
   const { width } = useWindowDimensions();
   const finishOnboarding = useSession((s) => s.finishOnboarding);
+  const privacyAccepted = useSession((s) => s.privacyAccepted);
   const enterDemoMode = useSession((s) => s.enterDemoMode);
   const { demo } = useLocalSearchParams<{ demo?: string }>();
   const [index, setIndex] = useState(0);
@@ -28,12 +29,20 @@ export default function Onboarding() {
 
   useEffect(() => {
     if (demo === '1') {
-      enterDemoMode();
-      router.replace('/(tabs)/today');
+      if (!privacyAccepted) {
+        router.replace('/privacy-gate?next=demo');
+      } else {
+        enterDemoMode();
+        router.replace('/(tabs)/today');
+      }
     }
-  }, [demo, enterDemoMode]);
+  }, [demo, enterDemoMode, privacyAccepted]);
 
   const startDemo = () => {
+    if (!privacyAccepted) {
+      router.replace('/privacy-gate?next=demo');
+      return;
+    }
     enterDemoMode();
     router.replace('/(tabs)/today');
   };
@@ -102,10 +111,10 @@ export default function Onboarding() {
                 </View>
               </View>
             )}
-            <Txt variant="title1" center style={{ marginTop: space.xl }}>
+            <Txt variant="title1" center style={{ marginTop: space.xl, maxWidth: 560 }}>
               {item.title}
             </Txt>
-            <Txt variant="body" color={c.secondary} center style={{ marginTop: space.md }}>
+            <Txt variant="body" color={c.secondary} center style={{ marginTop: space.md, maxWidth: 560 }}>
               {item.body}
             </Txt>
           </View>
@@ -120,7 +129,7 @@ export default function Onboarding() {
           />
         ))}
       </View>
-      <View style={{ paddingHorizontal: space.xl, gap: space.sm }}>
+      <View style={{ paddingHorizontal: space.xl, gap: space.sm, width: '100%', maxWidth: 540, alignSelf: 'center' }}>
         <Button
           title={last ? t.onboarding.start : t.onboarding.next}
           onPress={last ? done : next}

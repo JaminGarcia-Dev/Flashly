@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useFeed } from '@/application/feed-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { brand, space, usePalette } from '@/constants/theme';
 import { CAMPUS_PLACES, countByPlace } from '@/domain/place';
 
@@ -14,6 +15,7 @@ import { Card, PixelFlame, PixelRadar, SectionHeader, Txt } from '../ui';
 export const PlacesSection = () => {
   const c = usePalette();
   const { t } = useLang();
+  const { horizontalPadding } = useResponsive();
   const locked = useFeed((s) => s.own === null);
   const counts = countByPlace(useFeed((s) => s.moments));
   // Los lugares con más movimiento primero.
@@ -22,7 +24,7 @@ export const PlacesSection = () => {
   const topCount = counts[topPlace] ?? 0;
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, { paddingHorizontal: horizontalPadding }]}>
       <SectionHeader title={t.discover.places} subtitle={locked ? t.discover.placesLocked : undefined} />
       
       {/* Radar de Actividad en Vivo */}
@@ -62,7 +64,7 @@ export const PlacesSection = () => {
 };
 
 const styles = StyleSheet.create({
-  section: { paddingHorizontal: space.xl, gap: space.md },
+  section: { gap: space.md },
   radarCard: { padding: space.lg, gap: 6, borderWidth: StyleSheet.hairlineWidth },
   radarHeader: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   activeZoneRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

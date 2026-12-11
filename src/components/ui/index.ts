@@ -14,6 +14,7 @@ export { PressableScale, playHaptic, type HapticStyle } from './pressable-scale'
 export { SearchField } from './search-field';
 export { SegmentedControl } from './segmented-control';
 export { Skeleton } from './skeleton';
+export { SpeakButton } from './speak-button';
 export { Txt, TxtInput, useTypeStyle } from './text';
 export { VerifiedBadge } from './verified-badge';
 export { FlashlyGlyph, FlashlyLogo } from './logo';

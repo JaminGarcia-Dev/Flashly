@@ -1,5 +1,15 @@
 import { DomainError } from '@/domain/domain-error';
-import { completeEmail, isInstitutionalEmail, isTeacherEmail, parseOrThrow, signInSchema, signUpSchema } from '@/domain/student';
+import {
+  completeEmail,
+  formatSemesterLabel,
+  isInstitutionalEmail,
+  isTeacherEmail,
+  needsAcademicProfileUpdate,
+  normalizeSemester,
+  parseOrThrow,
+  signInSchema,
+  signUpSchema,
+} from '@/domain/student';
 
 describe('validación del estudiante', () => {
   it('acepta el correo institucional y lo normaliza', () => {
@@ -63,5 +73,17 @@ describe('validación del estudiante', () => {
         career: 'otra-inventada',
       }),
     ).toThrow();
+  });
+
+  it('normaliza cuatrimestres del 1° al 10° y detecta cuentas por actualizar', () => {
+    expect(normalizeSemester('5')).toBe('5°');
+    expect(normalizeSemester('10°')).toBe('10°');
+    expect(normalizeSemester('11°')).toBeUndefined();
+    expect(formatSemesterLabel('5°', true)).toBe('5° Cuatrimestre');
+    expect(formatSemesterLabel('5', false)).toBe('5°');
+
+    expect(needsAcademicProfileUpdate({ email: 'ana@alumnos.utsv.edu.mx', career: 'ti-software', semester: undefined })).toBe(true);
+    expect(needsAcademicProfileUpdate({ email: 'ana@alumnos.utsv.edu.mx', career: 'ti-software', semester: '5°' })).toBe(false);
+    expect(needsAcademicProfileUpdate({ email: 'docente@utsv.edu.mx', career: undefined, semester: undefined })).toBe(false);
   });
 });

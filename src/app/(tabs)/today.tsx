@@ -23,12 +23,13 @@ import { FlashHero } from '@/components/flash-hero';
 import { LockedFeed } from '@/components/locked-feed';
 import { MomentList, MomentSkeletons } from '@/components/moment-list';
 import { PwaInstallBanner } from '@/components/pwa-install-banner';
+import { AcademicUpdateBanner } from '@/components/profile/academic-update-banner';
 import { StoriesBar } from '@/components/stories/stories-bar';
 import { StoryCreator } from '@/components/stories/story-creator';
 import { StoryViewer } from '@/components/stories/story-viewer';
 import { longDate } from '@/components/time-format';
 import { EmptyState, FlashlyGlyph, IconButton, SectionHeader, SegmentedControl, Skeleton, Txt } from '@/components/ui';
-import { radius, space, usePalette } from '@/constants/theme';
+import { useReducedMotion, radius, space, usePalette } from '@/constants/theme';
 import { isProLegend } from '@/domain/membership';
 import { filterFeed } from '@/domain/moment';
 
@@ -49,6 +50,7 @@ const TodayDateLabel = () => {
 /** Hero del Flash diario aislado con su propio temporizador de 1s para no re-renderizar historias ni feed. */
 const FlashHeroSection = () => {
   const { t } = useLang();
+  const reduceMotion = useReducedMotion();
   const { window, phase, remaining } = useFlashWindow();
   const own = useFeed((s) => s.own);
   const ownLoaded = useFeed((s) => s.ownLoaded);
@@ -64,7 +66,7 @@ const FlashHeroSection = () => {
   if (own) return null;
 
   return (
-    <Animated.View key="hero" entering={FadeIn.duration(300)}>
+    <Animated.View key="hero" entering={reduceMotion ? undefined : FadeIn.duration(300)}>
       <FlashHero
         phase={phase}
         remaining={remaining}
@@ -115,7 +117,8 @@ const FeedBody = ({ mode }: { mode: FeedMode }) => {
 
 export default function Today() {
   const c = usePalette();
-  const { horizontalPadding, scrollBottomPadding, safeTop } = useResponsive();
+  const reduceMotion = useReducedMotion();
+  const { horizontalPadding, scrollBottomPadding, safeTop, isWide, isDesktop, shellStyle } = useResponsive();
   const { t } = useLang();
   const own = useFeed((s) => s.own);
   const ownLoaded = useFeed((s) => s.ownLoaded);
@@ -162,6 +165,7 @@ export default function Today() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={{ paddingTop: safeTop, paddingBottom: scrollBottomPadding }}>
+      <View style={shellStyle(1120)}>
       {/* Barra superior estilo Instagram: Izquierda Chat Global (+), Centro Marca/Hoy, Derecha Notificaciones + Chat Privado */}
       <View style={[styles.topBar, { paddingHorizontal: horizontalPadding }]}>
         <ChatButton />
@@ -194,9 +198,21 @@ export default function Today() {
         </View>
       </View>
 
-      <View style={styles.content}>
+      <View style={[styles.content, isWide && { paddingHorizontal: horizontalPadding }]}>
         <PwaInstallBanner />
-        <FlashHeroSection />
+        <AcademicUpdateBanner />
+        {isDesktop && !own ? (
+          <View style={styles.desktopHeroLocked}>
+            <View style={styles.desktopCol}>
+              <FlashHeroSection />
+            </View>
+            <View style={styles.desktopCol}>
+              <FeedBody mode={mode} />
+            </View>
+          </View>
+        ) : (
+          <FlashHeroSection />
+        )}
         <CampusNoticesSection variant="banner" />
 
         {/* Historias diarias + Notas efímeras estilo Instagram */}
@@ -208,29 +224,34 @@ export default function Today() {
           onOpenStory={handleOpenStory}
         />
 
-        <Animated.View layout={LinearTransition.springify().damping(20)} style={{ gap: space.md }}>
-          <SectionHeader
-            title={t.today.moments}
-            action={
-              own && momentsCount > 0 ? (
-                <Txt variant="subhead" color={c.secondary}>
-                  {String(momentsCount)}
-                </Txt>
-              ) : null
-            }
-          />
-          {own ? (
-            <SegmentedControl
-              options={[
-                { value: 'all', label: t.today.all },
-                { value: 'following', label: t.today.following },
-              ]}
-              value={mode}
-              onChange={setMode}
+        {!(isDesktop && !own) ? (
+          <Animated.View layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)} style={{ gap: space.md }}>
+            <SectionHeader
+              title={t.today.moments}
+              action={
+                own && momentsCount > 0 ? (
+                  <Txt variant="subhead" color={c.secondary}>
+                    {String(momentsCount)}
+                  </Txt>
+                ) : null
+              }
             />
-          ) : null}
-          <FeedBody mode={mode} />
-        </Animated.View>
+            {own ? (
+              <View style={isWide ? { maxWidth: 420 } : undefined}>
+                <SegmentedControl
+                  options={[
+                    { value: 'all', label: t.today.all },
+                    { value: 'following', label: t.today.following },
+                  ]}
+                  value={mode}
+                  onChange={setMode}
+                />
+              </View>
+            ) : null}
+            <FeedBody mode={mode} />
+          </Animated.View>
+        ) : null}
+      </View>
       </View>
 
       <StoryViewer
@@ -265,6 +286,7 @@ const styles = StyleSheet.create({
   brandCenter: {
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
     paddingHorizontal: space.sm,
   },
   brandTitleRow: {
@@ -276,8 +298,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 0,
   },
   content: {
     gap: space.lg,
+  },
+  desktopHeroLocked: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.xl,
+  },
+  desktopCol: {
+    flex: 1,
+    minWidth: 0,
   },
 });

@@ -52,7 +52,7 @@ export default function MessagesScreen() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ peerId?: string; peerName?: string }>();
-  const { safeBottom } = useResponsive();
+  const { safeBottom, shellStyle } = useResponsive();
   const kb = useAndroidKeyboardPadding(insets.bottom);
 
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
@@ -147,7 +147,7 @@ export default function MessagesScreen() {
     return (
       <View onLayout={kb.onLayout} style={{ flex: 1, backgroundColor: c.background }}>
         <KeyboardAvoidingView
-          style={{ flex: 1, paddingTop: insets.top, paddingBottom: kb.paddingBottom }}
+          style={[{ flex: 1, paddingTop: insets.top, paddingBottom: kb.paddingBottom }, shellStyle(960)]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ConversationsList
             myUid={chat.myUid}
@@ -178,7 +178,7 @@ export default function MessagesScreen() {
   return (
     <View onLayout={kb.onLayout} style={{ flex: 1, backgroundColor: c.background }}>
       <KeyboardAvoidingView
-        style={{ flex: 1, paddingBottom: kb.paddingBottom }}
+        style={[{ flex: 1, paddingBottom: kb.paddingBottom }, shellStyle(960)]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}>
         <View style={[styles.chatBar, { borderBottomColor: c.separator, paddingTop: insets.top + space.xs }]}>

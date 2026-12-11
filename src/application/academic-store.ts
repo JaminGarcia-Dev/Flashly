@@ -47,11 +47,12 @@ export const useAcademic = create<AcademicState & AcademicActions>()((set) => ({
     ),
 
   createPost: async (post) => {
-    await services.academic.createPost(post);
+    const postId = await services.academic.createPost(post);
     const careerName = UTSV_CAREERS[post.career]?.shortName ?? 'tu carrera';
     void useNotifications.getState().notify({
       kind: 'academic_post',
       career: post.career,
+      targetId: typeof postId === 'string' && postId ? postId : undefined,
       actorId: post.authorId,
       actorName: post.authorName,
       actorAvatar: post.authorAvatar,
@@ -62,16 +63,17 @@ export const useAcademic = create<AcademicState & AcademicActions>()((set) => ({
   },
 
   closePost: async ({ post, solved, deleteAfter, helper, actor }) => {
-    if (solved && helper && helper.uid !== actor.uid) {
+    const validHelper = helper && helper.uid !== actor.uid ? helper : undefined;
+    if (solved && validHelper) {
       await useNotifications.getState().notify({
         kind: 'academic_post',
-        recipientId: helper.uid,
+        recipientId: validHelper.uid,
         career: post.career,
         actorId: actor.uid,
         actorName: actor.name,
         actorAvatar: actor.photoUrl,
         reaction: '🏆',
-        targetId: helper.uid,
+        targetId: deleteAfter ? validHelper.uid : post.id,
         title: '🏆 ¡Recompensa de Apoyo Escolar!',
         body: `${actor.name} reconoció tu ayuda en "${post.title.trim()}". Recibiste +${ACADEMIC_REWARD_POINTS} pts Mentor UTSV.`,
         targetRoute: '/(tabs)/profile',
@@ -80,20 +82,24 @@ export const useAcademic = create<AcademicState & AcademicActions>()((set) => ({
 
     if (deleteAfter) {
       await services.academic.deletePost(post.id);
+      void useNotifications.getState().purgeByTarget(post.id, 'academic_post');
       set((state) => ({ posts: state.posts.filter((p) => p.id !== post.id) }));
       return;
     }
 
     if (solved) {
-      await services.academic.solvePost?.(post.id);
+      await services.academic.solvePost?.(post.id, validHelper?.uid);
       set((state) => ({
-        posts: state.posts.map((p) => (p.id === post.id ? { ...p, solved: true } : p)),
+        posts: state.posts.map((p) =>
+          p.id === post.id ? { ...p, solved: true, ...(validHelper?.uid ? { helperId: validHelper.uid } : {}) } : p,
+        ),
       }));
     }
   },
 
   deletePost: async (postId) => {
     await services.academic.deletePost(postId);
+    void useNotifications.getState().purgeByTarget(postId, 'academic_post');
     set((state) => ({ posts: state.posts.filter((p) => p.id !== postId) }));
   },
 

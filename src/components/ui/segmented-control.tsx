@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { elevation, motion, useFontFaces, usePalette } from '@/constants/theme';
+import { useResponsive } from '@/application/use-responsive';
+import { useReducedMotion, elevation, motion, useFontFaces, usePalette } from '@/constants/theme';
 
 import { Txt } from './text';
 
@@ -18,10 +19,12 @@ type SegmentedControlProps<T extends string> = {
 
 const PADDING = 2;
 
-/** Control segmentado de iOS: la selección se desliza con un resorte. */
+/** Control segmentado de iOS adaptable a texto Grande / Extra grande sin recortar etiquetas. */
 export const SegmentedControl = <T extends string>({ options, value, onChange, style }: SegmentedControlProps<T>) => {
   const c = usePalette();
+  const reduceMotion = useReducedMotion();
   const faces = useFontFaces();
+  const { textMultiplier } = useResponsive();
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((option) => option.value === value));
   const segment = width > 0 ? (width - PADDING * 2) / options.length : 0;
@@ -30,18 +33,18 @@ export const SegmentedControl = <T extends string>({ options, value, onChange, s
 
   useEffect(() => {
     if (segment === 0) return;
-    // La primera vez se coloca sin animar; después, se desliza.
-    x.value = measured.current ? withSpring(index * segment, motion.spring.snappy) : index * segment;
+    x.value = measured.current && !reduceMotion ? withSpring(index * segment, motion.spring.snappy) : index * segment;
     measured.current = true;
-  }, [index, segment, x]);
+  }, [index, reduceMotion, segment, x]);
 
   const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const trackMinHeight = Math.round(38 * (1 + (textMultiplier - 1) * 0.55));
 
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: c.fill }, style]}>
+      style={[styles.track, { minHeight: trackMinHeight, backgroundColor: c.fill }, style]}>
       {segment > 0 ? (
         <Animated.View
           style={[styles.thumb, { width: segment, backgroundColor: c.scheme === 'dark' ? c.elevated : c.card }, c.scheme === 'light' && elevation.card, thumbStyle]}
@@ -61,7 +64,13 @@ export const SegmentedControl = <T extends string>({ options, value, onChange, s
               Haptics.selectionAsync().catch(() => undefined);
               onChange(option.value);
             }}>
-            <Txt variant="subhead" numberOfLines={1} style={{ fontFamily: selected ? faces.semibold : faces.medium }}>
+            <Txt
+              variant={textMultiplier > 1.25 && options.length >= 3 ? 'footnote' : 'subhead'}
+              center
+              style={{
+                fontFamily: selected ? faces.semibold : faces.medium,
+                flexShrink: 1,
+              }}>
               {option.label}
             </Txt>
           </Pressable>
@@ -72,7 +81,7 @@ export const SegmentedControl = <T extends string>({ options, value, onChange, s
 };
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', height: 36, borderRadius: 10, borderCurve: 'continuous', padding: PADDING },
+  track: { flexDirection: 'row', minHeight: 38, borderRadius: 10, borderCurve: 'continuous', padding: PADDING, maxWidth: '100%' },
   thumb: { position: 'absolute', top: PADDING, bottom: PADDING, left: PADDING, borderRadius: 8, borderCurve: 'continuous' },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  segment: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6 },
 });

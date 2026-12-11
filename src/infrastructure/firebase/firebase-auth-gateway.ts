@@ -9,7 +9,7 @@ import {
 import { DomainError } from '@/domain/domain-error';
 import type { NotificationPrefs } from '@/domain/notification';
 import type { AuthGateway, ProfileUpdate, Unsubscribe } from '@/domain/ports';
-import type { SignInInput, SignUpInput, Student } from '@/domain/student';
+import { normalizeSemester, type SignInInput, type SignUpInput, type Student } from '@/domain/student';
 
 import { createResilientSubscription } from '../resilient-subscribe';
 
@@ -52,7 +52,8 @@ const toStudent = (user: User, data?: DocumentData): Student => ({
   bannerTheme: text(data?.bannerTheme) as Student['bannerTheme'],
   moodStatus: text(data?.moodStatus),
   career: text(data?.career) as Student['career'],
-  semester: text(data?.semester),
+  semester: normalizeSemester(text(data?.semester)) ?? text(data?.semester),
+  pronouns: text(data?.pronouns),
   featuredBadge: text(data?.featuredBadge),
   favoriteReaction: text(data?.favoriteReaction),
   profileNote: text(data?.profileNote),
@@ -122,14 +123,23 @@ export class FirebaseAuthGateway implements AuthGateway {
     }
   }
 
-  async signUp({ name, group, career, email, password }: SignUpInput): Promise<Student> {
+  async signUp({ name, group, career, semester, email, password }: SignUpInput): Promise<Student> {
     this.signingUp = true;
     try {
+      const normalizedSemester = normalizeSemester(semester) ?? (semester?.trim() || undefined);
       const { user } = await createUserWithEmailAndPassword(this.auth, email, password);
       await setDisplayName(user, { displayName: name });
-      await this.createProfile(user, name, group, career, true);
+      await this.createProfile(user, name, group, career, true, normalizedSemester);
       await sendEmailVerification(user);
-      return { uid: user.uid, email, name, group, ...(career ? { career } : {}), verified: false };
+      return {
+        uid: user.uid,
+        email,
+        name,
+        group,
+        ...(career ? { career } : {}),
+        ...(normalizedSemester ? { semester: normalizedSemester } : {}),
+        verified: false,
+      };
     } catch (error) {
       throw toDomainError(error);
     } finally {
@@ -238,13 +248,16 @@ export class FirebaseAuthGateway implements AuthGateway {
     group: string,
     career?: Student['career'],
     recordTerms = false,
+    semester?: string,
   ): Promise<void> {
+    const normalizedSemester = normalizeSemester(semester);
     await setDoc(
       doc(this.db, 'users', user.uid),
       {
         name,
         group,
         ...(career ? { career } : {}),
+        ...(normalizedSemester ? { semester: normalizedSemester } : {}),
         createdAt: serverTimestamp(),
         email: deleteField(),
         expoPushToken: deleteField(),

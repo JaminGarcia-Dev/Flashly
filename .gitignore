@@ -62,12 +62,16 @@ dist/
 tmp/
 coverage/
 presentation/out-check/
+poster/out-check/
+stand-kit/out-check/
+stand-kit/Flashly_Kit_Stand_Infomatrix_2026.zip
 .wrangler/
 
 # Local media, commercial videos, audio and archives (keep local only)
 videos/
 files/
 files.zip
+backups/
 audio/
 scripts/generate_minimalist_logo.py
 

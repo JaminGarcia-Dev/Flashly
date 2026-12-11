@@ -2,6 +2,7 @@ import { collection, limit, onSnapshot, query, type Firestore } from 'firebase/f
 
 import type { Classmate } from '@/domain/classmate';
 import type { CampusDirectory, ErrorListener, Unsubscribe } from '@/domain/ports';
+import { normalizeSemester } from '@/domain/student';
 
 const readSocialLinks = (raw: unknown): Classmate['socialLinks'] => {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -33,7 +34,8 @@ export class FirestoreCampusDirectory implements CampusDirectory {
               bannerTheme: typeof data.bannerTheme === 'string' ? (data.bannerTheme as Classmate['bannerTheme']) : undefined,
               moodStatus: typeof data.moodStatus === 'string' && data.moodStatus ? data.moodStatus : undefined,
               career: typeof data.career === 'string' ? (data.career as Classmate['career']) : undefined,
-              semester: typeof data.semester === 'string' && data.semester ? data.semester : undefined,
+              semester: typeof data.semester === 'string' && data.semester ? (normalizeSemester(data.semester) ?? data.semester) : undefined,
+              pronouns: typeof data.pronouns === 'string' && data.pronouns ? data.pronouns : undefined,
               featuredBadge: typeof data.featuredBadge === 'string' && data.featuredBadge ? data.featuredBadge : undefined,
               favoriteReaction: typeof data.favoriteReaction === 'string' && data.favoriteReaction ? data.favoriteReaction : undefined,
               profileNote: typeof data.profileNote === 'string' && data.profileNote ? data.profileNote : undefined,

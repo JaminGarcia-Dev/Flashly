@@ -25,6 +25,28 @@ export const PROFILE_LIMITS = {
   maxPinnedMoments: 3,
 } as const;
 
+export const SEMESTER_VALUES = ['1°', '2°', '3°', '4°', '5°', '6°', '7°', '8°', '9°', '10°'] as const;
+
+export const PRONOUN_OPTIONS = ['Ella', 'Él', 'Elle', 'Prefiero no decir'] as const;
+
+/** Normaliza cuatrimestres heredados ('5', '5o', '5°') al formato estándar '1°'..'10°'. */
+export const normalizeSemester = (value?: string | null): string | undefined => {
+  if (!value) return undefined;
+  const match = value.trim().match(/^(\d{1,2})/);
+  if (!match) return undefined;
+  const num = Number(match[1]);
+  if (!Number.isInteger(num) || num < 1 || num > 10) return undefined;
+  return `${num}°`;
+};
+
+/** Formatea un cuatrimestre evitando duplicar el símbolo '°' (p. ej. nunca '5°°'). */
+export const formatSemesterLabel = (value?: string | null, full = false): string | undefined => {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  const normalized = normalizeSemester(trimmed) ?? (trimmed.endsWith('°') ? trimmed : `${trimmed}°`);
+  return full ? `${normalized} Cuatrimestre` : normalized;
+};
+
 export type Student = {
   uid: string;
   email: string;
@@ -39,6 +61,7 @@ export type Student = {
   moodStatus?: string;
   career?: UtsvCareer;
   semester?: string;
+  pronouns?: string;
   featuredBadge?: string;
   favoriteReaction?: string;
   profileNote?: string;
@@ -51,6 +74,14 @@ export type Student = {
   showStreakBuddy?: boolean;
   publishedDays?: string[];
   expoPushToken?: string;
+};
+
+/** Indica si una cuenta estudiantil existente requiere completar o actualizar carrera o cuatrimestre (1°–10°). */
+export const needsAcademicProfileUpdate = (
+  student: Pick<Student, 'email' | 'career' | 'semester'> | null | undefined,
+): boolean => {
+  if (!student || isTeacherDomainEmail(student.email, DEFAULT_INSTITUTION)) return false;
+  return !student.career || !normalizeSemester(student.semester);
 };
 
 const institutionalEmail = z
@@ -71,6 +102,7 @@ export const signUpSchema = signInSchema.extend({
   name: z.string().trim().min(3, 'Escribe tu nombre completo.').max(PROFILE_LIMITS.name, 'El nombre es demasiado largo.'),
   group: z.string().trim().max(PROFILE_LIMITS.group, 'El grupo es demasiado largo.'),
   career: z.enum(UTSV_CAREER_IDS).optional(),
+  semester: z.string().trim().max(20).optional(),
 });
 
 export const emailSchema = z.object({ email: institutionalEmail });

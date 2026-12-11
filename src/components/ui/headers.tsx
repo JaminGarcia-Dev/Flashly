@@ -3,25 +3,27 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useResponsive } from '@/application/use-responsive';
 import { space, usePalette } from '@/constants/theme';
 
 import { IconButton } from './icon-button';
 import { Txt } from './text';
 
-/** Título grande al estilo iOS, con subtítulo y acciones a la derecha. */
+/** Título grande al estilo iOS adaptable a PC/Móvil y texto ampliado. */
 export const LargeHeader = ({ title, subtitle, left, right }: { title: string; subtitle?: string; left?: React.ReactNode; right?: React.ReactNode }) => {
   const c = usePalette();
+  const { horizontalPadding, isLargeFont } = useResponsive();
   return (
-    <View style={styles.large}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-        {left}
-        <View style={{ flex: 1 }}>
+    <View style={[styles.large, { paddingHorizontal: horizontalPadding }]}>
+      <View style={styles.largeLeft}>
+        {left ? <View style={styles.slotFixed}>{left}</View> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
           {subtitle ? (
             <Txt variant="footnote" color={c.secondary} style={{ marginBottom: 2 }}>
               {subtitle}
             </Txt>
           ) : null}
-          <Txt variant="largeTitle" numberOfLines={1}>
+          <Txt variant="largeTitle" numberOfLines={isLargeFont ? 2 : 1}>
             {title}
           </Txt>
         </View>
@@ -36,7 +38,7 @@ export const SectionHeader = ({ title, subtitle, action }: { title: string; subt
   const c = usePalette();
   return (
     <View style={styles.section}>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <Txt variant="title2">{title}</Txt>
         {subtitle ? (
           <Txt variant="footnote" color={c.secondary}>
@@ -44,7 +46,7 @@ export const SectionHeader = ({ title, subtitle, action }: { title: string; subt
           </Txt>
         ) : null}
       </View>
-      {action}
+      {action ? <View style={styles.slotFixed}>{action}</View> : null}
     </View>
   );
 };
@@ -63,16 +65,19 @@ type SheetHeaderProps = {
 export const SheetHeader = ({ title, subtitle, onClose, closeLabel, right, variant = 'close' }: SheetHeaderProps) => {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { iconSize } = useResponsive();
   const Icon = variant === 'back' ? ChevronLeft : X;
   return (
     <View style={[styles.sheet, { paddingTop: insets.top + space.sm, backgroundColor: c.background, borderBottomColor: c.separator }]}>
-      <IconButton icon={<Icon size={variant === 'back' ? 24 : 20} color={c.label} />} label={closeLabel} onPress={onClose} size={36} />
+      <View style={styles.slotFixed}>
+        <IconButton icon={<Icon size={iconSize(variant === 'back' ? 24 : 20)} color={c.label} />} label={closeLabel} onPress={onClose} size={36} />
+      </View>
       <View style={styles.sheetTitle}>
-        <Txt variant="headline" numberOfLines={1}>
+        <Txt variant="headline" numberOfLines={2} center>
           {title}
         </Txt>
         {typeof subtitle === 'string' ? (
-          <Txt variant="caption" color={c.secondary} numberOfLines={1}>
+          <Txt variant="caption" color={c.secondary} numberOfLines={1} center>
             {subtitle}
           </Txt>
         ) : (
@@ -85,13 +90,15 @@ export const SheetHeader = ({ title, subtitle, onClose, closeLabel, right, varia
 };
 
 const styles = StyleSheet.create({
-  large: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.md, gap: space.md },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: 4 },
-  section: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  large: { flexDirection: 'row', alignItems: 'center', paddingTop: space.sm, paddingBottom: space.md, gap: space.md, width: '100%' },
+  largeLeft: { flexDirection: 'row', alignItems: 'center', flex: 1, minWidth: 0, gap: space.sm },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexShrink: 0 },
+  section: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md, width: '100%' },
+  slotFixed: { flexShrink: 0 },
   sheet: {
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.md,
-    borderBottomWidth: StyleSheet.hairlineWidth, gap: space.md,
+    borderBottomWidth: StyleSheet.hairlineWidth, gap: space.md, width: '100%',
   },
-  sheetTitle: { flex: 1, alignItems: 'center' },
-  sheetRight: { minWidth: 36, alignItems: 'flex-end' },
+  sheetTitle: { flex: 1, minWidth: 0, alignItems: 'center' },
+  sheetRight: { minWidth: 36, flexShrink: 0, alignItems: 'flex-end' },
 });

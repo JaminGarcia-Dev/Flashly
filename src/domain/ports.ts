@@ -3,6 +3,7 @@ import type { ChatMessage, NewChatMessage } from './chat-message';
 import type { Classmate } from './classmate';
 import type { DirectConversation, DirectMessage } from './direct-message';
 import type { CampusEvent, NewCampusEvent } from './event';
+import type { FeedbackStatus, FeedbackSubmission, NewFeedbackSubmission } from './feedback';
 import type { Moment, MomentComment, NewMoment, NewMomentComment, ReactionType } from './moment';
 import type { AppNotification, NewAppNotification, NotificationPrefs } from './notification';
 import type { NewPromotion, Promotion } from './promotion';
@@ -29,6 +30,7 @@ export type ProfileUpdate = Partial<
     | 'moodStatus'
     | 'career'
     | 'semester'
+    | 'pronouns'
     | 'featuredBadge'
     | 'favoriteReaction'
     | 'profileNote'
@@ -95,12 +97,13 @@ export interface NotificationRepository {
     onError: ErrorListener,
   ): Unsubscribe;
   create(notification: NewAppNotification): Promise<void>;
+  remove?(notificationId: string): Promise<void>;
 }
 
 export interface AcademicSupportRepository {
   observePosts(onChange: (posts: AcademicPost[]) => void, onError: ErrorListener): Unsubscribe;
-  createPost(post: NewAcademicPost): Promise<void>;
-  solvePost?(postId: string): Promise<void>;
+  createPost(post: NewAcademicPost): Promise<string | void>;
+  solvePost?(postId: string, helperId?: string): Promise<void>;
   deletePost(postId: string): Promise<void>;
   toggleLike(postId: string, uid: string, liked: boolean): Promise<void>;
   observeComments(postId: string, onChange: (comments: AcademicComment[]) => void, onError: ErrorListener): Unsubscribe;
@@ -179,7 +182,7 @@ export interface SocialGraph {
 export interface EventRepository {
   /** Eventos que aún no terminan, en tiempo real. */
   observeUpcoming(onChange: (events: CampusEvent[]) => void, onError: ErrorListener): Unsubscribe;
-  create(event: NewCampusEvent): Promise<void>;
+  create(event: NewCampusEvent): Promise<string | void>;
   remove(eventId: string): Promise<void>;
 }
 
@@ -197,10 +200,36 @@ export interface ChatRepository {
   remove(messageId: string): Promise<void>;
 }
 
-export type ReportInput = { kind: 'moment' | 'message' | 'story'; targetId: string; authorId: string; reportedBy: string };
+export type ReportKind = 'moment' | 'message' | 'story';
+export type ReportStatus = 'pending' | 'removed' | 'dismissed';
+
+export type ContentReport = {
+  id: string;
+  kind: ReportKind;
+  targetId: string;
+  authorId: string;
+  reportedBy: string;
+  createdAt: number;
+  status: ReportStatus;
+  resolvedBy?: string;
+  resolvedAt?: number;
+};
+
+export type ReportInput = { kind: ReportKind; targetId: string; authorId: string; reportedBy: string };
 
 export interface ReportRepository {
   report(input: ReportInput): Promise<void>;
+  observeReports?(onChange: (reports: ContentReport[]) => void, onError: ErrorListener): Unsubscribe;
+  resolveReport?(reportId: string, status: Exclude<ReportStatus, 'pending'>, resolvedBy: string): Promise<void>;
+  deleteReport?(reportId: string): Promise<void>;
+}
+
+export interface FeedbackRepository {
+  observeOwn(uid: string, onChange: (items: FeedbackSubmission[]) => void, onError: ErrorListener): Unsubscribe;
+  observeAll(onChange: (items: FeedbackSubmission[]) => void, onError: ErrorListener): Unsubscribe;
+  submit(item: NewFeedbackSubmission): Promise<string>;
+  reply(feedbackId: string, replyText: string, adminName: string, status?: FeedbackStatus): Promise<void>;
+  remove(feedbackId: string): Promise<void>;
 }
 
 export type NotificationContent = { title: string; body: string };

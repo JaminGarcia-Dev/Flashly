@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashly · Tríptico INFOMATRIX Veracruz Sur 2026 (120 × 120 cm)</title>
+  <style>
+    /* =====================================================================
+       SELF-HOSTED TYPOGRAPHY (Local project fonts — 100% vector embedded)
+       Display: Bricolage Grotesque | Body: Manrope | Measurements: Space Mono
+       ===================================================================== */
+    @font-face {
+      font-family: 'Bricolage';
+      src: url('../assets/fonts/BricolageGrotesque_500Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Bricolage';
+      src: url('../assets/fonts/BricolageGrotesque_600SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Bricolage';
+      src: url('../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Bricolage';
+      src: url('../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'Manrope';
+      src: url('../assets/fonts/Manrope_400Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Manrope';
+      src: url('../assets/fonts/Manrope_500Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Manrope';
+      src: url('../assets/fonts/Manrope_600SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Manrope';
+      src: url('../assets/fonts/Manrope_700Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Manrope';
+      src: url('../assets/fonts/Manrope_800ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: 'SpaceMono';
+      src: url('../assets/fonts/SpaceMono_400Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'SpaceMono';
+      src: url('../assets/fonts/SpaceMono_700Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      /* Balanced Architectural Palette — Uniform Obsidian Crown & Base + Apple Porcelain Body */
+      --obsidian: #0A0E17;
+      --obsidian-soft: #121826;
+      --volt: #D4FF00;
+      --porcelain: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-tint: #EAEFF5;
+      --ink: #0C121E;
+      --ink-secondary: #334155;
+      --ink-muted: #55657B;
+      --ink-light: #F8FAFC;
+      --ink-light-muted: #B8C4D8;
+      --signal-green: #0F766E;
+      --signal-coral: #B91C1C;
+      --hairline: rgba(12, 18, 30, 0.10);
+      --hairline-dark: rgba(255, 255, 255, 0.14);
+
+      --font-display: 'Bricolage', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'SpaceMono', ui-monospace, monospace;
+    }
+
+    @page {
+      size: 120cm 120cm;
+      margin: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #1B202B;
+      font-family: var(--font-body);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* =====================================================================
+       BROWSER PREVIEW SHELL (hidden in print & export)
+       ===================================================================== */
+    .preview-toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(10, 14, 23, 0.9);
+      backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F8FAFC;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .preview-toolbar .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--obsidian);
+      background: var(--volt);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .preview-toolbar button {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font: 600 12px/1 var(--font-body);
+      cursor: pointer;
+    }
+    .preview-toolbar button.active {
+      background: var(--volt);
+      color: var(--obsidian);
+      border-color: var(--volt);
+    }
+
+    .stage-wrapper {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 68px 24px 36px;
+      overflow: auto;
+    }
+
+    body.export-mode { background: var(--porcelain); overflow: hidden; }
+    body.export-mode .preview-toolbar { display: none !important; }
+    body.export-mode .stage-wrapper { padding: 0; min-height: 0; display: block; overflow: hidden; }
+    body.export-mode .poster-scale-box { width: 120cm; height: 120cm; }
+    body.export-mode .poster { box-shadow: none !important; }
+
+    @media print {
+      html, body { width: 120cm; height: 120cm; background: var(--porcelain); overflow: hidden; }
+      .preview-toolbar { display: none !important; }
+      .stage-wrapper { padding: 0; display: block; min-height: 0; }
+      .poster-scale-box { width: 120cm !important; height: 120cm !important; }
+      .poster { transform: none !important; box-shadow: none !important; }
+    }
+
+    .poster-scale-box { position: relative; transform-origin: top left; }
+
+    /* =====================================================================
+       EXACT 120 × 120 CM PRINT CANVAS — 3 BALANCED HORIZONTAL BANDS
+       Top Obsidian (17.5cm) | Middle Porcelain (87.5cm) | Bottom Obsidian (15cm)
+       Vertical Panels: Left 30cm | Center 60cm | Right 30cm
+       ===================================================================== */
+    .poster {
+      position: relative;
+      width: 120cm;
+      height: 120cm;
+      display: grid;
+      grid-template-columns: 30cm 60cm 30cm;
+      grid-template-rows: 120cm;
+      background: var(--porcelain);
+      overflow: hidden;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+      transform-origin: top left;
+    }
+
+    /* Fold guides overlay (only in pre-press guides mode) */
+    .fold-guides { position: absolute; inset: 0; pointer-events: none; z-index: 500; display: none; }
+    body.show-guides .fold-guides { display: block; }
+    .fold-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 0.14cm dashed rgba(220, 38, 38, 0.85); }
+    .fold-line.left { left: 30cm; }
+    .fold-line.right { left: 90cm; }
+    .fold-safe {
+      position: absolute; top: 0; bottom: 0; width: 3.6cm;
+      background: rgba(220, 38, 38, 0.08);
+      border-left: 0.04cm dotted rgba(220, 38, 38, 0.45);
+      border-right: 0.04cm dotted rgba(220, 38, 38, 0.45);
+    }
+    .fold-safe.left { left: 28.2cm; }
+    .fold-safe.right { left: 88.2cm; }
+    .fold-label {
+      position: absolute; top: 1.0cm; transform: translateX(-50%);
+      background: #DC2626; color: #FFF; font: 700 0.42cm/1 var(--font-mono);
+      padding: 0.18cm 0.38cm; border-radius: 0.18cm; white-space: nowrap;
+    }
+    .fold-label.left { left: 30cm; }
+    .fold-label.right { left: 90cm; }
+
+    /* Panel Columns — ALL THREE SHARE IDENTICAL 17.5 / 87.5 / 15 CM BANDS */
+    .panel {
+      position: relative;
+      height: 120cm;
+      display: grid;
+      grid-template-rows: 17.5cm 87.5cm 15.0cm;
+      overflow: hidden;
+    }
+    .panel-left { width: 30cm; }
+    .panel-center { width: 60cm; }
+    .panel-right { width: 30cm; }
+
+    /* =====================================================================
+       BAND 1: UNIFORM TOP OBSIDIAN CROWN (17.5 cm across ALL 120 cm)
+       ===================================================================== */
+    .band-top {
+      position: relative;
+      background: var(--obsidian);
+      color: var(--ink-light);
+      height: 17.5cm;
+      overflow: hidden;
+      border-bottom: 0.12cm solid var(--volt);
+    }
+    .band-top-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0.42;
+      z-index: 0;
+    }
+    .band-top-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 14, 23, 0.72) 0%, rgba(10, 14, 23, 0.48) 55%, rgba(10, 14, 23, 0.88) 100%);
+      z-index: 1;
+    }
+    .band-top-inner {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      padding: 2.0cm 2.2cm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Left Top: Official Event Logos + Project ID */
+    .top-left-inner {
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 2.2cm 2.2cm 2.0cm 2.2cm;
+    }
+    .logos-stack-capsule {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 0.72cm;
+      padding: 0.58cm 0.8cm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48cm;
+      box-shadow: 0 0.45cm 1.4cm rgba(0, 0, 0, 0.42);
+    }
+    .logos-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45cm;
+    }
+    .logos-row-top img.solacyt { height: 2.6cm; width: auto; display: block; object-fit: contain; }
+    .logos-row-top img.versur { height: 2.85cm; width: auto; display: block; object-fit: contain; }
+    .logos-row-divider {
+      height: 0.04cm;
+      width: 100%;
+      background: rgba(12, 18, 30, 0.12);
+    }
+    .logos-row-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logos-row-bottom img.ibero { height: 2.65cm; width: auto; display: block; object-fit: contain; }
+
+    .id-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5cm;
+    }
+    .id-pill {
+      background: var(--volt);
+      color: var(--obsidian);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.76cm;
+      padding: 0.28cm 0.78cm;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .cat-line {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.60cm;
+      line-height: 1.28;
+      color: var(--ink-light-muted);
+      text-align: right;
+    }
+
+    /* Center Top: Giant Apple Keynote Brand & Title */
+    .top-center-inner {
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 0.65cm;
+      padding: 1.8cm 3.2cm;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.05cm;
+    }
+    .brand-squircle {
+      width: 4.1cm;
+      height: 4.1cm;
+      border-radius: 1.05cm;
+      background: #101624;
+      border: 0.1cm solid var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0.6cm 1.8cm rgba(0, 0, 0, 0.55);
+    }
+    .brand-squircle svg { width: 2.7cm; height: 2.7cm; }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 5.4cm;
+      line-height: 0.90;
+      letter-spacing: -0.04em;
+      color: #FFFFFF;
+    }
+    .hero-subtitle {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.66cm;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--volt);
+      max-width: 44cm;
+      text-wrap: balance;
+    }
+
+    /* Right Top: Official UTSV Crest + School & Degree */
+    .top-right-inner {
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 2.2cm 2.2cm 2.0cm 2.2cm;
+    }
+    .utsv-header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85cm;
+      width: 100%;
+    }
+    .utsv-crest {
+      width: 4.9cm;
+      height: 4.9cm;
+      border-radius: 0.8cm;
+      background: #FFFFFF;
+      padding: 0.38cm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0.45cm 1.4cm rgba(0, 0, 0, 0.42);
+    }
+    .utsv-crest img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .utsv-school-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25cm;
+    }
+    .utsv-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.02cm;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .utsv-campus {
+      font-family: var(--font-mono);
+      font-size: 0.56cm;
+      font-weight: 700;
+      color: var(--volt);
+    }
+    .utsv-degree-box {
+      width: 100%;
+      padding-top: 0.75cm;
+      border-top: 0.04cm solid var(--hairline-dark);
+      font-size: 0.68cm;
+      line-height: 1.38;
+      font-weight: 600;
+      color: #DCE5F4;
+    }
+    .utsv-sede-sub {
+      margin-top: 0.25cm;
+      font-family: var(--font-mono);
+      font-size: 0.54cm;
+      color: var(--ink-light-muted);
+    }
+
+    /* =====================================================================
+       BAND 2: UNIFORM MIDDLE APPLE PORCELAIN GALLERY (87.5 cm across ALL 120 cm)
+       Clean floating white Apple cards on calm #F4F6F9 ground
+       ===================================================================== */
+    .band-middle {
+      height: 87.5cm;
+      background: var(--porcelain);
+      padding: 2.1cm 2.1cm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.65cm;
+      overflow: hidden;
+    }
+    .panel-center .band-middle {
+      padding: 2.1cm 2.6cm;
+      border-left: 0.04cm solid rgba(12, 18, 30, 0.08);
+      border-right: 0.04cm solid rgba(12, 18, 30, 0.08);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 0.04cm solid var(--hairline);
+      border-radius: 0.95cm;
+      padding: 1.55cm 1.65cm;
+      box-shadow: 0 0.28cm 1.0cm rgba(12, 18, 30, 0.045);
+    }
+    .card-grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.48cm;
+      line-height: 1.08;
+      letter-spacing: -0.028em;
+      color: var(--ink);
+      margin-bottom: 0.68cm;
+      display: flex;
+      align-items: center;
+      gap: 0.45cm;
+    }
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.25cm;
+      height: 1.25cm;
+      padding: 0 0.25cm;
+      border-radius: 0.34cm;
+      background: var(--obsidian);
+      color: var(--volt);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.72cm;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .prose {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.80cm;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+    .prose strong { color: var(--ink); font-weight: 700; }
+
+    .prose-compact {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.74cm;
+      line-height: 1.46;
+      color: var(--ink-secondary);
+    }
+    .prose-compact strong { color: var(--ink); font-weight: 700; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* --- 1. PROBLEMA --- */
+    .diag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75cm;
+      margin-top: 0.75cm;
+    }
+    .diag-item { display: flex; flex-direction: column; gap: 0.22cm; }
+    .diag-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4cm;
+    }
+    .diag-lbl {
+      font-size: 0.70cm;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.24;
+    }
+    .diag-val {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.06cm;
+      color: var(--signal-coral);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .diag-val.ink { color: var(--ink); }
+    .bar-track {
+      width: 100%;
+      height: 0.46cm;
+      background: #E4E9F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--obsidian); }
+    .bar-fill.coral { background: #C22A2A; }
+    .bar-fill.teal { background: var(--signal-green); }
+
+    .diag-note {
+      margin-top: 0.75cm;
+      padding-top: 0.65cm;
+      border-top: 0.04cm solid var(--hairline);
+      font-size: 0.66cm;
+      line-height: 1.38;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .diag-note strong { color: var(--signal-coral); font-weight: 800; }
+
+    /* --- 4. METODOLOGÍA (Exact 4 vertical phases requested by Mtra. Esbeidy) --- */
+    .study-type-note {
+      font-size: 0.74cm;
+      line-height: 1.44;
+      color: var(--ink-secondary);
+      margin-bottom: 0.95cm;
+      font-weight: 500;
+    }
+    .study-type-note strong { color: var(--ink); font-weight: 700; }
+
+    .method-flow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35cm;
+    }
+    .method-step {
+      display: flex;
+      align-items: center;
+      gap: 0.75cm;
+      background: var(--porcelain);
+      border: 0.04cm solid var(--hairline);
+      border-radius: 0.64cm;
+      padding: 1.02cm 0.95cm;
+    }
+    .method-icon {
+      flex: 0 0 1.68cm;
+      height: 1.68cm;
+      border-radius: 0.46cm;
+      background: var(--obsidian);
+      color: var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .method-icon svg { width: 0.92cm; height: 0.92cm; }
+    .method-copy h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92cm;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 0.16cm;
+    }
+    .method-copy p {
+      font-size: 0.71cm;
+      line-height: 1.36;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .method-arrow {
+      display: flex;
+      justify-content: center;
+      color: var(--signal-green);
+      height: 0.78cm;
+      align-items: center;
+    }
+    .method-arrow svg { width: 0.68cm; height: 0.68cm; }
+
+    /* --- 5. SOLUCIÓN TECNOLÓGICA (CENTER SHOWCASE — 3 REAL PHONES) --- */
+    .phones-showcase {
+      background: var(--obsidian);
+      border-radius: 0.85cm;
+      padding: 1.4cm 1.6cm 1.25cm;
+      position: relative;
+      overflow: hidden;
+    }
+    .phones-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.46;
+      z-index: 0;
+    }
+    .phones-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 65% at 50% 45%, rgba(10, 14, 23, 0.55) 0%, rgba(10, 14, 23, 0.88) 100%);
+      z-index: 1;
+    }
+    .phones-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.55cm;
+    }
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55cm;
+    }
+    .iphone-shell {
+      background: linear-gradient(155deg, #2F384A 0%, #141923 50%, #0A0E16 100%);
+      padding: 0.42cm;
+      border-radius: 1.85cm;
+      border: 0.06cm solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 1.2cm 2.8cm rgba(0, 0, 0, 0.7), inset 0 0.04cm 0.08cm rgba(255, 255, 255, 0.25);
+    }
+    .iphone-shell.main {
+      width: 16.0cm;
+      padding: 0.48cm;
+      border-radius: 2.1cm;
+      border-color: rgba(212, 255, 0, 0.55);
+    }
+    .iphone-shell.side {
+      width: 13.6cm;
+      margin-bottom: 0.55cm;
+    }
+    .iphone-screen {
+      border-radius: 1.48cm;
+      overflow: hidden;
+      background: #07090F;
+      aspect-ratio: 390 / 844;
+    }
+    .iphone-shell.main .iphone-screen { border-radius: 1.68cm; }
+    .iphone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .phone-cap {
+      text-align: center;
+      max-width: 15.2cm;
+    }
+    .phone-cap-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.88cm;
+      color: #FFFFFF;
+      letter-spacing: -0.015em;
+    }
+    .phone-cap-title.volt { color: var(--volt); }
+    .phone-cap-sub {
+      margin-top: 0.14cm;
+      font-size: 0.62cm;
+      font-weight: 500;
+      color: var(--ink-light-muted);
+      line-height: 1.3;
+    }
+
+    .sec-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6cm;
+      margin-bottom: 0.68cm;
+    }
+    .sec-title-row .sec-title {
+      margin-bottom: 0;
+    }
+    .sec-rubric-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.56cm;
+      color: var(--signal-green);
+      background: rgba(15, 118, 110, 0.10);
+      padding: 0.22cm 0.52cm;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* --- 6. INNOVACIÓN Y COMPARATIVA CON MERCADO (Rubro 2 & 3 Software) --- */
+    .inno-split {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 1.45cm;
+      align-items: center;
+    }
+    .inno-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.56cm;
+    }
+    .inno-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55cm;
+    }
+    .inno-icon {
+      flex: 0 0 1.28cm;
+      height: 1.28cm;
+      border-radius: 0.36cm;
+      background: var(--obsidian);
+      color: var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inno-icon svg { width: 0.72cm; height: 0.72cm; }
+    .inno-item h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.84cm;
+      line-height: 1.16;
+      color: var(--ink);
+    }
+    .inno-item p {
+      font-size: 0.62cm;
+      line-height: 1.32;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      margin-top: 0.06cm;
+    }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 0.04cm solid var(--hairline);
+      border-radius: 0.6cm;
+      overflow: hidden;
+      background: var(--porcelain);
+    }
+    .cmp-table th {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.60cm;
+      padding: 0.44cm 0.42cm;
+      text-align: center;
+    }
+    .cmp-table th:first-child { text-align: left; padding-left: 0.65cm; }
+    .cmp-table th.col-flashly {
+      background: var(--obsidian);
+      color: var(--volt);
+    }
+    .cmp-table td {
+      font-size: 0.62cm;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 0.42cm 0.42cm;
+      border-bottom: 0.04cm solid var(--hairline);
+      text-align: center;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table td:first-child { text-align: left; padding-left: 0.65cm; }
+    .cmp-table td.col-flashly { background: rgba(15, 118, 110, 0.09); }
+    .chk-yes {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.82cm;
+      height: 0.82cm;
+      border-radius: 50%;
+      background: var(--signal-green);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.54cm;
+    }
+    .chk-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.82cm;
+      height: 0.82cm;
+      border-radius: 50%;
+      background: rgba(12, 18, 30, 0.08);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.52cm;
+    }
+    .chk-mid {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.48cm;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: rgba(12, 18, 30, 0.07);
+      padding: 0.12cm 0.28cm;
+      border-radius: 0.2cm;
+    }
+
+    /* --- 7. ARQUITECTURA Y SEGURIDAD --- */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.8cm 1fr 0.8cm 1fr 0.8cm 1fr;
+      align-items: stretch;
+      margin-bottom: 1.35cm;
+    }
+    .pipe-node {
+      background: var(--porcelain);
+      border: 0.04cm solid var(--hairline);
+      border-radius: 0.65cm;
+      padding: 1.05cm 0.95cm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.30cm;
+    }
+    .pipe-node.dark-node {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+    }
+    .pipe-step {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.58cm;
+      color: var(--signal-green);
+    }
+    .pipe-node.dark-node .pipe-step { color: var(--volt); }
+    .pipe-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.94cm;
+      line-height: 1.16;
+      color: var(--ink);
+    }
+    .pipe-node.dark-node .pipe-title { color: #FFFFFF; }
+    .pipe-desc {
+      font-size: 0.68cm;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .pipe-node.dark-node .pipe-desc { color: var(--ink-light-muted); }
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+    }
+    .pipe-arrow svg { width: 0.72cm; height: 0.72cm; }
+
+    /* Security Titles-Only Bullets (EXACTLY as Mtra. Esbeidy requested!) */
+    .sec-bullets-wrap {
+      margin-top: auto;
+      padding-top: 1.15cm;
+      border-top: 0.05cm solid var(--hairline);
+    }
+    .sec-subhead {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.02cm;
+      color: var(--ink);
+      margin-bottom: 0.85cm;
+    }
+    .sec-bullets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.95cm 1.25cm;
+    }
+    .sec-bullet {
+      display: flex;
+      align-items: center;
+      gap: 0.62cm;
+    }
+    .sec-bullet-icon {
+      flex: 0 0 1.42cm;
+      height: 1.42cm;
+      border-radius: 0.40cm;
+      background: var(--obsidian);
+      color: var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sec-bullet-icon svg { width: 0.78cm; height: 0.78cm; }
+    .sec-bullet-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.94cm;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    /* --- 8. RESULTADOS (Right Top — 9.30/10 + 5 Crisp Pilot Bars) --- */
+    .res-hero-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6cm;
+      padding-bottom: 0.75cm;
+      margin-bottom: 0.75cm;
+      border-bottom: 0.04cm solid var(--hairline);
+    }
+    .res-score-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.14cm;
+    }
+    .res-big {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 3.1cm;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      color: var(--signal-green);
+      font-variant-numeric: tabular-nums;
+    }
+    .res-den {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25cm;
+      color: var(--ink-muted);
+    }
+    .res-meta { text-align: right; }
+    .res-meta strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.82cm;
+      color: var(--ink);
+    }
+    .res-meta span {
+      display: block;
+      margin-top: 0.14cm;
+      font-size: 0.60cm;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .pilot-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.68cm;
+    }
+    .pbar-row { display: flex; flex-direction: column; gap: 0.18cm; }
+    .pbar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.35cm;
+    }
+    .pbar-name {
+      font-size: 0.70cm;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+    .pbar-nums { display: flex; align-items: baseline; gap: 0.32cm; white-space: nowrap; }
+    .pbar-mean { font-family: var(--font-mono); font-size: 0.54cm; color: var(--ink-muted); }
+    .pbar-pct {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.96cm;
+      color: var(--signal-green);
+      font-variant-numeric: tabular-nums;
+    }
+    .pbar-track {
+      height: 0.44cm;
+      background: #E4E9F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .pbar-fill { height: 100%; border-radius: 999px; background: var(--obsidian); }
+    .pbar-fill.teal { background: var(--signal-green); }
+
+    /* --- 9. RENDIMIENTO (Clean wireframe highlight — NO dense quality table!) --- */
+    .perf-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8cm;
+      padding-bottom: 0.8cm;
+      margin-bottom: 0.8cm;
+      border-bottom: 0.04cm solid var(--hairline);
+    }
+    .perf-big {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 3.1cm;
+      line-height: 0.90;
+      letter-spacing: -0.04em;
+      color: var(--signal-green);
+      font-variant-numeric: tabular-nums;
+    }
+    .perf-desc strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96cm;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .perf-desc span {
+      display: block;
+      margin-top: 0.18cm;
+      font-family: var(--font-mono);
+      font-size: 0.62cm;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .perf-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55cm;
+    }
+    .perf-chip {
+      background: var(--porcelain);
+      border: 0.04cm solid var(--hairline);
+      border-radius: 0.52cm;
+      padding: 0.58cm 0.6cm;
+      text-align: center;
+    }
+    .perf-chip strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.06cm;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+    }
+    .perf-chip span {
+      display: block;
+      margin-top: 0.14cm;
+      font-size: 0.55cm;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.24;
+    }
+
+    /* --- 10. CONCLUSIONES (Exact 4 paragraphs from Mtra. Esbeidy) --- */
+    .conclusions-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85cm;
+    }
+    .conclusions-list p {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.83cm;
+      line-height: 1.54;
+      color: var(--ink-secondary);
+    }
+    .conclusions-list p strong { color: var(--ink); font-weight: 700; }
+
+    /* =====================================================================
+       BAND 3: UNIFORM BOTTOM OBSIDIAN FOOTER (15.0 cm across ALL 120 cm)
+       Left: Integrantes & Asesoría | Center: Referencias & Agradecimientos | Right: Demo QR
+       ===================================================================== */
+    .band-bottom {
+      height: 15.0cm;
+      background: var(--obsidian);
+      color: var(--ink-light);
+      border-top: 0.12cm solid var(--volt);
+      padding: 1.85cm 2.2cm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .panel-center .band-bottom {
+      padding: 1.85cm 2.8cm;
+      border-left: 0.04cm solid rgba(255, 255, 255, 0.1);
+      border-right: 0.04cm solid rgba(255, 255, 255, 0.1);
+    }
+
+    .foot-kicker {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.72cm;
+      color: var(--volt);
+      margin-bottom: 0.25cm;
+    }
+    .foot-names {
+      font-size: 0.80cm;
+      font-weight: 700;
+      line-height: 1.38;
+      color: #FFFFFF;
+    }
+    .foot-sub {
+      margin-top: 0.55cm;
+      font-size: 0.68cm;
+      line-height: 1.38;
+      color: var(--ink-light-muted);
+      font-weight: 500;
+    }
+    .foot-sub strong { color: #FFFFFF; font-weight: 700; }
+
+    .refs-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 2.0cm;
+      align-items: center;
+    }
+    .foot-refs {
+      font-size: 0.62cm;
+      line-height: 1.48;
+      color: var(--ink-light-muted);
+      font-weight: 500;
+    }
+    .foot-refs strong { color: #FFFFFF; font-weight: 700; }
+
+    /* Right Bottom: Horizontal Demo en Vivo + Crisp QR Squircle */
+    .demo-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.0cm;
+      height: 100%;
+    }
+    .demo-foot-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35cm;
+    }
+    .demo-foot-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.32cm;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--volt);
+    }
+    .demo-foot-desc {
+      font-size: 0.66cm;
+      line-height: 1.36;
+      color: #DCE5F4;
+      font-weight: 500;
+    }
+    .demo-foot-url {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.60cm;
+      color: #FFFFFF;
+      margin-top: 0.15cm;
+    }
+    .demo-foot-repo {
+      font-family: var(--font-mono);
+      font-size: 0.48cm;
+      color: var(--ink-light-muted);
+    }
+    .qr-squircle-foot {
+      width: 11.2cm;
+      height: 11.2cm;
+      background: #FFFFFF;
+      border-radius: 0.85cm;
+      padding: 0.62cm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0.5cm 1.6cm rgba(0, 0, 0, 0.55);
+    }
+    .qr-squircle-foot img { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="preview-toolbar" aria-label="Controles de vista previa">
+    <span class="badge">120 × 120 cm</span>
+    <span>Tríptico INFOMATRIX · Proyecto 41718</span>
+    <button id="btn-fit" class="active" type="button">Ajustar a pantalla</button>
+    <button id="btn-guides" type="button">Guías de doblez (30 / 60 / 30)</button>
+  </div>
+
+  <div class="stage-wrapper">
+    <div class="poster-scale-box" id="scaleBox">
+      <main class="poster" id="poster">
+        <div class="fold-guides" aria-hidden="true">
+          <div class="fold-safe left"></div>
+          <div class="fold-safe right"></div>
+          <div class="fold-line left"></div>
+          <div class="fold-line right"></div>
+          <div class="fold-label left">DOBLEZ 30 cm</div>
+          <div class="fold-label right">DOBLEZ 90 cm</div>
+        </div>
+
+        <!-- ===============================================================
+             PANEL IZQUIERDO (30 × 120 cm)
+             Top: Logos SOLACYT/INFOMATRIX + ID | Mid: 1–4 | Bottom: Equipo
+             =============================================================== -->
+        <section class="panel panel-left">
+          <header class="band-top">
+            <div class="band-top-inner top-left-inner">
+              <div class="logos-stack-capsule" aria-label="Logotipos oficiales SOLACYT e INFOMATRIX">
+                <div class="logos-row-top">
+                  <img class="solacyt" src="assets/logos/solacyt.png" alt="SOLACYT — Sociedad Latinoamericana de Ciencia y Tecnología" />
+                  <img class="versur" src="assets/logos/infomatrix_veracruz_sur.png" alt="INFOMATRIX Veracruz Sur" />
+                </div>
+                <div class="logos-row-divider" aria-hidden="true"></div>
+                <div class="logos-row-bottom">
+                  <img class="ibero" src="assets/logos/infomatrix_iberoamerica.png" alt="INFOMATRIX Iberoamérica" />
+                </div>
+              </div>
+
+              <div class="id-bar">
+                <span class="id-pill">PROYECTO 41718</span>
+                <span class="cat-line">Desarrollo de Software<br />Nivel Universidad</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="band-middle">
+            <!-- 1. PROBLEMA -->
+            <article class="card">
+              <h2 class="sec-title"><span class="sec-num">1</span>Problema</h2>
+              <p class="prose-compact">
+                Avisos, convocatorias y dudas académicas se dispersan en grupos informales sin verificación. El diagnóstico piloto (<strong>n = 30</strong>) evidenció:
+              </p>
+
+              <div class="diag-list">
+                <div class="diag-item">
+                  <div class="diag-top">
+                    <span class="diag-lbl">Pierde avisos relevantes entre ruido</span>
+                    <span class="diag-val">80.0%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill coral" style="width: 80%;"></div></div>
+                </div>
+
+                <div class="diag-item">
+                  <div class="diag-top">
+                    <span class="diag-lbl">Perdió convocatorias por enterarse tarde</span>
+                    <span class="diag-val">76.7%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill coral" style="width: 76.7%;"></div></div>
+                </div>
+
+                <div class="diag-item">
+                  <div class="diag-top">
+                    <span class="diag-lbl">Dificultad para hallar apoyo entre pares</span>
+                    <span class="diag-val ink">70.0%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 70%;"></div></div>
+                </div>
+              </div>
+
+              <div class="diag-note">
+                Solo <strong>10.0%</strong> consulta canales oficiales frente a redes abiertas (56.7%) y WhatsApp (46.7%).
+              </div>
+            </article>
+
+            <!-- 2. OBJETIVO -->
+            <article class="card">
+              <h2 class="sec-title"><span class="sec-num">2</span>Objetivo</h2>
+              <p class="prose">
+                Desarrollar y evaluar una <strong>plataforma digital multiplataforma con acceso institucional verificado</strong>, orientada a centralizar la comunicación académica, fortalecer la colaboración estudiantil y mejorar la percepción de seguridad en comunidades educativas.
+              </p>
+            </article>
+
+            <!-- 3. HIPÓTESIS -->
+            <article class="card">
+              <h2 class="sec-title"><span class="sec-num">3</span>Hipótesis</h2>
+              <p class="prose">
+                La implementación de Flashly favorece la <strong>percepción de eficacia en la difusión de información académica</strong>, la confianza digital y la colaboración entre estudiantes mediante mecanismos de acceso institucional verificado.
+              </p>
+            </article>
+
+            <!-- 4. METODOLOGÍA -->
+            <article class="card card-grow">
+              <div>
+                <h2 class="sec-title"><span class="sec-num">4</span>Metodología</h2>
+                <p class="study-type-note">
+                  <strong>Investigación aplicada</strong> con evaluación cuantitativa descriptiva y validación tecnológica en cuatro fases:
+                </p>
+              </div>
+
+              <div class="method-flow">
+                <div class="method-step">
+                  <span class="method-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+                  </span>
+                  <div class="method-copy">
+                    <h3>Fase 1. Diagnóstico</h3>
+                    <p>Identificación de necesidades y barreras comunicativas.</p>
+                  </div>
+                </div>
+
+                <div class="method-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="7 14 12 19 17 14"/></svg>
+                </div>
+
+                <div class="method-step">
+                  <span class="method-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  </span>
+                  <div class="method-copy">
+                    <h3>Fase 2. Desarrollo tecnológico</h3>
+                    <p>Diseño, programación e implementación del prototipo.</p>
+                  </div>
+                </div>
+
+                <div class="method-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="7 14 12 19 17 14"/></svg>
+                </div>
+
+                <div class="method-step">
+                  <span class="method-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <div class="method-copy">
+                    <h3>Fase 3. Validación en campo</h3>
+                    <p>Prueba piloto con 30 participantes voluntarios.</p>
+                  </div>
+                </div>
+
+                <div class="method-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="7 14 12 19 17 14"/></svg>
+                </div>
+
+                <div class="method-step">
+                  <span class="method-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  </span>
+                  <div class="method-copy">
+                    <h3>Fase 4. Evaluación</h3>
+                    <p>Análisis estadístico descriptivo y auditoría técnica.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <footer class="band-bottom">
+            <div class="foot-kicker">Integrantes del equipo</div>
+            <div class="foot-names">Bárbara Alejandra Díaz Pérez<br />José Jamín García García</div>
+            <div class="foot-sub"><strong>Asesoría académica:</strong> Mtra. Esbeidy Gómez Manuel<br />Equipo Nuevo2025 · Nanchital, Veracruz</div>
+          </footer>
+        </section>
+
+        <!-- ===============================================================
+             PANEL CENTRAL (60 × 120 cm)
+             Top: Flashly Hero | Mid: 5. Solución · 6. Innovación · 7. Arq & Seg | Bottom: Refs
+             =============================================================== -->
+        <section class="panel panel-center">
+          <header class="band-top">
+            <img class="band-top-bg" src="assets/hero_studio_bg.jpg" alt="" />
+            <div class="band-top-scrim"></div>
+            <div class="band-top-inner top-center-inner">
+              <div class="brand-lockup">
+                <div class="brand-squircle" aria-hidden="true">
+                  <svg viewBox="128 128 768 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+                  </svg>
+                </div>
+                <h1 class="brand-wordmark">Flashly</h1>
+              </div>
+              <p class="hero-subtitle">Plataforma digital de comunicación y colaboración académica verificada</p>
+            </div>
+          </header>
+
+          <div class="band-middle">
+            <!-- 5. SOLUCIÓN TECNOLÓGICA -->
+            <article class="card">
+              <div class="sec-title-row">
+                <h2 class="sec-title"><span class="sec-num">5</span>Solución tecnológica</h2>
+                <span class="sec-rubric-tag">UI / UX implementadas · Prototipo real</span>
+              </div>
+              <div class="phones-showcase">
+                <img class="phones-bg" src="assets/hero_studio_bg.jpg" alt="" />
+                <div class="phones-scrim"></div>
+                <div class="phones-row">
+                  <div class="phone-unit">
+                    <div class="iphone-shell side">
+                      <div class="iphone-screen">
+                        <img src="assets/screens/04_descubrir.png" alt="Pantalla Descubrir UTSV con eventos, avisos y chat global" />
+                      </div>
+                    </div>
+                    <div class="phone-cap">
+                      <div class="phone-cap-title">Descubrir y Eventos</div>
+                      <div class="phone-cap-sub">Avisos oficiales, chat del plantel y convenios QR</div>
+                    </div>
+                  </div>
+
+                  <div class="phone-unit">
+                    <div class="iphone-shell main">
+                      <div class="iphone-screen">
+                        <img src="assets/screens/02_hoy.png" alt="Pantalla Hoy con momentos diarios duales e historias 24h" />
+                      </div>
+                    </div>
+                    <div class="phone-cap">
+                      <div class="phone-cap-title volt">Momento diario · 24 h</div>
+                      <div class="phone-cap-sub">Cámara dual bajo regla «Publica para ver»</div>
+                    </div>
+                  </div>
+
+                  <div class="phone-unit">
+                    <div class="iphone-shell side">
+                      <div class="iphone-screen">
+                        <img src="assets/screens/07_apoyo_escolar.png" alt="Módulo de Apoyo Escolar por carrera UTSV" />
+                      </div>
+                    </div>
+                    <div class="phone-cap">
+                      <div class="phone-cap-title">Apoyo Escolar</div>
+                      <div class="phone-cap-sub">Dudas de materias e Integradora por carrera</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 6. INNOVACIÓN Y COMPARATIVA CON EL MERCADO (Rubros 2 y 3 · Desarrollo de Software) -->
+            <article class="card">
+              <div class="sec-title-row">
+                <h2 class="sec-title"><span class="sec-num">6</span>Innovación y comparativa</h2>
+                <span class="sec-rubric-tag">Propuesta de valor vs. mercado</span>
+              </div>
+              <div class="inno-split">
+                <div class="inno-list">
+                  <div class="inno-item">
+                    <span class="inno-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <div>
+                      <h3>Comunidad verificada por plantel</h3>
+                      <p>Parametrizable por institución (<span class="mono">institution.ts</span>) como servicio escalable.</p>
+                    </div>
+                  </div>
+
+                  <div class="inno-item">
+                    <span class="inno-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                    </span>
+                    <div>
+                      <h3>Privacidad efímera a 24 horas</h3>
+                      <p>Cámara dual espontánea con expiración y purga automática en borde.</p>
+                    </div>
+                  </div>
+
+                  <div class="inno-item">
+                    <span class="inno-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    </span>
+                    <div>
+                      <h3>Todo en un entorno escolar</h3>
+                      <p>Avisos fijos, Apoyo Escolar por carrera, DMs, convenios QR y modelo sostenible.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <table class="cmp-table" aria-label="Comparativa de Flashly frente a plataformas del mercado">
+                  <thead>
+                    <tr>
+                      <th>Criterio</th>
+                      <th class="col-flashly">Flashly</th>
+                      <th>WhatsApp</th>
+                      <th>BeReal / IG</th>
+                      <th>Portal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Correo escolar verificado</td>
+                      <td class="col-flashly"><span class="chk-yes">✓</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                      <td><span class="chk-yes">✓</span></td>
+                    </tr>
+                    <tr>
+                      <td>Privacidad efímera 24 h</td>
+                      <td class="col-flashly"><span class="chk-yes">✓</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                      <td><span class="chk-yes">✓</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                    </tr>
+                    <tr>
+                      <td>Apoyo y avisos por carrera</td>
+                      <td class="col-flashly"><span class="chk-yes">✓</span></td>
+                      <td><span class="chk-mid">Parcial</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                      <td><span class="chk-mid">Parcial</span></td>
+                    </tr>
+                    <tr>
+                      <td>PWA + Android + Demo vivo</td>
+                      <td class="col-flashly"><span class="chk-yes">✓</span></td>
+                      <td><span class="chk-mid">App</span></td>
+                      <td><span class="chk-mid">App</span></td>
+                      <td><span class="chk-no">✕</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- 7. ARQUITECTURA Y SEGURIDAD -->
+            <article class="card card-grow">
+              <div>
+                <div class="sec-title-row">
+                  <h2 class="sec-title"><span class="sec-num">7</span>Arquitectura y seguridad</h2>
+                  <span class="sec-rubric-tag">Diagrama de bloques · Clean Architecture</span>
+                </div>
+                <div class="pipeline-grid">
+                  <div class="pipe-node">
+                    <span class="pipe-step">01 · CLIENTE</span>
+                    <span class="pipe-title">Expo + TypeScript</span>
+                    <span class="pipe-desc">Clean Architecture en 4 capas con validación Zod y PWA.</span>
+                  </div>
+                  <div class="pipe-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+                  </div>
+                  <div class="pipe-node dark-node">
+                    <span class="pipe-step">02 · SERVIDOR</span>
+                    <span class="pipe-title">Auth y Firestore Rules</span>
+                    <span class="pipe-desc">Control de dominio escolar, bloqueos y lotes atómicos.</span>
+                  </div>
+                  <div class="pipe-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+                  </div>
+                  <div class="pipe-node">
+                    <span class="pipe-step">03 · NUBE</span>
+                    <span class="pipe-title">Cloud Functions v2</span>
+                    <span class="pipe-desc">Alertas push, moderación automática y control de reportes.</span>
+                  </div>
+                  <div class="pipe-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+                  </div>
+                  <div class="pipe-node">
+                    <span class="pipe-step">04 · BORDE</span>
+                    <span class="pipe-title">Cloudflare Worker</span>
+                    <span class="pipe-desc">Purga horaria autenticada de medios mayores a 24 h.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ONLY titles with clean icon bullets (exact Mtra. Esbeidy instruction) -->
+              <div class="sec-bullets-wrap">
+                <div class="sec-subhead">Seguridad y privacidad por diseño</div>
+                <div class="sec-bullets-grid">
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Subcolección privada</span>
+                  </div>
+
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Bloqueo bidireccional</span>
+                  </div>
+
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Radar escolar sin GPS</span>
+                  </div>
+
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Cero auto-escalación</span>
+                  </div>
+
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Alertas discretas</span>
+                  </div>
+
+                  <div class="sec-bullet">
+                    <span class="sec-bullet-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </span>
+                    <span class="sec-bullet-label">Limpieza verificada</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <footer class="band-bottom">
+            <div class="refs-grid">
+              <div>
+                <div class="foot-kicker">Referencias bibliográficas</div>
+                <div class="foot-refs">
+                  <strong>Davis (1989)</strong> · Modelo TAM, <em>MIS Quarterly</em> · <strong>Matthes et al. (2020)</strong> · Sobrecarga informativa móvil, <em>Computers in Human Behavior</em> · <strong>Galioto et al. (2025)</strong> · Comunicación universitaria, <em>Frontiers in Communication</em> · <strong>Yang &amp; Xiang (2025)</strong> · Apoyo entre pares · <strong>Pinch et al. (2025)</strong> · Interacción efímera.
+                </div>
+              </div>
+              <div>
+                <div class="foot-kicker">Agradecimientos</div>
+                <div class="foot-refs">
+                  A la <strong>UTSV</strong>, Dirección de Carrera y docentes de <em>Ingeniería en Gestión y Desarrollo de Software Multiplataforma</em>, y a la comunidad estudiantil que participó en la validación piloto.
+                </div>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+        <!-- ===============================================================
+             PANEL DERECHO (30 × 120 cm)
+             Top: UTSV Crest | Mid: 8. Resultados · 9. Rendimiento · 10. Conclusiones | Bottom: QR
+             =============================================================== -->
+        <section class="panel panel-right">
+          <header class="band-top">
+            <div class="band-top-inner top-right-inner">
+              <div class="utsv-header-row">
+                <div class="utsv-crest">
+                  <img src="assets/logos/utsv.png" alt="Universidad Tecnológica del Sureste de Veracruz (UTSV)" />
+                </div>
+                <div class="utsv-school-text">
+                  <div class="utsv-title">Universidad Tecnológica del Sureste de Veracruz</div>
+                  <div class="utsv-campus">UTSV · CAMPUS NANCHITAL</div>
+                </div>
+              </div>
+              <div class="utsv-degree-box">
+                Ingeniería en Gestión y Desarrollo de Software Multiplataforma
+                <div class="utsv-sede-sub">INFOMATRIX XXI · Sede Veracruz Sur 2026</div>
+              </div>
+            </div>
+          </header>
+
+          <div class="band-middle">
+            <!-- 8. RESULTADOS -->
+            <article class="card">
+              <h2 class="sec-title"><span class="sec-num">8</span>Resultados</h2>
+
+              <div class="res-hero-row">
+                <div class="res-score-wrap">
+                  <span class="res-big">9.30</span>
+                  <span class="res-den">/10</span>
+                </div>
+                <div class="res-meta">
+                  <strong>Recomendación</strong>
+                  <span>Piloto UTSV (n = 30)<br />86.7% promotores</span>
+                </div>
+              </div>
+
+              <div class="pilot-bars">
+                <div class="pbar-row">
+                  <div class="pbar-meta">
+                    <span class="pbar-name">Difusión de eventos y avisos</span>
+                    <span class="pbar-nums"><span class="pbar-mean">M=4.73</span><span class="pbar-pct">93.3%</span></span>
+                  </div>
+                  <div class="pbar-track"><div class="pbar-fill teal" style="width: 93.3%;"></div></div>
+                </div>
+
+                <div class="pbar-row">
+                  <div class="pbar-meta">
+                    <span class="pbar-name">Confianza por acceso verificado</span>
+                    <span class="pbar-nums"><span class="pbar-mean">M=4.70</span><span class="pbar-pct">90.0%</span></span>
+                  </div>
+                  <div class="pbar-track"><div class="pbar-fill teal" style="width: 90.0%;"></div></div>
+                </div>
+
+                <div class="pbar-row">
+                  <div class="pbar-meta">
+                    <span class="pbar-name">Utilidad de Apoyo Escolar</span>
+                    <span class="pbar-nums"><span class="pbar-mean">M=4.67</span><span class="pbar-pct">90.0%</span></span>
+                  </div>
+                  <div class="pbar-track"><div class="pbar-fill teal" style="width: 90.0%;"></div></div>
+                </div>
+
+                <div class="pbar-row">
+                  <div class="pbar-meta">
+                    <span class="pbar-name">Necesidad de app institucional</span>
+                    <span class="pbar-nums"><span class="pbar-mean">M=4.60</span><span class="pbar-pct">86.7%</span></span>
+                  </div>
+                  <div class="pbar-track"><div class="pbar-fill" style="width: 86.7%;"></div></div>
+                </div>
+
+                <div class="pbar-row">
+                  <div class="pbar-meta">
+                    <span class="pbar-name">Facilidad inicial de navegación</span>
+                    <span class="pbar-nums"><span class="pbar-mean">M=4.41</span><span class="pbar-pct">82.8%</span></span>
+                  </div>
+                  <div class="pbar-track"><div class="pbar-fill" style="width: 82.8%;"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 9. RENDIMIENTO -->
+            <article class="card">
+              <h2 class="sec-title"><span class="sec-num">9</span>Rendimiento</h2>
+              <div class="perf-hero">
+                <span class="perf-big">−50.3%</span>
+                <div class="perf-desc">
+                  <strong>Peso inicial PWA</strong>
+                  <span>19.64 MB → 9.77 MB</span>
+                </div>
+              </div>
+              <div class="perf-chips">
+                <div class="perf-chip">
+                  <strong>−85.2%</strong>
+                  <span>Carga de fuentes</span>
+                </div>
+                <div class="perf-chip">
+                  <strong>1.28 s</strong>
+                  <span>LCP móvil local</span>
+                </div>
+                <div class="perf-chip">
+                  <strong>164</strong>
+                  <span>Pruebas Jest · 0 err.</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 10. CONCLUSIONES (Exact 4 paragraphs verbatim from Mtra. Esbeidy) -->
+            <article class="card card-grow">
+              <h2 class="sec-title"><span class="sec-num">10</span>Conclusiones</h2>
+              <div class="conclusions-list">
+                <p>
+                  Flashly demostró <strong>viabilidad tecnológica y una aceptación favorable</strong> durante su implementación piloto con 30 participantes de la UTSV, obteniendo una recomendación promedio de <strong>9.30/10</strong>.
+                </p>
+                <p>
+                  Los resultados sugieren que la centralización de avisos institucionales, el acceso verificado y los espacios de colaboración académica representan alternativas pertinentes para atender la dispersión informativa en comunidades educativas.
+                </p>
+                <p>
+                  La optimización del software permitió reducir en <strong>50.3%</strong> el peso inicial de la aplicación web progresiva, fortaleciendo su eficiencia técnica.
+                </p>
+                <p>
+                  <strong>Como trabajo futuro</strong>, se propone realizar una evaluación longitudinal, ampliar la muestra de participantes y validar su implementación en diferentes instituciones educativas.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <footer class="band-bottom">
+            <div class="demo-foot-row">
+              <div class="demo-foot-copy">
+                <div class="demo-foot-title">Demo en vivo</div>
+                <div class="demo-foot-desc">Escanea para probar la aplicación interactiva sin registro.</div>
+                <div class="demo-foot-url">flashly-utsv.pages.dev/demo</div>
+                <div class="demo-foot-repo">github.com/JaminGarcia-Dev/Flashly · © 2026 Source-Available</div>
+              </div>
+              <div class="qr-squircle-foot">
+                <img src="assets/qr_demo_infomatrix.svg" alt="Código QR para abrir la demo interactiva de Flashly" />
+              </div>
+            </div>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      if (params.get('export') === '1') document.body.classList.add('export-mode');
+      if (params.get('guides') === '1') document.body.classList.add('show-guides');
+
+      const poster = document.getElementById('poster');
+      const box = document.getElementById('scaleBox');
+      const btnFit = document.getElementById('btn-fit');
+      const btnGuides = document.getElementById('btn-guides');
+      let fitMode = true;
+
+      function applyScale() {
+        if (document.body.classList.contains('export-mode')) return;
+        const nativeW = poster.offsetWidth || 4535;
+        const nativeH = poster.offsetHeight || 4535;
+        if (fitMode) {
+          const availW = window.innerWidth - 48;
+          const availH = window.innerHeight - 104;
+          const scale = Math.min(availW / nativeW, availH / nativeH, 1);
+          poster.style.transform = `scale(${scale})`;
+          box.style.width = `${nativeW * scale}px`;
+          box.style.height = `${nativeH * scale}px`;
+        } else {
+          poster.style.transform = 'scale(0.35)';
+          box.style.width = `${nativeW * 0.35}px`;
+          box.style.height = `${nativeH * 0.35}px`;
+        }
+      }
+
+      btnFit?.addEventListener('click', () => {
+        fitMode = !fitMode;
+        btnFit.classList.toggle('active', fitMode);
+        btnFit.textContent = fitMode ? 'Ajustar a pantalla' : 'Zoom detalle (35%)';
+        applyScale();
+      });
+
+      btnGuides?.addEventListener('click', () => {
+        const on = document.body.classList.toggle('show-guides');
+        btnGuides.classList.toggle('active', on);
+      });
+
+      window.addEventListener('resize', applyScale);
+      window.addEventListener('load', applyScale);
+      applyScale();
+    })();
+  </script>
+</body>
+</html>

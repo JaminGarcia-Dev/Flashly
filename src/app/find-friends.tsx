@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDirectory } from '@/application/directory-store';
 import { useSession } from '@/application/session-store';
+import { useResponsive } from '@/application/use-responsive';
 import { PersonRow } from '@/components/person-card';
 import { useAndroidKeyboardPadding } from '@/components/use-keyboard-height';
 import { EmptyState, SearchField, SegmentedControl, SheetHeader, Txt } from '@/components/ui';
@@ -18,6 +19,7 @@ export default function FindFriendsScreen() {
   const { people, following, toggleFollow } = useDirectory();
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { horizontalPadding, shellStyle } = useResponsive();
   const kb = useAndroidKeyboardPadding(insets.bottom, { isModal: true });
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<FilterTab>('discover');
@@ -55,7 +57,7 @@ export default function FindFriendsScreen() {
         closeLabel="Cerrar"
       />
 
-      <View style={styles.controls}>
+      <View style={[styles.controls, shellStyle(860), { paddingHorizontal: horizontalPadding }]}>
         <SearchField
           value={query}
           onChange={setQuery}
@@ -78,7 +80,8 @@ export default function FindFriendsScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.list,
-          { paddingBottom: space.xxxl + insets.bottom + 16 },
+          shellStyle(860),
+          { paddingHorizontal: horizontalPadding, paddingBottom: space.xxxl + insets.bottom + 16 },
         ]}
         ListHeaderComponent={
           peers.length > 0 ? (

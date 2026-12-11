@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import {
-  Ban, Bell, Check, Compass, Crown, Download, EyeOff, Languages, LayoutGrid, LogOut, MessageSquare,
+  Ban, Bell, Check, Compass, Crown, Download, EyeOff, Languages, LayoutGrid, LogOut, MessageSquare, MessageSquarePlus,
   Moon, Palette, Shield, ShieldCheck, Sparkles, Square, Trash2, Type, Users,
 } from 'lucide-react-native';
 import React, { useEffect } from 'react';
@@ -15,6 +15,7 @@ import { toast } from '@/application/toast-store';
 import { useTour } from '@/application/tour-store';
 import { useLang } from '@/application/use-lang';
 import { useReminders } from '@/application/use-reminders';
+import { useResponsive } from '@/application/use-responsive';
 import { getCardSurfaceStyle, getChatBubbleTheme } from '@/components/appearance/surface-styles';
 import { SecurityTrustCard } from '@/components/security-trust-card';
 import { preloadExtraFonts } from '@/constants/fonts';
@@ -39,30 +40,43 @@ import { buildSafeStudentExport } from '@/domain/url-security';
 import { Avatar, Group, PressableScale, Row, SegmentedControl, Txt } from '../ui';
 
 /** Fila con un control segmentado debajo del título (Tema, Idioma). */
-const ChoiceRow = ({ icon, iconColor, title, children }: { icon: React.ReactNode; iconColor: string; title: string; children: React.ReactNode }) => (
-  <View style={styles.choiceRow}>
-    <View style={styles.choiceTitle}>
-      <View style={[styles.rowIcon, { backgroundColor: iconColor }]}>{icon}</View>
-      <Txt>{title}</Txt>
+const ChoiceRow = ({ icon, iconColor, title, children }: { icon: React.ReactNode; iconColor: string; title: string; children: React.ReactNode }) => {
+  const { textMultiplier } = useResponsive();
+  const iconBoxSize = Math.round(30 * (1 + (textMultiplier - 1) * 0.45));
+  return (
+    <View style={styles.choiceRow}>
+      <View style={styles.choiceTitle}>
+        <View
+          style={[
+            styles.rowIcon,
+            {
+              width: iconBoxSize,
+              height: iconBoxSize,
+              borderRadius: Math.max(8, Math.round(iconBoxSize * 0.27)),
+              backgroundColor: iconColor,
+            },
+          ]}>
+          {icon}
+        </View>
+        <Txt style={{ flex: 1, minWidth: 0 }}>{title}</Txt>
+      </View>
+      {children}
     </View>
-    {children}
-  </View>
-);
+  );
+};
 
 export const AppearanceGroup = () => {
   const c = usePalette();
   const { t } = useLang();
   const theme = usePreferences((s) => s.theme);
   const lang = usePreferences((s) => s.lang);
-  const largeText = usePreferences((s) => s.largeText);
-  const reduceMotion = usePreferences((s) => s.reduceMotion);
   const accent = usePreferences((s) => s.accent);
   const chatBubbleStyle = usePreferences((s) => s.chatBubbleStyle);
   const bubbleShape = usePreferences((s) => s.bubbleShape);
   const storyRing = usePreferences((s) => s.storyRing);
   const cardStyle = usePreferences((s) => s.cardStyle);
   const fontStyle = usePreferences((s) => s.fontStyle);
-  const { setTheme, setLang, setLargeText, setReduceMotion, setAccent, setChatBubbleStyle, setBubbleShape, setStoryRing, setCardStyle, setFontStyle } =
+  const { setTheme, setLang, setAccent, setChatBubbleStyle, setBubbleShape, setStoryRing, setCardStyle, setFontStyle } =
     usePreferences.getState();
 
   useEffect(() => {
@@ -346,26 +360,6 @@ export const AppearanceGroup = () => {
           onChange={setLang}
         />
       </ChoiceRow>
-      <Row
-        icon={<Type size={18} color="#FFFFFF" />}
-        iconColor={system.orange}
-        title={t.profile.largeText}
-        right={<Switch value={largeText} onValueChange={setLargeText} trackColor={{ true: c.accentText }} accessibilityLabel={t.profile.largeText} />}
-      />
-      <Row
-        icon={<Sparkles size={18} color="#FFFFFF" />}
-        iconColor={system.gray}
-        title="Movimiento reducido"
-        subtitle="Suaviza animaciones de rebote en botones y tarjetas"
-        right={
-          <Switch
-            value={reduceMotion}
-            onValueChange={setReduceMotion}
-            trackColor={{ true: c.accentText }}
-            accessibilityLabel="Movimiento reducido"
-          />
-        }
-      />
     </Group>
     </>
   );
@@ -584,6 +578,13 @@ export const AccountGroup = () => {
       ) : null}
       <Group title={t.profile.account}>
         <Row
+          icon={<MessageSquarePlus size={18} color="#FFFFFF" />}
+          iconColor={system.indigo}
+          title="Buzón de quejas y sugerencias"
+          subtitle="Reporta fallos, quejas o ideas en 2 toques"
+          onPress={() => router.push('/feedback')}
+        />
+        <Row
           icon={<Compass size={18} color="#FFFFFF" />}
           iconColor={system.teal}
           title={t.tour.replayTitle}
@@ -593,7 +594,13 @@ export const AccountGroup = () => {
             router.navigate('/(tabs)/today');
           }}
         />
-        <Row icon={<Shield size={18} color="#FFFFFF" />} iconColor={system.green} title={t.profile.privacy} onPress={() => router.push('/terms')} />
+        <Row
+          icon={<Shield size={18} color="#FFFFFF" />}
+          iconColor={system.green}
+          title={t.profile.privacy}
+          subtitle="Obligatorio para ingresar · Ver Aviso v1.0"
+          onPress={() => router.push('/terms')}
+        />
         <Row icon={<Download size={18} color="#FFFFFF" />} iconColor={system.blue} title="Exportar mi perfil (JSON)" onPress={() => void exportMyData()} />
         <Row icon={<LogOut size={18} color="#FFFFFF" />} iconColor={system.gray} title={t.profile.signOut} destructive onPress={confirmSignOut} />
         <Row icon={<Trash2 size={18} color="#FFFFFF" />} iconColor={system.red} title="Eliminar mi cuenta" destructive onPress={confirmDeleteAccount} />
@@ -605,7 +612,7 @@ export const AccountGroup = () => {
 const styles = StyleSheet.create({
   choiceRow: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.md },
   choiceTitle: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  rowIcon: { width: 30, height: 30, borderRadius: 8, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { flexShrink: 0, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
   accentScroll: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6, paddingHorizontal: 4 },
   fontScroll: { flexDirection: 'row', alignItems: 'stretch', gap: space.sm, paddingVertical: 4 },
   fontCard: {

@@ -3,6 +3,7 @@ import { Camera, Palette, Pencil } from 'lucide-react-native';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { useAcademic } from '@/application/academic-store';
 import { useDirectory } from '@/application/directory-store';
 import { useFeed } from '@/application/feed-store';
 import { useNotifications } from '@/application/notifications-store';
@@ -13,7 +14,7 @@ import { summarizeMentorRewards, UTSV_CAREERS } from '@/domain/academic-support'
 import { dayId } from '@/domain/flash-window';
 import { isProLegend } from '@/domain/membership';
 import { calculateStreak, mergePublishedDays } from '@/domain/streak';
-import { isTeacherEmail, type Student } from '@/domain/student';
+import { formatSemesterLabel, isTeacherEmail, type Student } from '@/domain/student';
 
 import { Avatar, Button, PixelFlame, PressableScale } from '../ui';
 import { ProfileEditorialCard } from './profile-editorial-card';
@@ -53,11 +54,12 @@ export const ProfileCard = ({ student }: { student: Student }) => {
   const followers = useDirectory((s) => s.followers);
   const ownMoment = useFeed((s) => s.own);
   const notifications = useNotifications((s) => s.items);
+  const academicPosts = useAcademic((s) => s.posts);
   const streakDays = useStreak((s) => (s.uid === student.uid ? s.days : []));
   const postedToday = ownMoment !== null;
   const teacher = isTeacherEmail(student.email);
   const proLegend = isProLegend(student);
-  const mentorRewards = summarizeMentorRewards(notifications, student.uid);
+  const mentorRewards = summarizeMentorRewards(notifications, student.uid, academicPosts);
   const streakInfo = calculateStreak(
     mergePublishedDays([streakDays, student.publishedDays, postedToday ? [dayId()] : []]),
     new Date(),
@@ -65,10 +67,13 @@ export const ProfileCard = ({ student }: { student: Student }) => {
   );
 
   const careerMeta = student.career ? UTSV_CAREERS[student.career] : undefined;
+  const semesterLabel = !teacher ? formatSemesterLabel(student.semester, true) : undefined;
+  const pronounsLabel = student.pronouns && student.pronouns !== 'Prefiero no decir' ? student.pronouns : undefined;
   const academicSubtitle = [
     teacher ? t.profile.teacher : careerMeta ? `${careerMeta.badge} ${careerMeta.shortName}` : undefined,
     !teacher && student.group ? student.group : undefined,
-    !teacher && student.semester ? `${student.semester}° Cuatrimestre` : undefined,
+    semesterLabel,
+    pronounsLabel,
   ]
     .filter(Boolean)
     .join(' · ');

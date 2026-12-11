@@ -36,4 +36,18 @@ describe('contrato de seguridad en firebase/firestore.rules y storage.rules', ()
     expect(storageRules).toContain('match /dm/{uid}/{file}');
     expect(storageRules).toContain('match /campus-chat/{file}');
   });
+
+  it('permite gestión de reportes y lectura de momentos por administradores en firestore.rules', () => {
+    expect(firestoreRules).toMatch(/match \/reports\/\{reportId\}[\s\S]*?allow update: if isAdmin\(\)/);
+    expect(firestoreRules).toMatch(/match \/reports\/\{reportId\}[\s\S]*?allow delete: if isAdmin\(\)/);
+    expect(firestoreRules).toMatch(/match \/moments\/\{momentId\}[\s\S]*?allow list: if isStudent\(\) && \(publishedIn\(resource\.data\.windowId\) \|\| isAdmin\(\)\);/);
+  });
+
+  it('protege el buzón KISS, respuestas oficiales y campos inclusivos/académicos en firestore.rules', () => {
+    expect(firestoreRules).toContain("'targetCareer', 'targetSemester'");
+    expect(firestoreRules).toContain("'pronouns'");
+    expect(firestoreRules).toContain("'feedback_reply'");
+    expect(firestoreRules).toContain('match /feedback/{feedbackId}');
+    expect(firestoreRules).toContain("['general', 'mujeres', 'hombres', 'lgbtq']");
+  });
 });

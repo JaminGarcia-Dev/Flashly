@@ -17,18 +17,21 @@ import { useAndroidKeyboardPadding } from '@/components/use-keyboard-height';
 import { StampPicker } from '@/components/stamps/stamp-picker';
 import { StampView } from '@/components/stamps/stamp-view';
 import { timeAgo } from '@/components/time-format';
-import { Avatar, Button, Card, Chip, ConfirmOverlay, IconButton, PixelCap, PressableScale, Txt, VerifiedBadge } from '@/components/ui';
+import { Avatar, Button, Card, Chip, ConfirmOverlay, IconButton, PixelCap, PressableScale, SpeakButton, Txt, VerifiedBadge } from '@/components/ui';
 import { radius, space, usePalette } from '@/constants/theme';
 import {
-  filterPostsByCareer,
+  ACADEMIC_AUDIENCE_IDS,
+  ACADEMIC_AUDIENCES,
+  filterAcademicPosts,
   matchCareerFromGroup,
   UTSV_CAREERS,
+  type AcademicAudience,
   type AcademicComment,
   type AcademicPost,
   type UtsvCareer,
 } from '@/domain/academic-support';
 import { getStampIdFromText, isStampMessage, type FlashStamp } from '@/domain/flash-stamp';
-import type { Student } from '@/domain/student';
+import { formatSemesterLabel, type Student } from '@/domain/student';
 import { services } from '@/infrastructure/container';
 
 type AcademicCommentsModalProps = {
@@ -246,17 +249,20 @@ const AcademicCommentsModal = ({ post, student, adminIds, onClose }: AcademicCom
 export default function AcademicSupportScreen() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { safeTop, safeBottom, modalTopPadding, horizontalPadding } = useResponsive();
+  const { safeTop, safeBottom, modalTopPadding, horizontalPadding, shellStyle } = useResponsive();
   const student = useSession((s) => s.student);
   const people = useDirectory((s) => s.people);
   const kbCreate = useAndroidKeyboardPadding(insets.bottom, { isModal: true });
   const posts = useAcademic((s) => s.posts);
   const myCareer = student?.career ?? matchCareerFromGroup(student?.group);
   const [selectedCareer, setSelectedCareer] = useState<UtsvCareer | 'all'>('all');
+  const [selectedAudience, setSelectedAudience] = useState<AcademicAudience | 'all'>('all');
   const [postCareer, setPostCareer] = useState<UtsvCareer>(myCareer ?? 'ti-software');
+  const [postAudience, setPostAudience] = useState<AcademicAudience>('general');
   const [modalVisible, setModalVisible] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
+  const [attemptedCreate, setAttemptedCreate] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [savingCareerPref, setSavingCareerPref] = useState(false);
   const [activeCommentsPost, setActiveCommentsPost] = useState<AcademicPost | null>(null);
@@ -277,13 +283,13 @@ export default function AcademicSupportScreen() {
   }, [people, myAdminId]);
 
   const visiblePosts = useMemo(() => {
-    const filtered = filterPostsByCareer(posts, selectedCareer);
+    const filtered = filterAcademicPosts(posts, { career: selectedCareer, audience: selectedAudience });
     return [...filtered].sort((a, b) => {
       const aPriority = !a.solved && adminIds.has(a.authorId) ? 1 : 0;
       const bPriority = !b.solved && adminIds.has(b.authorId) ? 1 : 0;
       return bPriority - aPriority || b.createdAt - a.createdAt;
     });
-  }, [posts, selectedCareer, adminIds]);
+  }, [posts, selectedAudience, selectedCareer, adminIds]);
 
   const handleAdminDelete = (post: AcademicPost) => {
     actionSheet.confirm({
@@ -317,8 +323,9 @@ export default function AcademicSupportScreen() {
 
   const handleCreatePost = async () => {
     if (publishing) return;
+    setAttemptedCreate(true);
     if (!newTitle.trim() || !newDesc.trim()) {
-      toast.error('Completa el título y la descripción.');
+      toast.error('Completa el título y explica brevemente qué necesitas.');
       return;
     }
     if (!student) {
@@ -327,18 +334,25 @@ export default function AcademicSupportScreen() {
     }
     setPublishing(true);
     try {
+      const semText = formatSemesterLabel(student.semester);
+      const authorPronouns =
+        student.pronouns && student.pronouns !== 'Prefiero no decir' ? student.pronouns : undefined;
       await useAcademic.getState().createPost({
         career: postCareer,
         type: 'duda',
+        audience: postAudience,
         title: newTitle.trim(),
         description: newDesc.trim(),
         authorId: student.uid,
         authorName: student.name,
         authorAvatar: student.photoUrl,
-        authorGroup: student.group || 'UTSV',
+        authorGroup: student.group || (semText ? `${semText} Cuatri` : 'UTSV'),
+        ...(authorPronouns ? { authorPronouns } : {}),
       });
       setNewTitle('');
       setNewDesc('');
+      setAttemptedCreate(false);
+      setPostAudience('general');
       setModalVisible(false);
       toast.success('¡Solicitud de apoyo escolar publicada!');
     } catch {
@@ -362,31 +376,33 @@ export default function AcademicSupportScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: safeTop }}>
       {/* Cabecera */}
-      <View style={[styles.header, { paddingHorizontal: horizontalPadding }]}>
+      <View style={[styles.header, shellStyle(1040), { paddingHorizontal: horizontalPadding }]}>
         <IconButton icon={<ChevronLeft size={24} color={c.label} />} label="Atrás" variant="plain" size={40} onPress={() => router.back()} />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Txt variant="title2">Apoyo Escolar UTSV</Txt>
           <Txt variant="footnote" color={c.secondary}>
             Dudas, proyectos e integradoras por carrera
           </Txt>
         </View>
-        <IconButton
-          icon={<Plus size={20} color={c.tint} />}
-          label="Crear solicitud"
-          variant="fill"
-          size={40}
-          onPress={() => setModalVisible(true)}
+        <Button
+          title="Pedir ayuda"
+          compact
+          icon={<Plus size={16} color={c.onTint} />}
+          onPress={() => {
+            setAttemptedCreate(false);
+            setModalVisible(true);
+          }}
         />
       </View>
 
       {/* Selector Horizontal de Carreras */}
-      <View style={styles.careerBar}>
+      <View style={[styles.careerBar, shellStyle(1040)]}>
         <FlatList
           data={['all', ...Object.keys(UTSV_CAREERS)] as (UtsvCareer | 'all')[]}
           keyExtractor={(item) => item}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.careerList}
+          contentContainerStyle={[styles.careerList, { paddingHorizontal: horizontalPadding }]}
           renderItem={({ item }) => {
             const isSelected = selectedCareer === item;
             const label = item === 'all' ? 'Todas las carreras' : `${UTSV_CAREERS[item].badge} ${UTSV_CAREERS[item].shortName}`;
@@ -416,8 +432,65 @@ export default function AcademicSupportScreen() {
         />
       </View>
 
+      {/* Selector Horizontal de Espacios Inclusivos */}
+      <View style={[styles.careerBar, shellStyle(1040)]}>
+        <FlatList
+          data={['all', ...ACADEMIC_AUDIENCE_IDS] as (AcademicAudience | 'all')[]}
+          keyExtractor={(item) => item}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.careerList, { paddingHorizontal: horizontalPadding }]}
+          renderItem={({ item }) => {
+            const isSelected = selectedAudience === item;
+            const label =
+              item === 'all'
+                ? '✨ Todos los espacios'
+                : `${ACADEMIC_AUDIENCES[item].badge} ${ACADEMIC_AUDIENCES[item].shortLabel}`;
+            return (
+              <PressableScale
+                onPress={() => {
+                  setSelectedAudience(item);
+                  if (item !== 'all') setPostAudience(item);
+                }}
+                style={[
+                  styles.careerChip,
+                  {
+                    backgroundColor: isSelected ? c.accentFill : c.fill,
+                    borderWidth: isSelected ? 1 : 0,
+                    borderColor: isSelected ? c.accentBorder : 'transparent',
+                  },
+                ]}>
+                <Txt
+                  variant="caption"
+                  style={{
+                    color: isSelected ? c.accentText : c.secondary,
+                    fontWeight: isSelected ? '700' : '600',
+                  }}>
+                  {label}
+                </Txt>
+              </PressableScale>
+            );
+          }}
+        />
+      </View>
+
+      {/* Aviso de espacio seguro cuando se filtra un grupo específico */}
+      {selectedAudience !== 'all' && selectedAudience !== 'general' ? (
+        <View style={[shellStyle(1040), { paddingHorizontal: horizontalPadding, paddingBottom: space.xs }]}>
+          <View style={[styles.alertBanner, { backgroundColor: c.fill, borderColor: ACADEMIC_AUDIENCES[selectedAudience].color }]}>
+            <Txt variant="caption" color={c.label} style={{ flex: 1 }}>
+              {ACADEMIC_AUDIENCES[selectedAudience].badge}{' '}
+              <Txt variant="caption" style={{ fontWeight: '700' }}>
+                {ACADEMIC_AUDIENCES[selectedAudience].label}:
+              </Txt>{' '}
+              {ACADEMIC_AUDIENCES[selectedAudience].description}
+            </Txt>
+          </View>
+        </View>
+      ) : null}
+
       {/* Preferencia de alertas para tu carrera */}
-      <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xs }}>
+      <View style={[shellStyle(1040), { paddingHorizontal: horizontalPadding, paddingBottom: space.xs }]}>
         {selectedCareer !== 'all' && selectedCareer !== student?.career ? (
           <PressableScale
             disabled={savingCareerPref}
@@ -447,7 +520,7 @@ export default function AcademicSupportScreen() {
       <FlatList
         data={visiblePosts}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[styles.postList, { paddingHorizontal: horizontalPadding, paddingBottom: safeBottom + 100 }]}
+        contentContainerStyle={[styles.postList, shellStyle(1040), { paddingHorizontal: horizontalPadding, paddingBottom: safeBottom + 100 }]}
         ListEmptyComponent={
           <View style={{ alignItems: 'center', paddingVertical: space.xxl, paddingHorizontal: space.lg, gap: space.md }}>
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
@@ -480,10 +553,18 @@ export default function AcademicSupportScreen() {
                   </Txt>
                   {isAdminPost ? <VerifiedBadge size={14} /> : null}
                 </View>
-                <Txt variant="caption" color={c.secondary}>
-                  {item.authorGroup} · {UTSV_CAREERS[item.career]?.name}
-                </Txt>
-              </View>
+                  <Txt variant="caption" color={c.secondary}>
+                    {item.authorGroup} · {UTSV_CAREERS[item.career]?.name}
+                    {item.authorPronouns ? ` · ${item.authorPronouns}` : ''}
+                  </Txt>
+                </View>
+              {item.audience && item.audience !== 'general' ? (
+                <Chip
+                  label={`${ACADEMIC_AUDIENCES[item.audience].badge} ${ACADEMIC_AUDIENCES[item.audience].shortLabel}`}
+                  color={c.tintFill}
+                  textColor={c.accentText}
+                />
+              ) : null}
               {isAdminPost && !item.solved ? (
                 <Chip label="PRIORITARIA PRO" color={c.accentFill} textColor={c.accentText} />
               ) : null}
@@ -503,12 +584,20 @@ export default function AcademicSupportScreen() {
               ) : null}
             </View>
 
-            <Txt variant="title3" style={{ fontWeight: '800' }}>
-              {item.title}
-            </Txt>
-            <Txt variant="body" color={c.secondary}>
-              {item.description}
-            </Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.sm }}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Txt variant="title3" style={{ fontWeight: '800' }} accessibilityRole="header">
+                  {item.title}
+                </Txt>
+                <Txt variant="body" color={c.secondary}>
+                  {item.description}
+                </Txt>
+              </View>
+              <SpeakButton
+                id={`academic-${item.id}`}
+                text={`Solicitud académica de ${item.authorName} en ${UTSV_CAREERS[item.career]?.name ?? item.career}. ${item.title}. ${item.description}`}
+              />
+            </View>
 
             {item.attachments?.map((att, idx) => (
               <View key={idx} style={[styles.attachmentRow, { backgroundColor: c.fill, borderColor: c.separator }]}>
@@ -598,24 +687,80 @@ export default function AcademicSupportScreen() {
                 );
               })}
             </ScrollView>
-            <Txt variant="headline">Título de tu duda o proyecto</Txt>
+            <Txt variant="headline">Espacio comunitario (Opcional e inclusivo)</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+              {ACADEMIC_AUDIENCE_IDS.map((audId) => {
+                const meta = ACADEMIC_AUDIENCES[audId];
+                const active = postAudience === audId;
+                return (
+                  <PressableScale
+                    key={audId}
+                    onPress={() => setPostAudience(audId)}
+                    style={[styles.careerChip, { backgroundColor: active ? c.accentFill : c.fill, borderWidth: active ? 1 : 0, borderColor: c.accentBorder }]}>
+                    <Txt variant="caption" style={{ color: active ? c.accentText : c.secondary, fontWeight: active ? '700' : '500' }}>
+                      {meta.badge} {meta.shortLabel}
+                    </Txt>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <Txt variant="caption" color={c.tertiary}>
+              {ACADEMIC_AUDIENCES[postAudience].description}
+            </Txt>
+            <Txt variant="headline">Título rápido o escribe tu duda</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+              {['Duda de materia o tarea', 'Busco equipo para proyecto', 'Necesito asesoría examen'].map((starter) => (
+                <PressableScale
+                  key={starter}
+                  onPress={() => setNewTitle(starter)}
+                  style={[styles.careerChip, { backgroundColor: newTitle === starter ? c.tintFill : c.fill }]}>
+                  <Txt variant="caption" style={{ color: newTitle === starter ? c.tint : c.secondary, fontWeight: '700' }}>
+                    {starter}
+                  </Txt>
+                </PressableScale>
+              ))}
+            </View>
             <TextInput
-              style={[styles.input, { backgroundColor: c.card, color: c.label, borderColor: c.separator }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: c.card,
+                  color: c.label,
+                  borderColor: attemptedCreate && !newTitle.trim() ? c.danger : c.separator,
+                },
+              ]}
               placeholder="Ej. Dudas con circuito en Protoboard para Integradora"
               placeholderTextColor={c.tertiary}
               value={newTitle}
               onChangeText={setNewTitle}
             />
-            <Txt variant="headline">Explica detalladamente qué necesitas</Txt>
+            {attemptedCreate && !newTitle.trim() ? (
+              <Txt variant="caption" color={c.danger} style={{ fontWeight: '700' }}>
+                Elige un título rápido arriba o escribe tu duda.
+              </Txt>
+            ) : null}
+            <Txt variant="headline">Explica qué necesitas</Txt>
             <TextInput
-              style={[styles.textArea, { backgroundColor: c.card, color: c.label, borderColor: c.separator }]}
-              placeholder="Menciona la materia, qué has intentado y qué apoyo buscas..."
+              style={[
+                styles.textArea,
+                {
+                  backgroundColor: c.card,
+                  color: c.label,
+                  borderColor: attemptedCreate && !newDesc.trim() ? c.danger : c.separator,
+                },
+              ]}
+              placeholder="Menciona la materia y en qué parte te trabaste..."
               placeholderTextColor={c.tertiary}
               multiline
               numberOfLines={4}
               value={newDesc}
               onChangeText={setNewDesc}
             />
+            {attemptedCreate && !newDesc.trim() ? (
+              <Txt variant="caption" color={c.danger} style={{ fontWeight: '700' }}>
+                Escribe al menos una frase explicando qué apoyo buscas.
+              </Txt>
+            ) : null}
             <Button
               title={publishing ? 'Publicando...' : 'Publicar al Campus'}
               variant="primary"

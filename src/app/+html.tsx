@@ -16,7 +16,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="copyright" content="© 2026 José Jamin Garcia Garcia" />
         <meta
           name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
+          content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover, interactive-widget=resizes-content"
         />
         <meta name="theme-color" content="#000000" />
         <meta
@@ -39,6 +39,9 @@ export default function Root({ children }: PropsWithChildren) {
         <style
           dangerouslySetInnerHTML={{
             __html: `
+              *, *::before, *::after {
+                box-sizing: border-box;
+              }
               :root {
                 --sat: env(safe-area-inset-top, 0px);
                 --sab: env(safe-area-inset-bottom, 0px);
@@ -47,7 +50,10 @@ export default function Root({ children }: PropsWithChildren) {
                 height: 100%;
                 height: 100dvh;
                 max-height: 100dvh;
+                width: 100%;
+                max-width: 100vw;
                 overflow: hidden;
+                overflow-x: hidden;
                 background-color: #000000;
                 overscroll-behavior-y: contain;
                 -webkit-tap-highlight-color: transparent;
@@ -90,11 +96,26 @@ export default function Root({ children }: PropsWithChildren) {
                 }
                 #root {
                   width: 100%;
-                  max-width: 440px;
-                  box-shadow: 0 0 48px rgba(0, 0, 0, 0.55);
-                  border-left: 1px solid rgba(255, 255, 255, 0.08);
-                  border-right: 1px solid rgba(255, 255, 255, 0.08);
+                  max-width: 1440px;
+                  box-shadow: 0 0 48px rgba(0, 0, 0, 0.45);
                 }
+                html[data-wide="true"] #root {
+                  max-width: 1520px;
+                }
+              }
+              *:focus-visible,
+              html[data-focus-rings="true"] *:focus {
+                outline: 2.5px solid #0072B2 !important;
+                outline-offset: 2px !important;
+              }
+              html[data-vision="high_contrast"] *:focus-visible,
+              html[data-vision="high_contrast"] *:focus {
+                outline: 3px solid #FFEA00 !important;
+                outline-offset: 2px !important;
+              }
+              html[data-calm="true"] * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
               }
             `,
           }}
@@ -103,9 +124,28 @@ export default function Root({ children }: PropsWithChildren) {
           dangerouslySetInnerHTML={{
             __html: `
               if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-                window.addEventListener('load', function () {
-                  navigator.serviceWorker.register('/sw.js').catch(function () {});
-                });
+                (function () {
+                  var hadController = Boolean(navigator.serviceWorker.controller);
+                  var refreshing = false;
+                  navigator.serviceWorker.addEventListener('controllerchange', function () {
+                    if (!hadController || refreshing) return;
+                    refreshing = true;
+                    window.location.reload();
+                  });
+                  window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                      reg.update().catch(function () {});
+                      window.addEventListener('pageshow', function () {
+                        reg.update().catch(function () {});
+                      });
+                      document.addEventListener('visibilitychange', function () {
+                        if (document.visibilityState === 'visible') {
+                          reg.update().catch(function () {});
+                        }
+                      });
+                    }).catch(function () {});
+                  });
+                })();
               }
             `,
           }}

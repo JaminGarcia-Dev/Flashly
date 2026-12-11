@@ -4,6 +4,8 @@ import type { CampusEvent } from '@/domain/event';
 import type { Unsubscribe } from '@/domain/ports';
 import { services } from '@/infrastructure/container';
 
+import { useNotifications } from './notifications-store';
+
 type EventsState = {
   events: CampusEvent[];
   loaded: boolean;
@@ -25,5 +27,6 @@ export const useEvents = create<EventsState>()((set) => ({
   remove: async (eventId) => {
     set((state) => ({ events: state.events.filter((event) => event.id !== eventId) }));
     await services.events.remove(eventId);
+    void useNotifications.getState().purgeByTarget(eventId);
   },
 }));

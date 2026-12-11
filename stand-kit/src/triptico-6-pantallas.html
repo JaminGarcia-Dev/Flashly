@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashly · Tríptico / Catálogo de 6 Pantallas Principales (Carta)</title>
+  <style>
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_400Regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_500Medium.ttf') format('truetype'); font-weight: 500; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'SpaceMono'; src: url('../../assets/fonts/SpaceMono_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+    :root {
+      --obsidian: #0A0E17;
+      --volt: #D4FF00;
+      --porcelain: #F4F6F9;
+      --surface: #FFFFFF;
+      --ink: #0C121E;
+      --ink-sec: #334155;
+      --ink-muted: #55657B;
+      --teal: #0F766E;
+      --hairline: rgba(12, 18, 30, 0.10);
+      --display: 'Bricolage', sans-serif;
+      --body: 'Manrope', sans-serif;
+      --mono: 'SpaceMono', monospace;
+    }
+
+    @page { size: 215.9mm 279.4mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      margin: 0; padding: 0; background: #FFF; font-family: var(--body); color: var(--ink);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .page {
+      width: 215.9mm;
+      height: 279.4mm;
+      background: var(--porcelain);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+
+    /* Uniform Obsidian Top Bar */
+    .topbar {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      padding: 8.5mm 14mm;
+      border-bottom: 1.4mm solid var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; gap: 3.5mm; }
+    .tb-sq {
+      width: 9.5mm; height: 9.5mm; border-radius: 2.6mm;
+      background: #101624; border: 0.45mm solid var(--volt);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tb-sq svg { width: 6.2mm; height: 6.2mm; }
+    .tb-brand {
+      font-family: var(--display); font-weight: 800; font-size: 6.2mm;
+      letter-spacing: -0.03em; color: #FFF;
+    }
+    .tb-sep { color: rgba(255,255,255,0.28); font-size: 5mm; }
+    .tb-sub { font-size: 3.5mm; font-weight: 600; color: #B8C4D8; }
+    .step-pill {
+      background: var(--volt); color: var(--obsidian);
+      font-family: var(--mono); font-weight: 700; font-size: 4.1mm;
+      padding: 1.8mm 5mm; border-radius: 999px;
+    }
+
+    /* Main Content Area */
+    .body-area {
+      flex: 1;
+      padding: 8mm 14mm 7mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5.2mm;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8mm;
+    }
+    .h1 {
+      font-family: var(--display); font-weight: 800; font-size: 10.0mm;
+      line-height: 1.05; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .lead {
+      font-size: 4.2mm; line-height: 1.42; color: var(--ink-sec); font-weight: 500;
+      max-width: 175mm;
+    }
+    .lead strong { color: var(--ink); font-weight: 700; }
+
+    /* Split layout: Giant Real iPhone (Left) + 3 Crisp Callouts (Right) */
+    .stage-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 80mm 1fr;
+      gap: 9mm;
+      align-items: center;
+    }
+    .phone-frame {
+      background: linear-gradient(155deg, #2F384A 0%, #141923 50%, #0A0E16 100%);
+      padding: 3.0mm;
+      border-radius: 12.5mm;
+      border: 0.5mm solid rgba(10, 14, 23, 0.25);
+      box-shadow: 0 8mm 20mm rgba(10, 14, 23, 0.24);
+      width: 78mm;
+      margin: 0 auto;
+    }
+    .phone-screen {
+      border-radius: 9.8mm;
+      overflow: hidden;
+      background: #07090F;
+      aspect-ratio: 390 / 844;
+    }
+    .phone-screen img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+
+    .notes-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4.2mm;
+    }
+    .callout {
+      background: var(--surface);
+      border: 0.35mm solid var(--hairline);
+      border-radius: 4.6mm;
+      padding: 4.4mm 5.2mm;
+      display: flex;
+      gap: 3.8mm;
+      align-items: flex-start;
+      box-shadow: 0 2mm 6mm rgba(10, 14, 23, 0.04);
+    }
+    .c-num {
+      flex: 0 0 8mm; height: 8mm; border-radius: 2.3mm;
+      background: var(--obsidian); color: var(--volt);
+      font-family: var(--mono); font-weight: 700; font-size: 3.9mm;
+      display: flex; align-items: center; justify-content: center; margin-top: 0.3mm;
+    }
+    .c-body h2 {
+      font-family: var(--display); font-weight: 700; font-size: 4.65mm;
+      line-height: 1.15; color: var(--ink); margin-bottom: 1.2mm;
+    }
+    .c-body p {
+      font-size: 3.65mm; line-height: 1.42; color: var(--ink-sec); font-weight: 500;
+    }
+
+    .highlight-bar {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-radius: 4.2mm;
+      padding: 4.2mm 5.2mm;
+      display: flex;
+      align-items: center;
+      gap: 3.8mm;
+    }
+    .hb-dot {
+      flex: 0 0 3.0mm; height: 3.0mm; border-radius: 50%; background: var(--volt);
+    }
+    .hb-text {
+      font-size: 3.45mm; line-height: 1.38; color: #DCE5F4; font-weight: 500;
+    }
+    .hb-text strong { color: var(--volt); font-weight: 700; }
+
+    /* Page 6 Duo Showcase (Convenios QR + Perfil Verificado side-by-side) */
+    .duo-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      align-items: stretch;
+    }
+    .duo-card {
+      background: var(--surface);
+      border: 0.35mm solid var(--hairline);
+      border-radius: 5.5mm;
+      padding: 4.8mm 5.2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3.4mm;
+    }
+    .duo-phone {
+      background: linear-gradient(155deg, #2F384A, #121722);
+      padding: 2.1mm;
+      border-radius: 8.5mm;
+      width: 49mm;
+      box-shadow: 0 5mm 13mm rgba(10, 14, 23, 0.22);
+    }
+    .duo-phone .phone-screen { border-radius: 6.7mm; }
+    .duo-copy { text-align: center; }
+    .duo-copy h2 {
+      font-family: var(--display); font-weight: 800; font-size: 4.85mm; color: var(--ink);
+      margin-bottom: 1.2mm;
+    }
+    .duo-copy p {
+      font-size: 3.45mm; line-height: 1.4; color: var(--ink-sec); font-weight: 500;
+    }
+
+    .qr-closing-strip {
+      background: var(--obsidian);
+      color: #FFF;
+      border-radius: 4.6mm;
+      padding: 3.8mm 5.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5mm;
+    }
+    .qcs-copy strong {
+      display: block; font-family: var(--display); font-size: 4.6mm; color: var(--volt);
+    }
+    .qcs-copy span {
+      display: block; font-size: 3.25mm; color: #CBD5E1; margin-top: 0.8mm;
+    }
+    .qcs-url {
+      font-family: var(--mono); font-size: 3.3mm; font-weight: 700; color: #FFF; margin-top: 1.2mm;
+    }
+    .qcs-qr {
+      width: 21mm; height: 21mm; background: #FFF; border-radius: 2.8mm; padding: 1.4mm; flex-shrink: 0;
+    }
+    .qcs-qr img { width: 100%; height: 100%; display: block; }
+
+    /* Uniform Bottom Progress Footer */
+    .footbar {
+      background: #FFFFFF;
+      border-top: 0.35mm solid var(--hairline);
+      padding: 5mm 14mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 3.2mm;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .dots { display: flex; gap: 2mm; align-items: center; }
+    .dot { width: 6mm; height: 1.6mm; border-radius: 999px; background: #CBD5E1; }
+    .dot.on { width: 14mm; background: var(--obsidian); }
+  </style>
+</head>
+<body>
+  <!-- ================= PAGE 1 / 6: ACCESO INSTITUCIONAL VERIFICADO ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">01 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Acceso institucional verificado</h1>
+        <p class="lead">La puerta de entrada garantiza que <strong>únicamente estudiantes y docentes reales del plantel</strong> formen parte de la comunidad.</p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="phone-frame">
+          <div class="phone-screen"><img src="../../poster/assets/screens/01_login.png" alt="Pantalla de acceso institucional de Flashly" /></div>
+        </div>
+        <div class="notes-col">
+          <div class="callout">
+            <span class="c-num">1</span>
+            <div class="c-body">
+              <h2>Validación por dominio escolar</h2>
+              <p>Restringe registros a correos institucionales autorizados por plantel (ej. <code>@alumnos.utsv.edu.mx</code>) y verifica la cuenta antes de mostrar contenido.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">2</span>
+            <div class="c-body">
+              <h2>Arquitectura multi-institución</h2>
+              <p>Basta parametrizar el archivo <code>institution.ts</code> para adaptar el acceso, las carreras y los lugares a cualquier otra universidad o preparatoria.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">3</span>
+            <div class="c-body">
+              <h2>Modo Demo aislado en un toque</h2>
+              <p>Permite a evaluadores e invitados explorar toda la aplicación con datos realistas en memoria local sin crear cuenta ni tocar la nube.</p>
+            </div>
+          </div>
+          <div class="highlight-bar">
+            <span class="hb-dot"></span>
+            <div class="hb-text"><strong>90.0% de los participantes del piloto</strong> reportó mayor seguridad y confianza gracias al acceso verificado.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 2 / 6: HOY · MOMENTO DIARIO 24H ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">02 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Hoy · Momento diario y avisos</h1>
+        <p class="lead">La pantalla principal combina <strong>avisos oficiales imposibles de perder</strong> con la dinámica efímera de 24 horas que da vida diaria al campus.</p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="phone-frame">
+          <div class="phone-screen"><img src="../../poster/assets/screens/02_hoy.png" alt="Pantalla Hoy de Flashly con avisos fijos e historias 24h" /></div>
+        </div>
+        <div class="notes-col">
+          <div class="callout">
+            <span class="c-num">1</span>
+            <div class="c-body">
+              <h2>Avisos y eventos oficiales fijos</h2>
+              <p>Becas, convocatorias y torneos aparecen destacados en la cabecera para que nunca queden enterrados entre mensajes informales.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">2</span>
+            <div class="c-body">
+              <h2>Notas breves e Historias de 24 h</h2>
+              <p>Permite publicar estados cortos (≤ 60 caracteres) o historias rápidas con reacciones, comentarios en vivo y botón de reporte.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">3</span>
+            <div class="c-body">
+              <h2>Cámara dual «Publica para ver»</h2>
+              <p>Una vez al día llega una ventana de 2 minutos para compartir foto trasera y frontal. La regla de desbloqueo se valida directo en el servidor.</p>
+            </div>
+          </div>
+          <div class="highlight-bar">
+            <span class="hb-dot"></span>
+            <div class="hb-text"><strong>Purga automática confirmada:</strong> un Cloudflare Worker elimina cada hora los medios efímeros mayores a 24 h.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 3 / 6: DESCUBRIR · EVENTOS Y RADAR ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">03 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Descubrir · Vida del campus</h1>
+        <p class="lead">Un centro ordenado que conecta el <strong>Chat Global en vivo</strong>, el <strong>calendario escolar</strong>, los accesos a servicios y la actividad del plantel sin rastreo GPS.</p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="phone-frame">
+          <div class="phone-screen"><img src="../../poster/assets/screens/04_descubrir.png" alt="Pantalla Descubrir UTSV con chat global, eventos y accesos" /></div>
+        </div>
+        <div class="notes-col">
+          <div class="callout">
+            <span class="c-num">1</span>
+            <div class="c-body">
+              <h2>Chat del Campus en vivo</h2>
+              <p>Sala compartida para estudiantes verificados de todas las carreras con mensajes, fotos, notas de voz y FlashStamps sincronizados al instante.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">2</span>
+            <div class="c-body">
+              <h2>Calendario de Eventos y Anuncios</h2>
+              <p>Concentra fechas clave, convocatorias y recordatorios locales en el dispositivo para evitar perder oportunidades escolares.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">3</span>
+            <div class="c-body">
+              <h2>Radar escolar sin GPS</h2>
+              <p>Muestra qué espacios tienen actividad (Biblioteca, Cafetería, Cancha, Laboratorios) contando solo etiquetas voluntarias, sin pedir ubicación.</p>
+            </div>
+          </div>
+          <div class="highlight-bar">
+            <span class="hb-dot"></span>
+            <div class="hb-text"><strong>93.3% de aprobación en el piloto</strong> (media 4.73 / 5) en mejora para difundir eventos y oportunidades académicas.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 4 / 6: APOYO ESCOLAR POR CARRERA ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">04 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Apoyo Escolar por carrera</h1>
+        <p class="lead">Un espacio dedicado a resolver <strong>dudas de materias, laboratorios y proyectos integradores</strong> entre compañeros y cuatrimestres avanzados.</p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="phone-frame">
+          <div class="phone-screen"><img src="../../poster/assets/screens/07_apoyo_escolar.png" alt="Módulo de Apoyo Escolar filtrado por carreras UTSV" /></div>
+        </div>
+        <div class="notes-col">
+          <div class="callout">
+            <span class="c-num">1</span>
+            <div class="c-body">
+              <h2>Filtros y alertas por especialidad</h2>
+              <p>Cada estudiante consulta dudas específicas de su carrera (TI, Gastronomía, Mecatrónica, Ing. Civil, etc.) y recibe avisos de su propia área.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">2</span>
+            <div class="c-body">
+              <h2>Hilos de respuestas y cierre «Resuelto»</h2>
+              <p>Las preguntas se responden en tiempo real sin perderse en el chat general, y su autor puede marcarla como resuelta o iniciar un DM directo.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">3</span>
+            <div class="c-body">
+              <h2>Colaboración validada con evidencia</h2>
+              <p>Atiende directamente a ese 70% de alumnos que reportó dificultad para localizar orientación académica entre pares.</p>
+            </div>
+          </div>
+          <div class="highlight-bar">
+            <span class="hb-dot"></span>
+            <div class="hb-text"><strong>90.0% calificó como muy útil el módulo de Apoyo Escolar</strong> (media 4.67 / 5 en la validación piloto UTSV).</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 5 / 6: MENSAJERÍA DIRECTA ATÓMICA ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">05 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Mensajes Directos seguros</h1>
+        <p class="lead">Comunicación 1 a 1 diseñada con <strong>solicitudes previas, entregas atómicas confiables y bloqueo bidireccional validado en servidor</strong>.</p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="phone-frame">
+          <div class="phone-screen"><img src="../../poster/assets/screens/09_mensajes_dm.png" alt="Mensajería directa 1 a 1 con solicitud de mensaje en Flashly" /></div>
+        </div>
+        <div class="notes-col">
+          <div class="callout">
+            <span class="c-num">1</span>
+            <div class="c-body">
+              <h2>Control con Solicitudes (Aceptar / Rechazar)</h2>
+              <p>Si alguien fuera de tu lista de contactos te escribe, primero decides si aceptas la conversación o la rechazas sin exponer tus datos.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">2</span>
+            <div class="c-body">
+              <h2>Escritura atómica y reintento idempotente</h2>
+              <p>Cada envío guarda mensaje y resumen en un solo lote (<code>writeBatch</code>), evitando duplicados incluso con señal móvil inestable.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <span class="c-num">3</span>
+            <div class="c-body">
+              <h2>Bloqueo bidireccional en Firestore Rules</h2>
+              <p>Bloquear a una cuenta impide nuevos envíos directamente desde las reglas del servidor, junto con alertas discretas sin vista previa.</p>
+            </div>
+          </div>
+          <div class="highlight-bar">
+            <span class="hb-dot"></span>
+            <div class="hb-text"><strong>Historial rápido y ligero:</strong> escucha los 150 mensajes recientes con paginación por cursor para ahorrar datos móviles.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span><span class="dot"></span></div>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 6 / 6: CONVENIOS QR PRIVADOS Y PERFIL ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <span class="tb-brand">Flashly</span>
+        <span class="tb-sep">·</span>
+        <span class="tb-sub">Pantallas principales del prototipo</span>
+      </div>
+      <span class="step-pill">06 / 06</span>
+    </header>
+
+    <main class="body-area">
+      <div class="title-block">
+        <h1 class="h1">Convenios QR y Perfil verificado</h1>
+        <p class="lead">Cierra el ecosistema vinculando <strong>beneficios con comercios locales</strong> mediante QR privado e <strong>identidad estudiantil personalizable</strong> con rachas.</p>
+      </div>
+
+      <div class="duo-grid">
+        <div class="duo-card">
+          <div class="duo-phone">
+            <div class="phone-screen"><img src="../../poster/assets/screens/08b_convenio_qr.png" alt="Cupón QR de convenio estudiantil sin exponer correo" /></div>
+          </div>
+          <div class="duo-copy">
+            <h2>Convenios con QR privado</h2>
+            <p>Descuentos en cafeterías, papelerías y comercios locales mediante un código QR generado localmente <strong>sin exponer el correo institucional</strong> del alumno.</p>
+          </div>
+        </div>
+
+        <div class="duo-card">
+          <div class="duo-phone">
+            <div class="phone-screen"><img src="../../poster/assets/screens/10_perfil.png" alt="Perfil verificado con carrera, racha diaria e intereses" /></div>
+          </div>
+          <div class="duo-copy">
+            <h2>Perfil, rachas y accesibilidad</h2>
+            <p>Muestra carrera, grupo, intereses y racha de días activos, con temas Claro/Oscuro, modo movimiento reducido y exportación de datos en JSON.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-closing-strip">
+        <div class="qcs-copy">
+          <strong>¿Te gustaría probarla en tu celular?</strong>
+          <span>Escanea el QR para abrir el Modo Demo interactivo en Cloudflare Pages sin registro.</span>
+          <div class="qcs-url">flashly-utsv.pages.dev/demo · github.com/JaminGarcia-Dev/Flashly</div>
+        </div>
+        <div class="qcs-qr">
+          <img src="../../poster/assets/qr_demo_infomatrix.svg" alt="Código QR Demo Flashly" />
+        </div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</span>
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot on"></span></div>
+    </footer>
+  </section>
+</body>
+</html>

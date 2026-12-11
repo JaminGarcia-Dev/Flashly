@@ -11,6 +11,8 @@ import { usePublishEvent } from '@/application/use-publishing';
 import { useCoverSelection } from '@/components/use-cover-selection';
 import { space, usePalette } from '@/constants/theme';
 import { EVENT_DURATIONS, EVENT_LIMITS, type EventKind } from '@/domain/event';
+import { UTSV_CAREER_IDS, UTSV_CAREERS, type UtsvCareer } from '@/domain/academic-support';
+import { SEMESTER_VALUES } from '@/domain/student';
 import { defaultStart } from '@/domain/event-schedule';
 import { CAMPUS_PLACES, type CampusPlace } from '@/domain/place';
 
@@ -49,6 +51,8 @@ export const EventForm = () => {
   const [isPermanent, setIsPermanent] = useState(false);
   const [place, setPlace] = useState<CampusPlace | 'other' | null>(null);
   const [otherPlace, setOtherPlace] = useState('');
+  const [targetCareer, setTargetCareer] = useState<UtsvCareer | undefined>(undefined);
+  const [targetSemester, setTargetSemester] = useState<string | undefined>(undefined);
   const [step, setStep] = useState<PublishStep | null>(null);
   const location = place === 'other' ? otherPlace.trim() : (place ?? '');
   const effectiveStartsAt = startsAt <= now ? defaultStart(now) : startsAt;
@@ -69,6 +73,8 @@ export const EventForm = () => {
     setDuration(120);
     setPlace(null);
     setOtherPlace('');
+    setTargetCareer(undefined);
+    setTargetSemester(undefined);
     setStartsAt(defaultStart(Date.now()));
   };
 
@@ -85,6 +91,8 @@ export const EventForm = () => {
             isPermanent,
             startsAt: kind === 'aviso' ? Math.min(effectiveStartsAt, now) : effectiveStartsAt,
             durationMinutes: duration,
+            ...(targetCareer ? { targetCareer } : {}),
+            ...(targetSemester ? { targetSemester } : {}),
           },
           coverUri: cover.uri,
           imageAspect: cover.imageAspect,
@@ -200,6 +208,39 @@ export const EventForm = () => {
         <Field label={t.admin.place} value={otherPlace} onChangeText={setOtherPlace} placeholder={t.admin.otherPlacePlaceholder} maxLength={EVENT_LIMITS.location} autoFocus />
       ) : null}
 
+      <View>
+        <Label>{`Carrera destino · ${t.common.optional}`}</Label>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+          <ChoiceChip label="Todas las carreras" selected={!targetCareer} onPress={() => setTargetCareer(undefined)} />
+          {UTSV_CAREER_IDS.map((id) => {
+            const meta = UTSV_CAREERS[id];
+            return (
+              <ChoiceChip
+                key={id}
+                label={`${meta.badge} ${meta.shortName}`}
+                selected={targetCareer === id}
+                onPress={() => setTargetCareer(targetCareer === id ? undefined : id)}
+              />
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      <View>
+        <Label>{`Cuatrimestre destino (1°–10°) · ${t.common.optional}`}</Label>
+        <View style={styles.wrap}>
+          <ChoiceChip label="Todos" selected={!targetSemester} onPress={() => setTargetSemester(undefined)} />
+          {SEMESTER_VALUES.map((sem) => (
+            <ChoiceChip
+              key={sem}
+              label={sem}
+              selected={targetSemester === sem}
+              onPress={() => setTargetSemester(targetSemester === sem ? undefined : sem)}
+            />
+          ))}
+        </View>
+      </View>
+
       <View style={{ gap: space.sm }}>
         <Label>{t.admin.preview}</Label>
         <EventCard
@@ -210,6 +251,8 @@ export const EventForm = () => {
             startsAt: previewStartsAt,
             endsAt: previewEndsAt,
             location,
+            targetCareer,
+            targetSemester,
             imageUrl: cover.uri ?? undefined,
             imageAspect: cover.imageAspect,
             imageFit: cover.imageFit,

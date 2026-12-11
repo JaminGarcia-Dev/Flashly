@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, Compass, Eye, EyeOff, Play } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAndroidKeyboardPadding } from '@/components/use-keyboard-height';
@@ -10,26 +10,33 @@ import { appInfo } from '@/application/app-info';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { useErrorText } from '@/components/localize-error';
 import { CareerPicker } from '@/components/career-picker';
 import { PwaInstallBanner } from '@/components/pwa-install-banner';
 import { SecurityTrustCard } from '@/components/security-trust-card';
 import { Button, Card, ChoiceChip, Field, FlashlyLogo, SegmentedControl, Txt } from '@/components/ui';
-import { space, usePalette } from '@/constants/theme';
+import { radius, space, usePalette } from '@/constants/theme';
 import type { UtsvCareer } from '@/domain/academic-support';
-import { completeEmail, isTeacherEmail, PROFILE_LIMITS } from '@/domain/student';
+import { completeEmail, isTeacherEmail, PROFILE_LIMITS, SEMESTER_VALUES } from '@/domain/student';
 
 type Mode = 'signin' | 'signup';
 
 /** Con escribir la matrícula aparece el dominio institucional para completarlo con un toque. */
 const EmailSuggestions = ({ email, onPick }: { email: string; onPick: (email: string) => void }) => {
+  const c = usePalette();
   const suggestions = completeEmail(email);
   if (suggestions.length === 0) return null;
   return (
-    <Animated.View entering={FadeIn.duration(160)} style={styles.suggestions}>
-      {suggestions.map((suggestion) => (
-        <ChoiceChip key={suggestion} label={`@${suggestion.split('@')[1]}`} selected={false} onPress={() => onPick(suggestion)} />
-      ))}
+    <Animated.View entering={FadeIn.duration(160)} style={{ gap: 6 }}>
+      <Txt variant="caption" color={c.tint} style={{ fontWeight: '700' }}>
+        Toca tu dominio para completar el correo:
+      </Txt>
+      <View style={styles.suggestions}>
+        {suggestions.map((suggestion) => (
+          <ChoiceChip key={suggestion} label={`Usar @${suggestion.split('@')[1]}`} selected={false} onPress={() => onPick(suggestion)} />
+        ))}
+      </View>
     </Animated.View>
   );
 };
@@ -44,46 +51,107 @@ export default function Login() {
   const signUp = useSession((s) => s.signUp);
   const sendPasswordReset = useSession((s) => s.sendPasswordReset);
   const enterDemoMode = useSession((s) => s.enterDemoMode);
+  const privacyAccepted = useSession((s) => s.privacyAccepted);
+  const acceptPrivacyNotice = useSession((s) => s.acceptPrivacyNotice);
+  const revokePrivacyNotice = useSession((s) => s.revokePrivacyNotice);
   const student = useSession((s) => s.student);
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
   const [career, setCareer] = useState<UtsvCareer | undefined>(undefined);
+  const [semester, setSemester] = useState<string | undefined>(undefined);
   const [group, setGroup] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsOverride, setTermsOverride] = useState<boolean | null>(null);
+  const termsAccepted = termsOverride ?? privacyAccepted;
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const signup = mode === 'signup';
   const isTeacher = isTeacherEmail(email);
+  const passwordHint =
+    password.length > 0 && password.length < 8
+      ? `Te faltan ${8 - password.length} ${8 - password.length === 1 ? 'carácter' : 'caracteres'} (mínimo 8)`
+      : undefined;
 
   useEffect(() => {
     if (demo === '1') {
-      enterDemoMode();
-      router.replace('/(tabs)/today');
+      if (!privacyAccepted) {
+        router.replace('/privacy-gate?next=demo');
+      } else {
+        enterDemoMode();
+        router.replace('/(tabs)/today');
+      }
     }
-  }, [demo, enterDemoMode]);
+  }, [demo, enterDemoMode, privacyAccepted]);
 
   // Navega cuando la sesión realmente existe (Firebase la confirma de forma asíncrona).
   useEffect(() => {
     if (student) router.replace('/');
   }, [student]);
 
+  const togglePrivacy = (next: boolean) => {
+    setTermsOverride(next);
+    if (next) {
+      void acceptPrivacyNotice();
+      if (error.includes('Privacidad')) setError('');
+    } else {
+      void revokePrivacyNotice();
+    }
+  };
+
+  const resolveEmailForAction = (): string | null => {
+    const clean = email.trim().toLowerCase();
+    if (!clean) {
+      setError('1. Escribe tu matrícula o correo UTSV para continuar.');
+      return null;
+    }
+    if (!clean.includes('@')) {
+      const quick = completeEmail(clean);
+      setError(`Falta el dominio. Toca "Usar @alumnos.utsv.edu.mx" o "Usar @utsv.edu.mx" abajo del correo.`);
+      if (quick.length > 0) toast.info('Toca uno de los botones azules debajo del correo.');
+      return null;
+    }
+    return clean;
+  };
+
   const submit = async () => {
     setError('');
+    if (!termsAccepted) {
+      setError('Obligatorio: activa primero el selector de Aviso de Privacidad aquí abajo para poder ingresar.');
+      return;
+    }
+    const resolvedEmail = resolveEmailForAction();
+    if (!resolvedEmail) return;
+    if (signup && name.trim().length < 3) {
+      setError('Escribe tu nombre completo (mínimo 3 letras).');
+      return;
+    }
     if (signup && !isTeacher && !career) {
       setError(t.login.careerRequired);
       return;
     }
-    if (signup && !termsAccepted) {
-      setError('Debes aceptar las Normas y Política de Privacidad para crear tu cuenta.');
+    if (signup && !isTeacher && !semester) {
+      setError('Elige tu cuatrimestre actual (1° a 10°).');
+      return;
+    }
+    if (password.length < 8) {
+      setError(`La contraseña necesita al menos 8 caracteres (llevas ${password.length}).`);
       return;
     }
     setBusy(true);
     try {
-      if (signup) await signUp({ name, email, password, group: isTeacher ? '' : group, career: isTeacher ? undefined : career });
-      else await signIn({ email, password });
+      await acceptPrivacyNotice();
+      if (signup) {
+        await signUp({
+          name,
+          email: resolvedEmail,
+          password,
+          group: isTeacher ? '' : group,
+          career: isTeacher ? undefined : career,
+          semester: isTeacher ? undefined : semester,
+        });
+      } else await signIn({ email: resolvedEmail, password });
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -92,9 +160,13 @@ export default function Login() {
   };
 
   const resetPassword = async () => {
-    if (!email.trim()) return toast.info(t.login.resetNeedsEmail);
+    const resolved = resolveEmailForAction();
+    if (!resolved) {
+      toast.info(t.login.resetNeedsEmail);
+      return;
+    }
     try {
-      const sentTo = await sendPasswordReset(email);
+      const sentTo = await sendPasswordReset(resolved);
       toast.success(t.login.resetSent(sentTo));
     } catch (e) {
       setError(errorText(e));
@@ -102,6 +174,7 @@ export default function Login() {
   };
 
   const kb = useAndroidKeyboardPadding(insets.bottom);
+  const { shellStyle } = useResponsive();
   return (
     <View onLayout={kb.onLayout} style={{ flex: 1, backgroundColor: c.background }}>
       <KeyboardAvoidingView style={{ flex: 1, paddingBottom: kb.paddingBottom }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -110,9 +183,9 @@ export default function Login() {
             paddingTop: insets.top + space.xxxl,
             paddingBottom: insets.bottom + space.xxl,
             paddingHorizontal: space.xl,
-            gap: space.xl,
           }}
           keyboardShouldPersistTaps="handled">
+        <View style={[shellStyle(540), { gap: space.xl }]}>
         <Animated.View entering={FadeInDown.springify().damping(20)}>
           <FlashlyLogo size={58} orientation="horizontal" style={styles.brandContainer} />
         </Animated.View>
@@ -129,8 +202,15 @@ export default function Login() {
               compact
               icon={<Play size={15} color={c.onTint} />}
               onPress={() => {
-                useSession.getState().enterDemoMode();
-                router.replace('/(tabs)/today');
+                if (!termsAccepted) {
+                  setError('Para probar el Modo Demo primero activa el selector de Aviso de Privacidad abajo.');
+                  toast.info('Activa primero el selector de Privacidad.');
+                  return;
+                }
+                void acceptPrivacyNotice().then(() => {
+                  enterDemoMode();
+                  router.replace('/(tabs)/today');
+                });
               }}
             />
             <Button
@@ -214,6 +294,24 @@ export default function Login() {
                 maxLength={PROFILE_LIMITS.group}
                 autoCapitalize="characters"
               />
+              <View style={{ gap: space.xs }}>
+                <Txt variant="caption" color={c.secondary} style={{ fontWeight: '700', letterSpacing: 0.4 }}>
+                  CUATRIMESTRE (1° A 10°)
+                </Txt>
+                <View style={styles.suggestions}>
+                  {SEMESTER_VALUES.map((sem) => (
+                    <ChoiceChip
+                      key={sem}
+                      label={sem}
+                      selected={semester === sem}
+                      onPress={() => {
+                        setSemester(sem);
+                        if (error) setError('');
+                      }}
+                    />
+                  ))}
+                </View>
+              </View>
             </Animated.View>
           ) : null}
           <Field
@@ -227,6 +325,7 @@ export default function Login() {
             textContentType={signup ? 'newPassword' : 'password'}
             onSubmitEditing={submit}
             returnKeyType="go"
+            hint={passwordHint}
             error={error || undefined}
             right={
               <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showPassword ? t.login.hidePassword : t.login.showPassword}>
@@ -237,12 +336,52 @@ export default function Login() {
         </Animated.View>
 
         {signup ? (
-          <View style={styles.checkboxRow}>
-            <Pressable
-              onPress={() => setTermsAccepted((v) => !v)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: termsAccepted }}
-              accessibilityLabel="Aceptar Normas y Política de Privacidad"
+          <View style={styles.checklistWrap}>
+            {[
+              { ok: name.trim().length >= 3, label: 'Nombre' },
+              { ok: email.includes('@') && isTeacherEmail(email) ? true : email.includes('@alumnos.utsv.edu.mx') || email.includes('@utsv.edu.mx'), label: 'Correo UTSV' },
+              ...(!isTeacher
+                ? [
+                    { ok: Boolean(career), label: 'Carrera' },
+                    { ok: Boolean(semester), label: 'Cuatri' },
+                  ]
+                : []),
+              { ok: password.length >= 8, label: 'Clave 8+' },
+              { ok: termsAccepted, label: 'Privacidad' },
+            ].map((step) => (
+              <View
+                key={step.label}
+                style={[
+                  styles.checkPill,
+                  {
+                    backgroundColor: step.ok ? c.tintFill : c.fill,
+                    borderColor: step.ok ? c.tint : c.separator,
+                  },
+                ]}>
+                <Txt variant="caption" color={step.ok ? c.tint : c.secondary} style={{ fontWeight: '700' }}>
+                  {step.ok ? '✓ ' : '○ '}
+                  {step.label}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        <View
+          style={[
+            styles.privacyBanner,
+            {
+              backgroundColor: termsAccepted ? c.tintFill : c.fill,
+              borderColor: termsAccepted ? c.tint : c.separator,
+            },
+          ]}>
+          <Pressable
+            onPress={() => togglePrivacy(!termsAccepted)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: termsAccepted }}
+            accessibilityLabel="Aceptar Aviso de Privacidad y Normas (obligatorio para ingresar)"
+            style={styles.checkboxRow}>
+            <View
               style={[
                 styles.checkboxBox,
                 {
@@ -251,32 +390,36 @@ export default function Login() {
                 },
               ]}>
               {termsAccepted ? <Check size={14} color={c.onTint} strokeWidth={3} /> : null}
-            </Pressable>
-            <Pressable onPress={() => router.push('/terms')} accessibilityRole="button" style={{ flex: 1 }}>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Txt variant="subhead" style={{ fontWeight: '800' }}>
+                Acepto el Aviso de Privacidad (Obligatorio)
+              </Txt>
               <Txt variant="caption" color={c.secondary}>
-                Acepto las{' '}
-                <Txt variant="caption" color={c.label} style={{ textDecorationLine: 'underline', fontWeight: '600' }}>
-                  Normas y Política de Privacidad
-                </Txt>
+                Necesario para ingresar o registrarte.
               </Txt>
-            </Pressable>
-          </View>
-        ) : (
-          <Pressable onPress={() => router.push('/terms')} accessibilityRole="button" style={styles.termsRow}>
-            <Txt variant="caption" color={c.secondary} center>
-              Consulta nuestras{' '}
-              <Txt variant="caption" color={c.label} style={{ textDecorationLine: 'underline', fontWeight: '600' }}>
-                Normas y Política de Privacidad
-              </Txt>
+            </View>
+            <Switch
+              value={termsAccepted}
+              onValueChange={togglePrivacy}
+              trackColor={{ false: c.separator, true: c.tint }}
+              accessibilityLabel="Selector de Aviso de Privacidad"
+            />
+          </Pressable>
+          <Pressable
+            onPress={() => router.push('/terms')}
+            accessibilityRole="button"
+            style={{ paddingTop: 2, paddingLeft: 30, alignSelf: 'flex-start' }}>
+            <Txt variant="caption" color={c.tint} style={{ textDecorationLine: 'underline', fontWeight: '700' }}>
+              Leer Aviso de Privacidad y Normas completo
             </Txt>
           </Pressable>
-        )}
+        </View>
 
         <Button
           title={signup ? t.login.signUpTab : t.login.signInTab}
           onPress={submit}
           loading={busy}
-          disabled={!email || password.length < 8 || (signup && !termsAccepted)}
         />
 
         {!signup ? (
@@ -288,6 +431,7 @@ export default function Login() {
         ) : null}
 
         <SecurityTrustCard compact />
+        </View>
       </ScrollView>
       </KeyboardAvoidingView>
     </View>
@@ -298,8 +442,11 @@ const styles = StyleSheet.create({
   brandContainer: { marginBottom: space.sm },
   icon: { width: 72, height: 72 },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginLeft: 2 },
+  checklistWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  checkPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, borderWidth: 1 },
+  privacyBanner: { borderRadius: radius.lg, borderWidth: 1.5, paddingHorizontal: space.md, paddingVertical: space.sm },
   termsRow: { paddingVertical: space.xs, paddingHorizontal: space.sm },
   checkboxRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
-  checkboxBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  checkboxBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   link: { alignSelf: 'center', padding: space.sm },
 });

@@ -16,6 +16,7 @@ export type Classmate = {
   moodStatus?: string;
   career?: UtsvCareer;
   semester?: string;
+  pronouns?: string;
   featuredBadge?: string;
   favoriteReaction?: string;
   profileNote?: string;

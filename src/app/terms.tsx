@@ -4,12 +4,14 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useResponsive } from '@/application/use-responsive';
 import { Card, SheetHeader, Txt } from '@/components/ui';
 import { brand, radius, space, usePalette } from '@/constants/theme';
 
 export default function TermsAndPrivacyModal() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { shellStyle } = useResponsive();
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
@@ -24,6 +26,7 @@ export default function TermsAndPrivacyModal() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
+          shellStyle(860),
           { paddingBottom: insets.bottom + space.xxxl },
         ]}
         showsVerticalScrollIndicator={false}>

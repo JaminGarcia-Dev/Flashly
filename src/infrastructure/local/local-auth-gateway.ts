@@ -1,6 +1,6 @@
 import { DomainError } from '@/domain/domain-error';
 import type { AuthGateway, KeyValueStore, ProfileUpdate, Unsubscribe } from '@/domain/ports';
-import type { SignInInput, SignUpInput, Student } from '@/domain/student';
+import { normalizeSemester, type SignInInput, type SignUpInput, type Student } from '@/domain/student';
 
 type LocalAccount = {
   name: string;
@@ -12,6 +12,7 @@ type LocalAccount = {
   moodStatus?: string;
   career?: Student['career'];
   semester?: string;
+  pronouns?: string;
   featuredBadge?: string;
   favoriteReaction?: string;
   profileNote?: string;
@@ -40,7 +41,8 @@ const toStudent = (email: string, account: LocalAccount): Student => ({
   bannerTheme: account.bannerTheme,
   moodStatus: account.moodStatus,
   career: account.career,
-  semester: account.semester,
+  semester: normalizeSemester(account.semester) ?? account.semester,
+  pronouns: account.pronouns,
   featuredBadge: account.featuredBadge,
   favoriteReaction: account.favoriteReaction,
   profileNote: account.profileNote,
@@ -79,9 +81,10 @@ export class LocalAuthGateway implements AuthGateway {
     this.emit(toStudent(email, account));
   }
 
-  async signUp({ name, group, career, email }: SignUpInput): Promise<Student> {
+  async signUp({ name, group, career, semester, email }: SignUpInput): Promise<Student> {
     const accounts = await this.store.get<LocalAccounts>(ACCOUNTS, {});
-    accounts[email] = { name, group, ...(career ? { career } : {}) };
+    const normalizedSemester = normalizeSemester(semester) ?? (semester?.trim() || undefined);
+    accounts[email] = { name, group, ...(career ? { career } : {}), ...(normalizedSemester ? { semester: normalizedSemester } : {}) };
     await this.store.set(ACCOUNTS, accounts);
     await this.store.set(SESSION, email);
     const student = toStudent(email, accounts[email]);

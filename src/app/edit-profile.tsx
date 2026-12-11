@@ -9,6 +9,7 @@ import { lookupMusicMetadata } from '@/application/music-metadata';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { CareerPicker } from '@/components/career-picker';
 import { useAvatarUpload } from '@/components/profile/use-avatar-upload';
 import { useAndroidKeyboardPadding } from '@/components/use-keyboard-height';
@@ -42,7 +43,7 @@ import {
   type ProfileBannerId,
   type SocialLinks,
 } from '@/domain/personalization';
-import { PROFILE_LIMITS } from '@/domain/student';
+import { normalizeSemester, PROFILE_LIMITS, PRONOUN_OPTIONS } from '@/domain/student';
 
 type EditTab = 'basic' | 'academic' | 'style' | 'social';
 
@@ -51,6 +52,7 @@ export default function EditProfileScreen() {
   const { t } = useLang();
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { horizontalPadding, shellStyle } = useResponsive();
   const kb = useAndroidKeyboardPadding(insets.bottom, { isModal: true });
   const scrollRef = useRef<ScrollView>(null);
   const canUseGif = isProLegend(student);
@@ -68,7 +70,8 @@ export default function EditProfileScreen() {
   const [bio, setBio] = useState(student?.bio ?? '');
   const [group, setGroup] = useState(student?.group ?? '');
   const [career, setCareer] = useState<UtsvCareer | undefined>(student?.career);
-  const [semester, setSemester] = useState<string | undefined>(student?.semester);
+  const [semester, setSemester] = useState<string | undefined>(normalizeSemester(student?.semester) ?? student?.semester);
+  const [pronouns, setPronouns] = useState(student?.pronouns ?? '');
   const [moodStatus, setMoodStatus] = useState(student?.moodStatus ?? '');
   const [songUrlInput, setSongUrlInput] = useState(initialParsedSong?.url ?? '');
   const [songTitle, setSongTitle] = useState(initialParsedSong?.title ?? '');
@@ -170,6 +173,7 @@ export default function EditProfileScreen() {
         group: group.trim() || undefined,
         career,
         semester,
+        pronouns: pronouns.trim() || undefined,
         moodStatus: moodStatus.trim() || undefined,
         profileSong: cleanSong || undefined,
         avatarFrame,
@@ -212,7 +216,7 @@ export default function EditProfileScreen() {
         />
       </View>
 
-      <View style={styles.tabsWrap}>
+      <View style={[styles.tabsWrap, shellStyle(860), { paddingHorizontal: horizontalPadding }]}>
         <SegmentedControl<EditTab>
           value={tab}
           onChange={setTab}
@@ -229,7 +233,8 @@ export default function EditProfileScreen() {
         ref={scrollRef}
         contentContainerStyle={[
           styles.scroll,
-          { paddingBottom: space.xxxl + insets.bottom + 24 },
+          shellStyle(860),
+          { paddingHorizontal: horizontalPadding, paddingBottom: space.xxxl + insets.bottom + 24 },
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
@@ -324,6 +329,25 @@ export default function EditProfileScreen() {
               placeholder="Ej. 5A, 8B"
               autoCapitalize="characters"
             />
+
+            <View style={styles.fieldGroup}>
+              <Txt variant="footnote" color={c.secondary} style={styles.label}>
+                PRONOMBRES (OPCIONAL E INCLUSIVO)
+              </Txt>
+              <View style={styles.chipWrap}>
+                {PRONOUN_OPTIONS.map((opt) => (
+                  <ChoiceChip
+                    key={opt}
+                    label={opt}
+                    selected={pronouns === opt}
+                    onPress={() => setPronouns(pronouns === opt ? '' : opt)}
+                  />
+                ))}
+              </View>
+              <Txt variant="caption" color={c.tertiary}>
+                Totalmente voluntario. Flashly no solicita datos de sexo biológico.
+              </Txt>
+            </View>
 
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>

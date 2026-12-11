@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashly · Plantilla de Stickers Stack Tecnológico (Tamaño Carta)</title>
+  <style>
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'SpaceMono'; src: url('../../assets/fonts/SpaceMono_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+    :root {
+      --obsidian: #0A0E17;
+      --volt: #D4FF00;
+      --cut: #CBD5E1;
+      --display: 'Bricolage', sans-serif;
+      --body: 'Manrope', sans-serif;
+      --mono: 'SpaceMono', monospace;
+    }
+
+    @page { size: 215.9mm 279.4mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      margin: 0; padding: 0; background: #FFFFFF; font-family: var(--body);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 215.9mm;
+      height: 279.4mm;
+      padding: 10mm 11mm 9mm;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3.5mm;
+      border-bottom: 0.3mm solid #E2E8F0;
+    }
+    .sheet-title {
+      font-family: var(--display); font-weight: 800; font-size: 4.5mm;
+      color: var(--obsidian); letter-spacing: -0.02em;
+    }
+    .sheet-note {
+      font-family: var(--mono); font-size: 2.65mm; color: #64748B; font-weight: 700;
+    }
+
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 4.2mm;
+      padding: 4.5mm 0;
+    }
+
+    .die-badge {
+      border: 0.35mm dashed var(--cut);
+      border-radius: 7.5mm;
+      padding: 2.3mm;
+      background: #FFFFFF;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .badge-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 5.5mm;
+      border: 0.45mm solid rgba(10, 14, 23, 0.14);
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.6mm;
+      padding: 3mm 2.5mm;
+      text-align: center;
+    }
+    .badge-inner.dark {
+      background: var(--obsidian);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+    }
+    .badge-inner svg {
+      width: 24mm;
+      height: 24mm;
+      display: block;
+    }
+    .tech-name {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 4.1mm;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--obsidian);
+    }
+    .badge-inner.dark .tech-name { color: #FFFFFF; }
+    .tech-role {
+      font-family: var(--mono);
+      font-size: 2.35mm;
+      font-weight: 700;
+      color: #64748B;
+      line-height: 1.1;
+    }
+    .badge-inner.dark .tech-role { color: #94A3B8; }
+
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2.8mm;
+      border-top: 0.3mm solid #E2E8F0;
+      font-size: 2.7mm;
+      color: #64748B;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="sheet-header">
+      <span class="sheet-title">Flashly · Stack Tecnológico y Frameworks (16 stickers vectoriales)</span>
+      <span class="sheet-note">HOJA CARTA 21.6 × 27.9 cm · PAPEL ADHESIVO AL 100%</span>
+    </header>
+
+    <div class="grid">
+      <!-- 1. React / React Native -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="-11.5 -10.23 23 20.46">
+          <circle cx="0" cy="0" r="2.05" fill="#61DAFB"/>
+          <g stroke="#61DAFB" stroke-width="1" fill="none">
+            <ellipse rx="11" ry="4.2"/>
+            <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+            <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+          </g>
+        </svg>
+        <div><div class="tech-name">React Native</div><div class="tech-role">UI MÓVIL &amp; WEB</div></div>
+      </div></div>
+
+      <!-- 2. TypeScript -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <rect x="6" y="6" width="88" height="88" rx="16" fill="#3178C6"/>
+          <text x="53" y="76" text-anchor="middle" font-family="Bricolage, sans-serif" font-weight="800" font-size="48" fill="#FFFFFF" letter-spacing="-2">TS</text>
+        </svg>
+        <div><div class="tech-name">TypeScript</div><div class="tech-role">TIPADO ESTRICTO</div></div>
+      </div></div>
+
+      <!-- 3. Expo -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 18 C46.5 18 44 20.8 41.5 25.5 L15 74 C12.5 78.6 15.2 83 19.6 83 C23.2 83 25.4 80.5 28 76 L46.2 44.5 C47.7 41.8 52.3 41.8 53.8 44.5 L72 76 C74.6 80.5 76.8 83 80.4 83 C84.8 83 87.5 78.6 85 74 L58.5 25.5 C56 20.8 53.5 18 50 18 Z" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">Expo SDK</div><div class="tech-role">ROUTER · PWA · APK</div></div>
+      </div></div>
+
+      <!-- 4. CSS3 -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <polygon points="15,10 85,10 78,82 50,91 22,82" fill="#264DE4"/>
+          <polygon points="50,16 79,16 73,77 50,84" fill="#2965F1"/>
+          <polygon points="30,27 70,27 69,36 31,36" fill="#FFFFFF"/>
+          <polygon points="34,46 68,46 67,55 35,55" fill="#FFFFFF"/>
+          <polygon points="58,36 69,36 64.5,73 50,77.5 35.5,73 34.2,61 43.2,61 43.9,66.2 50,68 56.1,66.2 57.4,54.5 58,36" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">CSS3</div><div class="tech-role">ESTILOS &amp; DISEÑO</div></div>
+      </div></div>
+
+      <!-- 5. HTML5 / PWA -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <polygon points="15,10 85,10 78,82 50,91 22,82" fill="#E34F26"/>
+          <polygon points="50,16 79,16 73,77 50,84" fill="#EF652A"/>
+          <path d="M31 28 H69 L68 38 H41 L42 47 H67 L64 72 L50 76 L36 72 L35 60 H44 L44.6 65.5 L50 67 L55.4 65.5 L56.2 55 H33 L31 28 Z" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">HTML5 / PWA</div><div class="tech-role">WEB INSTALABLE</div></div>
+      </div></div>
+
+      <!-- 6. Firebase -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="0 0 100 100">
+          <path d="M24 76 L35 16 C35.6 13 39.8 12.6 41 15.4 L51 35 L66 23 C68.4 21 72 22.4 72.5 25.5 L78 76 L50 91 Z" fill="#FFA000"/>
+          <path d="M24 76 L54 45 L72.5 25.5 L78 76 L50 91 Z" fill="#FFCA28"/>
+          <path d="M24 76 L45 36 L54 53 Z" fill="#F57C00"/>
+        </svg>
+        <div><div class="tech-name">Firebase</div><div class="tech-role">AUTH · FIRESTORE</div></div>
+      </div></div>
+
+      <!-- 7. Cloudflare -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 120 100">
+          <path d="M77 68 H24 C17 68 12 63 12 56 C12 50 16.5 45 22.5 44.3 C24.5 33 34.4 24.5 46.2 24.5 C57.2 24.5 66.5 31.8 69.4 41.8 C71.5 40.8 73.9 40.2 76.5 40.2 C85.5 40.2 92.8 47.2 93.2 56 C98.5 56.6 102.5 61 102.5 66.3 C102.5 67.2 102.3 68 102 68 Z" fill="#F38020"/>
+          <path d="M84 68 H106 C109 68 111 65.5 110.5 62.6 C109.7 57.6 105.4 53.8 100.2 53.8 C98.2 53.8 96.4 54.4 94.8 55.3 C93.5 49.5 88.3 45.2 82.2 45.2 C76.6 45.2 72 48.8 70.3 53.8 L84 68 Z" fill="#FAAD3F"/>
+        </svg>
+        <div><div class="tech-name">Cloudflare</div><div class="tech-role">PAGES &amp; WORKERS</div></div>
+      </div></div>
+
+      <!-- 8. Cloudinary -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 110 100">
+          <path d="M84 72 H28 C18 72 10 64 10 54 C10 45 16.5 37.5 25 36.2 C28.5 24 39.8 15 53 15 C68.5 15 81 27 82 42.2 C91 43.2 98 50.8 98 60 C98 66.8 91.8 72 84 72 Z" fill="#3448C5"/>
+          <path d="M55 37 L42 51 H50 V66 H60 V51 H68 Z" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">Cloudinary</div><div class="tech-role">MEDIA CDN 24 H</div></div>
+      </div></div>
+
+      <!-- 9. JavaScript -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <rect x="6" y="6" width="88" height="88" rx="16" fill="#F7DF1E"/>
+          <text x="58" y="77" text-anchor="middle" font-family="Bricolage, sans-serif" font-weight="800" font-size="48" fill="#0A0E17" letter-spacing="-2">JS</text>
+        </svg>
+        <div><div class="tech-name">JavaScript</div><div class="tech-role">ES2024 RUNTIME</div></div>
+      </div></div>
+
+      <!-- 10. Node.js -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="0 0 100 100">
+          <polygon points="50,8 88,30 88,70 50,92 12,70 12,30" fill="#339933"/>
+          <polygon points="50,18 79,35 79,65 50,82 21,65 21,35" fill="none" stroke="#FFFFFF" stroke-width="3.5" opacity="0.35"/>
+          <text x="50" y="60" text-anchor="middle" font-family="Bricolage, sans-serif" font-weight="800" font-size="28" fill="#FFFFFF">node</text>
+        </svg>
+        <div><div class="tech-name">Node.js</div><div class="tech-role">CLOUD FUNCTIONS</div></div>
+      </div></div>
+
+      <!-- 11. Zod -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <polygon points="50,10 88,38 72,88 28,88 12,38" fill="#3068B7"/>
+          <polygon points="50,10 88,38 50,52 12,38" fill="#4E8AE0"/>
+          <path d="M34 45 H66 L36 74 H66" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div><div class="tech-name">Zod</div><div class="tech-role">VALIDACIÓN SEGURA</div></div>
+      </div></div>
+
+      <!-- 12. Zustand -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="54" r="34" fill="#443E38"/>
+          <circle cx="28" cy="28" r="12" fill="#443E38"/>
+          <circle cx="72" cy="28" r="12" fill="#443E38"/>
+          <circle cx="28" cy="28" r="5.5" fill="#D4FF00"/>
+          <circle cx="72" cy="28" r="5.5" fill="#D4FF00"/>
+          <circle cx="38" cy="50" r="4.5" fill="#FFFFFF"/>
+          <circle cx="62" cy="50" r="4.5" fill="#FFFFFF"/>
+          <ellipse cx="50" cy="63" rx="11" ry="8" fill="#F4F6F9"/>
+          <circle cx="50" cy="60" r="3.5" fill="#0A0E17"/>
+        </svg>
+        <div><div class="tech-name">Zustand</div><div class="tech-role">ESTADO REACTIVO</div></div>
+      </div></div>
+
+      <!-- 13. Jest -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="#C21325"/>
+          <circle cx="34" cy="36" r="7" fill="#FFFFFF"/>
+          <circle cx="50" cy="28" r="7" fill="#FFFFFF"/>
+          <circle cx="66" cy="36" r="7" fill="#FFFFFF"/>
+          <path d="M30 48 C34 68 42 74 50 74 C58 74 66 68 70 48 Z" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">Jest QA</div><div class="tech-role">164 PRUEBAS · 33 SUITES</div></div>
+      </div></div>
+
+      <!-- 14. Android -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="0 0 100 100">
+          <line x1="34" y1="22" x2="25" y2="10" stroke="#3DDC84" stroke-width="5" stroke-linecap="round"/>
+          <line x1="66" y1="22" x2="75" y2="10" stroke="#3DDC84" stroke-width="5" stroke-linecap="round"/>
+          <path d="M22 48 A28 28 0 0 1 78 48 Z" fill="#3DDC84"/>
+          <circle cx="38" cy="36" r="3.5" fill="#0A0E17"/>
+          <circle cx="62" cy="36" r="3.5" fill="#0A0E17"/>
+          <rect x="22" y="52" width="56" height="32" rx="8" fill="#3DDC84"/>
+        </svg>
+        <div><div class="tech-name">Android APK</div><div class="tech-role">APP NATIVA</div></div>
+      </div></div>
+
+      <!-- 15. GitHub -->
+      <div class="die-badge"><div class="badge-inner">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="#181717"/>
+          <path d="M50 22 C34.5 22 22 34.5 22 50 C22 62.4 30 72.9 41.1 76.6 C42.5 76.9 43 76 43 75.3 V70.2 C35.2 71.9 33.6 66.5 33.6 66.5 C32.3 63.3 30.5 62.4 30.5 62.4 C27.9 60.7 30.7 60.7 30.7 60.7 C33.5 60.9 35 63.6 35 63.6 C37.5 67.9 41.6 66.7 43.2 65.9 C43.5 64.1 44.2 62.8 45 62.1 C38.8 61.4 32.3 59 32.3 48.3 C32.3 45.3 33.4 42.8 35.1 40.9 C34.8 40.2 33.9 37.3 35.4 33.5 C35.4 33.5 37.7 32.8 43 36.4 C45.2 35.8 47.6 35.5 50 35.5 C52.4 35.5 54.8 35.8 57 36.4 C62.3 32.8 64.6 33.5 64.6 33.5 C66.1 37.3 65.2 40.2 64.9 40.9 C66.6 42.8 67.7 45.3 67.7 48.3 C67.7 59 61.2 61.4 55 62.1 C56 63 56.9 64.7 56.9 67.3 V75.3 C56.9 76 57.4 76.9 58.9 76.6 C70 72.9 78 62.4 78 50 C78 34.5 65.5 22 50 22 Z" fill="#FFFFFF"/>
+        </svg>
+        <div><div class="tech-name">GitHub</div><div class="tech-role">CÓDIGO &amp; CI</div></div>
+      </div></div>
+
+      <!-- 16. Clean Architecture -->
+      <div class="die-badge"><div class="badge-inner dark">
+        <svg viewBox="0 0 100 100">
+          <polygon points="50,14 86,32 50,50 14,32" fill="#D4FF00"/>
+          <polygon points="50,36 86,54 50,72 14,54" fill="#FFFFFF" opacity="0.88"/>
+          <polygon points="50,56 86,74 50,92 14,74" fill="#0F766E"/>
+        </svg>
+        <div><div class="tech-name">Clean Arch</div><div class="tech-role">4 CAPAS · SOLID</div></div>
+      </div></div>
+    </div>
+
+    <footer class="sheet-foot">
+      <span>Recorta sobre la línea punteada gris — ideales para decorar tu laptop, bitácora y stand.</span>
+      <span>Stack real de Flashly v0.4.0 · INFOMATRIX 2026</span>
+    </footer>
+  </main>
+</body>
+</html>

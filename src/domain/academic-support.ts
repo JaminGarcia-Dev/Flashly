@@ -64,6 +64,55 @@ export const UTSV_CAREER_IDS = Object.keys(UTSV_CAREERS) as [UtsvCareer, ...Utsv
 
 export type AcademicPostType = 'duda' | 'proyecto' | 'apuntes' | 'asesoria';
 
+/** Espacio inclusivo de acompañamiento elegido voluntariamente (nunca recolecta sexo biológico). */
+export type AcademicAudience = 'general' | 'mujeres' | 'hombres' | 'lgbtq';
+
+export type AcademicAudienceMeta = {
+  id: AcademicAudience;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  description: string;
+  color: string;
+};
+
+export const ACADEMIC_AUDIENCES: Record<AcademicAudience, AcademicAudienceMeta> = {
+  general: {
+    id: 'general',
+    label: 'Comunidad General',
+    shortLabel: 'General',
+    badge: '🎓',
+    description: 'Abierto a toda la comunidad estudiantil UTSV.',
+    color: '#0066FF',
+  },
+  mujeres: {
+    id: 'mujeres',
+    label: 'Espacio Mujeres',
+    shortLabel: 'Mujeres',
+    badge: '🤝',
+    description: 'Círculo de mentoría y apoyo seguro entre compañeras y mentoras.',
+    color: '#EC4899',
+  },
+  hombres: {
+    id: 'hombres',
+    label: 'Espacio Hombres',
+    shortLabel: 'Hombres',
+    badge: '🧭',
+    description: 'Círculo de acompañamiento entre compañeros y mentores.',
+    color: '#06B6D4',
+  },
+  lgbtq: {
+    id: 'lgbtq',
+    label: 'Comunidad LGBTQ+',
+    shortLabel: 'LGBTQ+',
+    badge: '🏳️‍🌈',
+    description: 'Espacio respetuoso y seguro para diversidad e inclusión universitaria.',
+    color: '#8B5CF6',
+  },
+};
+
+export const ACADEMIC_AUDIENCE_IDS = Object.keys(ACADEMIC_AUDIENCES) as [AcademicAudience, ...AcademicAudience[]];
+
 export type AcademicAttachment = {
   type: 'pdf' | 'link' | 'image';
   title: string;
@@ -86,14 +135,17 @@ export type AcademicPost = {
   id: string;
   career: UtsvCareer;
   type: AcademicPostType;
+  audience?: AcademicAudience;
   title: string;
   description: string;
   authorId: string;
   authorName: string;
   authorAvatar?: string;
   authorGroup?: string;
+  authorPronouns?: string;
   createdAt: number;
   solved: boolean;
+  helperId?: string;
   likes: string[];
   commentsCount: number;
   attachments?: AcademicAttachment[];
@@ -102,20 +154,29 @@ export type AcademicPost = {
 
 export type NewAcademicPost = Pick<
   AcademicPost,
-  'career' | 'type' | 'title' | 'description' | 'authorId' | 'authorName' | 'authorAvatar' | 'authorGroup'
+  'career' | 'type' | 'title' | 'description' | 'authorId' | 'authorName' | 'authorAvatar' | 'authorGroup' | 'audience' | 'authorPronouns'
 >;
 
 export const ACADEMIC_REWARD_POINTS = 50;
 
-/** Resume las recompensas de mentoría recibidas al ayudar a otros compañeros a resolver sus dudas. */
+/** Resume las recompensas de mentoría recibidas al ayudar a compañeros, conservando historial tras expirar avisos. */
 export const summarizeMentorRewards = (
-  notifications: readonly { kind?: string; recipientId?: string; reaction?: string }[],
+  notifications: readonly { kind?: string; recipientId?: string; reaction?: string; targetId?: string }[],
   uid: string,
+  academicPosts: readonly Pick<AcademicPost, 'id' | 'solved' | 'helperId'>[] = [],
 ): { helps: number; points: number } => {
   if (!uid) return { helps: 0, points: 0 };
-  const helps = notifications.filter(
-    (item) => item.kind === 'academic_post' && item.recipientId === uid && item.reaction === '🏆',
+  const solvedPostIds = new Set(
+    academicPosts.filter((p) => p.solved && p.helperId === uid).map((p) => p.id),
+  );
+  const rewardNotifs = notifications.filter(
+    (item) =>
+      item.kind === 'academic_post' &&
+      item.recipientId === uid &&
+      item.reaction === '🏆' &&
+      (!item.targetId || !solvedPostIds.has(item.targetId)),
   ).length;
+  const helps = solvedPostIds.size + rewardNotifs;
   return { helps, points: helps * ACADEMIC_REWARD_POINTS };
 };
 
@@ -123,6 +184,18 @@ export const filterPostsByCareer = (posts: AcademicPost[], career?: UtsvCareer |
   if (!career || career === 'all') return posts;
   return posts.filter((p) => p.career === career);
 };
+
+export const filterAcademicPosts = (
+  posts: AcademicPost[],
+  filters: { career?: UtsvCareer | 'all'; audience?: AcademicAudience | 'all' },
+): AcademicPost[] =>
+  posts.filter((p) => {
+    if (filters.career && filters.career !== 'all' && p.career !== filters.career) return false;
+    if (filters.audience && filters.audience !== 'all') {
+      return (p.audience ?? 'general') === filters.audience;
+    }
+    return true;
+  });
 
 const CAREER_KEYWORDS: [UtsvCareer, string[]][] = [
   ['gastronomia', ['gastro', 'cocina', 'culinar']],

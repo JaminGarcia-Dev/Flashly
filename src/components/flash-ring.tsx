@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
+import { usePreferences } from '@/application/preferences-store';
 import { brand, gradient, usePalette } from '@/constants/theme';
 import type { WindowPhase } from '@/domain/flash-window';
 
@@ -14,18 +15,26 @@ export function FlashRing({ phase, progress = 1, size = 236, stroke = 16, childr
   children?: React.ReactNode;
 }) {
   const c = usePalette();
+  const calmMode = usePreferences((s) => s.calmMode);
+  const reduceMotion = usePreferences((s) => s.reduceMotion || s.calmMode);
   const [spin] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
-    if (phase !== 'waiting') return;
+    if (phase !== 'waiting' || reduceMotion) {
+      spin.setValue(0);
+      return;
+    }
     const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 9000, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
-  }, [phase, spin]);
+  }, [phase, reduceMotion, spin]);
 
   useEffect(() => {
-    if (phase !== 'open') return;
+    if (phase !== 'open' || reduceMotion) {
+      pulse.setValue(0);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
@@ -34,23 +43,24 @@ export function FlashRing({ phase, progress = 1, size = 236, stroke = 16, childr
     );
     loop.start();
     return () => loop.stop();
-  }, [phase, pulse]);
+  }, [phase, pulse, reduceMotion]);
 
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
   const arc = phase === 'waiting' ? 0.72 : phase === 'open' ? Math.max(0.002, progress) : 1;
-  const strokeColor = phase === 'open' ? brand.flash : phase === 'closed' ? c.tertiary : 'url(#flashGradient)';
+  const ringAccent = calmMode ? c.tint : brand.flash;
+  const strokeColor = phase === 'open' ? ringAccent : phase === 'closed' ? c.tertiary : calmMode ? c.accentText : 'url(#flashGradient)';
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const glowScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.06] });
   const glowOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.18, 0.42] });
 
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      {phase === 'open' ? (
+      {phase === 'open' && !calmMode ? (
         <Animated.View
           style={{
-            position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: brand.flash,
-            opacity: glowOpacity, transform: [{ scale: glowScale }],
+            position: 'absolute', width: size, height: size, borderRadius: size / 2, backgroundColor: ringAccent,
+            opacity: reduceMotion ? 0.22 : glowOpacity, transform: [{ scale: reduceMotion ? 1 : glowScale }],
           }}
         />
       ) : null}

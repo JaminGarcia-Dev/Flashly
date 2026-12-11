@@ -1,9 +1,18 @@
 import React from 'react';
-import { StyleSheet, Text, TextInput, type StyleProp, type TextInputProps, type TextStyle } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  type AccessibilityRole,
+  type AccessibilityState,
+  type StyleProp,
+  type TextInputProps,
+  type TextStyle,
+} from 'react-native';
 
 import { usePreferences } from '@/application/preferences-store';
+import { resolveAccessibleTypography } from '@/domain/accessibility';
 import {
-  LARGE_TEXT_SCALE,
   resolveFontFaceForWeight,
   type,
   useFontFaces,
@@ -12,18 +21,20 @@ import {
   type TypeVariant,
 } from '@/constants/theme';
 
-/** Estilo tipográfico respetando la tipografía elegida y el ajuste de accesibilidad "Texto grande". */
+/** Estilo tipográfico respetando tipografía, escala de texto (Normal / Grande / Extra) y Modo Calma. */
 export const useTypeStyle = (variant: TypeVariant) => {
+  const textScale = usePreferences((s) => s.textScale);
   const largeText = usePreferences((s) => s.largeText);
+  const calmMode = usePreferences((s) => s.calmMode);
   const faces = useFontFaces();
   const base = type[variant];
   const fontFamily = faces[VARIANT_WEIGHT[variant]];
-  if (!largeText) return { ...base, fontFamily };
+  const effectiveScale = textScale !== 'normal' ? textScale : largeText ? 'large' : 'normal';
+  const metrics = resolveAccessibleTypography(base, effectiveScale, calmMode);
   return {
     ...base,
+    ...metrics,
     fontFamily,
-    fontSize: base.fontSize * LARGE_TEXT_SCALE,
-    lineHeight: base.lineHeight * LARGE_TEXT_SCALE,
   };
 };
 
@@ -33,11 +44,29 @@ type TxtProps = {
   center?: boolean;
   numberOfLines?: number;
   selectable?: boolean;
+  accessibilityRole?: AccessibilityRole;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  accessibilityState?: AccessibilityState;
+  accessibilityLiveRegion?: 'none' | 'polite' | 'assertive';
   style?: StyleProp<TextStyle>;
   children: React.ReactNode;
 };
 
-export const Txt = ({ variant = 'body', color, center, numberOfLines, selectable, style, children }: TxtProps) => {
+export const Txt = ({
+  variant = 'body',
+  color,
+  center,
+  numberOfLines,
+  selectable,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityHint,
+  accessibilityState,
+  accessibilityLiveRegion,
+  style,
+  children,
+}: TxtProps) => {
   const c = usePalette();
   const typeStyle = useTypeStyle(variant);
   const faces = useFontFaces();
@@ -54,6 +83,11 @@ export const Txt = ({ variant = 'body', color, center, numberOfLines, selectable
     <Text
       numberOfLines={numberOfLines}
       selectable={selectable}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={accessibilityState}
+      accessibilityLiveRegion={accessibilityLiveRegion}
       style={[typeStyle, { color: color ?? c.label }, center && styles.center, style, fontOverride]}>
       {children}
     </Text>

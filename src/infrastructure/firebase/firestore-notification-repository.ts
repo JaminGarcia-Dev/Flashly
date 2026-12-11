@@ -1,11 +1,16 @@
 import {
-  addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, Timestamp, where,
+  addDoc, collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTimestamp, Timestamp, where,
   type Firestore, type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 
 import type { UtsvCareer } from '@/domain/academic-support';
 import {
-  isNotificationForStudent, type AppNotification, type NewAppNotification, type NotificationKind,
+  computeNotificationExpiry,
+  isNotificationActive,
+  isNotificationForStudent,
+  type AppNotification,
+  type NewAppNotification,
+  type NotificationKind,
 } from '@/domain/notification';
 import type { ErrorListener, NotificationRepository, Unsubscribe } from '@/domain/ports';
 
@@ -16,9 +21,12 @@ const millis = (value: unknown, fallback: number): number =>
 
 const toAppNotification = (d: QueryDocumentSnapshot, now: number): AppNotification => {
   const data = d.data({ serverTimestamps: 'estimate' });
+  const createdAt = millis(data.createdAt, now);
+  const kind = (data.kind as NotificationKind) ?? 'announcement';
+  const rawExpiry = data.expiresAt instanceof Timestamp ? data.expiresAt.toMillis() : undefined;
   return {
     id: d.id,
-    kind: (data.kind as NotificationKind) ?? 'announcement',
+    kind,
     recipientId: typeof data.recipientId === 'string' && data.recipientId ? data.recipientId : undefined,
     career: typeof data.career === 'string' && data.career ? (data.career as UtsvCareer) : undefined,
     actorId: String(data.actorId ?? ''),
@@ -29,11 +37,12 @@ const toAppNotification = (d: QueryDocumentSnapshot, now: number): AppNotificati
     targetId: typeof data.targetId === 'string' && data.targetId ? data.targetId : undefined,
     targetRoute: typeof data.targetRoute === 'string' && data.targetRoute ? data.targetRoute : undefined,
     reaction: typeof data.reaction === 'string' && data.reaction ? data.reaction : undefined,
-    createdAt: millis(data.createdAt, now),
+    createdAt,
+    expiresAt: computeNotificationExpiry(kind, createdAt, rawExpiry),
   };
 };
 
-/** Repositorio en tiempo real de notificaciones de interacciones, anuncios y carrera en Cloud Firestore. */
+/** Repositorio en tiempo real de notificaciones con caducidad de máx 48 h en Cloud Firestore. */
 export class FirestoreNotificationRepository implements NotificationRepository {
   constructor(private readonly db: Firestore) {}
 
@@ -47,9 +56,10 @@ export class FirestoreNotificationRepository implements NotificationRepository {
     const broadcastMap = new Map<string, AppNotification>();
 
     const emit = () => {
+      const now = Date.now();
       const merged = new Map<string, AppNotification>([...broadcastMap, ...directMap]);
       const items = [...merged.values()]
-        .filter((item) => isNotificationForStudent(item, uid, career))
+        .filter((item) => isNotificationForStudent(item, uid, career) && isNotificationActive(item, { now }))
         .sort((a, b) => b.createdAt - a.createdAt)
         .slice(0, 120);
       onChange(items);
@@ -73,7 +83,14 @@ export class FirestoreNotificationRepository implements NotificationRepository {
       (snap) => {
         const now = Date.now();
         directMap.clear();
-        for (const d of snap.docs) directMap.set(d.id, toAppNotification(d, now));
+        for (const d of snap.docs) {
+          const item = toAppNotification(d, now);
+          if (!isNotificationActive(item, { now })) {
+            void deleteDoc(d.ref).catch(() => undefined);
+            continue;
+          }
+          directMap.set(d.id, item);
+        }
         emit();
       },
       onError,
@@ -84,7 +101,10 @@ export class FirestoreNotificationRepository implements NotificationRepository {
       (snap) => {
         const now = Date.now();
         broadcastMap.clear();
-        for (const d of snap.docs) broadcastMap.set(d.id, toAppNotification(d, now));
+        for (const d of snap.docs) {
+          const item = toAppNotification(d, now);
+          if (isNotificationActive(item, { now })) broadcastMap.set(d.id, item);
+        }
         emit();
       },
       onError,
@@ -97,6 +117,8 @@ export class FirestoreNotificationRepository implements NotificationRepository {
   }
 
   async create(notification: NewAppNotification): Promise<void> {
+    const now = Date.now();
+    const expiresAt = computeNotificationExpiry(notification.kind, now, notification.expiresAt);
     await addDoc(collection(this.db, COLLECTION), {
       kind: notification.kind,
       recipientId: notification.recipientId ?? null,
@@ -110,6 +132,11 @@ export class FirestoreNotificationRepository implements NotificationRepository {
       targetRoute: notification.targetRoute ?? null,
       reaction: notification.reaction ?? null,
       createdAt: serverTimestamp(),
+      expiresAt: Timestamp.fromMillis(expiresAt),
     });
+  }
+
+  async remove(notificationId: string): Promise<void> {
+    await deleteDoc(doc(this.db, COLLECTION, notificationId));
   }
 }

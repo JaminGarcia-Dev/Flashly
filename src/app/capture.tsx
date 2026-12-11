@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { RotateCcw, SwitchCamera, X, Zap, ZapOff } from 'lucide-react-native';
+import { ImagePlus, RotateCcw, SwitchCamera, X, Zap, ZapOff } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -297,14 +297,23 @@ export default function Capture() {
 
       <View style={[styles.topBar, { top: insets.top + space.sm }]}>
         <IconButton icon={<X size={22} color="#FFFFFF" />} label={t.common.close} variant="glass" onPress={() => router.back()} disabled={step !== null} />
-        {phase !== 'waiting' ? (
-          <View style={[styles.pill, { backgroundColor: phase === 'open' ? brand.flash : 'rgba(255,255,255,0.18)' }]}>
-            {phase === 'open' ? <Zap size={16} color={brand.flashInk} fill={brand.flashInk} /> : null}
-            <Txt variant="headline" color={phase === 'open' ? brand.flashInk : '#FFFFFF'} style={{ fontVariant: ['tabular-nums'] }}>
-              {phase === 'open' ? mmss(remaining) : t.capture.late}
-            </Txt>
-          </View>
-        ) : null}
+        <View style={styles.stepperPill}>
+          {[
+            { num: '1', label: 'Entorno', active: stage === 'first', done: stage !== 'first' },
+            { num: '2', label: 'Selfie', active: stage === 'second', done: stage === 'review' },
+            { num: '3', label: 'Publicar', active: stage === 'review', done: false },
+          ].map((item, idx) => (
+            <View key={item.num} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              {idx > 0 ? <Txt variant="caption" color="rgba(255,255,255,0.45)">›</Txt> : null}
+              <Txt
+                variant="caption"
+                color={item.active ? brand.flash : item.done ? '#34D399' : 'rgba(255,255,255,0.65)'}
+                style={{ fontWeight: item.active ? '800' : '600' }}>
+                {item.done ? '✓ ' : `${item.num}. `}{item.label}
+              </Txt>
+            </View>
+          ))}
+        </View>
         <IconButton
           icon={flash ? <Zap size={20} color={brand.flash} fill={brand.flash} /> : <ZapOff size={20} color="#FFFFFF" />}
           label={flash ? t.capture.flashOn : t.capture.flashOff}
@@ -313,6 +322,17 @@ export default function Capture() {
           disabled={reviewing || takingPhoto}
         />
       </View>
+
+      {phase !== 'waiting' && !reviewing ? (
+        <View style={styles.timerSubRow} pointerEvents="none">
+          <View style={[styles.pill, { backgroundColor: phase === 'open' ? brand.flash : 'rgba(255,255,255,0.18)' }]}>
+            {phase === 'open' ? <Zap size={14} color={brand.flashInk} fill={brand.flashInk} /> : null}
+            <Txt variant="caption" color={phase === 'open' ? brand.flashInk : '#FFFFFF'} style={{ fontVariant: ['tabular-nums'], fontWeight: '800' }}>
+              {phase === 'open' ? mmss(remaining) : t.capture.late}
+            </Txt>
+          </View>
+        </View>
+      ) : null}
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + space.lg }]}>
         {reviewing ? (
@@ -349,9 +369,21 @@ export default function Capture() {
             />
           </View>
         )}
-        <Txt variant="footnote" color="rgba(255,255,255,0.55)" center>
-          {reviewing ? t.capture.hintReview : stage === 'second' ? t.capture.hintCaptureSecond : t.capture.hintCapture}
+        <Txt variant="footnote" color={stage === 'second' ? brand.flash : 'rgba(255,255,255,0.7)'} center style={{ fontWeight: stage === 'second' ? '800' : '500' }}>
+          {reviewing ? t.capture.hintReview : stage === 'second' ? '✓ Foto 1 guardada · Ahora toma tu 2ª foto para poder publicar' : t.capture.hintCapture}
         </Txt>
+        {!reviewing && Platform.OS === 'web' ? (
+          <Button
+            title="¿Sin cámara? Elegir foto de tu galería"
+            variant="plain"
+            compact
+            icon={<ImagePlus size={16} color="rgba(255,255,255,0.85)" />}
+            onPress={() => {
+              setWebFallbackMode(true);
+              void pickWebPhoto();
+            }}
+          />
+        ) : null}
       </View>
       </KeyboardAvoidingView>
       {webScreenFlashPhase !== 'off' ? (
@@ -371,8 +403,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, borderCurve: 'continuous', overflow: 'hidden', borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#000000',
   },
   hint: { position: 'absolute', bottom: space.lg, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill },
-  topBar: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 36, borderRadius: radius.pill },
+  topBar: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs },
+  stepperPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    height: 34,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(0,0,0,0.62)',
+  },
+  timerSubRow: { position: 'absolute', top: 102, left: 0, right: 0, alignItems: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill },
   bottom: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, gap: space.lg },
   shutterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg },
   shutter: {

@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Sparkles,
   UserPlus,
+  X,
 } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -19,11 +20,12 @@ import { useUnreadChat } from '@/application/chat-store';
 import { useUnreadDirectMessagesCount } from '@/application/direct-messages-store';
 import { useDirectory } from '@/application/directory-store';
 import { useFeed } from '@/application/feed-store';
-import { useNotifications } from '@/application/notifications-store';
+import { useActiveNotifications, useNotifications } from '@/application/notifications-store';
 import { useSession } from '@/application/session-store';
 import { useFlashWindow } from '@/application/use-flash-window';
 import { useLang } from '@/application/use-lang';
 import { useNow } from '@/application/use-now';
+import { useResponsive } from '@/application/use-responsive';
 import { timeAgo } from '@/components/time-format';
 import { Avatar, Card, Chip, IconButton, PressableScale, Txt } from '@/components/ui';
 import { space, usePalette } from '@/constants/theme';
@@ -47,6 +49,8 @@ const notificationVisual = (
       return { bg: c.tintFill, icon: <MessageCircle size={18} color={c.tint} /> };
     case 'academic_post':
       return { bg: c.accentFill, icon: <GraduationCap size={18} color={c.accentText} /> };
+    case 'feedback_reply':
+      return { bg: 'rgba(16, 185, 129, 0.16)', icon: <MessageCircle size={18} color="#10B981" /> };
     case 'announcement':
     default:
       return { bg: 'rgba(255, 197, 61, 0.22)', icon: <Megaphone size={18} color="#D99B00" /> };
@@ -68,6 +72,7 @@ const reactionBadgeLabel = (reaction?: string): string | null => {
 export default function NotificationsScreen() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { horizontalPadding, shellStyle } = useResponsive();
   const { t } = useLang();
   const now = useNow(60_000);
   const student = useSession((s) => s.student);
@@ -79,7 +84,7 @@ export default function NotificationsScreen() {
   const followers = useDirectory((s) => s.followers);
   const unreadChat = useUnreadChat(uid);
   const unreadDMs = useUnreadDirectMessagesCount();
-  const items = useNotifications((s) => s.items);
+  const items = useActiveNotifications();
   const [initialReadAt] = useState(() => useNotifications.getState().lastReadAt);
   const { phase } = useFlashWindow();
 
@@ -97,6 +102,7 @@ export default function NotificationsScreen() {
     : [];
 
   const handleOpenNotification = (item: AppNotification) => {
+    useNotifications.getState().markNotificationSeen(item.id);
     const target = item.targetRoute;
     if (!target) return;
     router.push(target as never);
@@ -104,19 +110,19 @@ export default function NotificationsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={[styles.header, { paddingTop: insets.top + space.sm, borderBottomColor: c.separator }]}>
+      <View style={[styles.header, shellStyle(920), { paddingHorizontal: horizontalPadding, paddingTop: insets.top + space.sm, borderBottomColor: c.separator }]}>
         <IconButton icon={<ChevronLeft size={24} color={c.label} />} label="Volver" variant="plain" size={40} onPress={() => router.back()} />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Txt variant="title3" style={{ fontWeight: '800' }}>
             Notificaciones
           </Txt>
           <Txt variant="caption" color={c.secondary}>
-            Interacciones, anuncios y avisos de tu carrera
+            Solo actividad vigente · se limpia en máx 48 h
           </Txt>
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: space.xl, gap: space.md, paddingBottom: insets.bottom + space.xxl }}>
+      <ScrollView contentContainerStyle={[shellStyle(920), { padding: horizontalPadding, gap: space.md, paddingBottom: insets.bottom + space.xxl }]}>
         {/* Estado del Flash diario */}
         <PressableScale
           onPress={() => router.push(own ? '/(tabs)/today' : '/capture')}
@@ -223,10 +229,17 @@ export default function NotificationsScreen() {
 
                     <View style={{ flex: 1, gap: 3 }}>
                       <View style={styles.titleRow}>
-                        <Txt variant="headline" style={{ flex: 1 }} numberOfLines={2}>
+                        <Txt variant="headline" style={{ flex: 1, minWidth: 0 }} numberOfLines={2}>
                           {item.title}
                         </Txt>
                         {isFresh ? <View style={[styles.unreadDot, { backgroundColor: c.accentText }]} /> : null}
+                        <IconButton
+                          icon={<X size={15} color={c.tertiary} />}
+                          label={`Quitar notificación: ${item.title}`}
+                          variant="plain"
+                          size={28}
+                          onPress={() => void useNotifications.getState().dismissNotification(item.id)}
+                        />
                       </View>
                       {item.body ? (
                         <Txt variant="footnote" color={c.secondary} numberOfLines={3}>

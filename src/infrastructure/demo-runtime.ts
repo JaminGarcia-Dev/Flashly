@@ -11,6 +11,7 @@ import { LocalChangeNotifier } from './local/local-change-notifier';
 import { LocalChatRepository } from './local/local-chat-repository';
 import { LocalDirectMessageRepository } from './local/local-direct-message-repository';
 import { LocalEventRepository } from './local/local-event-repository';
+import { LocalFeedbackRepository } from './local/local-feedback-repository';
 import { LocalMomentRepository } from './local/local-moment-repository';
 import { LocalNotificationRepository } from './local/local-notification-repository';
 import { LocalPhotoStorage } from './local/local-photo-storage';
@@ -28,7 +29,8 @@ export const createDemoVisitorStudent = (): Student => ({
   name: 'Visitante Expo UTSV',
   group: '5-A · Software',
   career: 'ti-software',
-  semester: '5',
+  semester: '5°',
+  pronouns: 'Él',
   bio: 'Cuenta interactiva de demostración — prueba cualquier función sin guardar cambios en la nube.',
   moodStatus: 'En el Congreso UTSV',
   interests: ['Programación', 'Café', 'IA & Robótica'],
@@ -148,11 +150,50 @@ export const createEphemeralDemoServices = (device: {
       events,
       promotions: new LocalPromotionRepository(),
       chat: new LocalChatRepository(),
-      reports: new LocalReportRepository(),
+      reports: new LocalReportRepository([
+        {
+          id: 'demo-rep-1',
+          kind: 'moment',
+          targetId: 'demo-1',
+          authorId: 'demo-luis',
+          reportedBy: 'demo-sofia',
+          createdAt: Date.now() - 18 * 60_000,
+          status: 'pending',
+        },
+      ]),
       stories: new LocalStoryRepository(memoryStore),
       notifications: new LocalNotificationRepository(memoryStore),
       academic: new LocalAcademicRepository(memoryStore),
       directMessages: new LocalDirectMessageRepository(memoryStore),
+      feedback: new LocalFeedbackRepository(memoryStore, [
+        {
+          id: 'demo-fb-1',
+          category: 'suggestion',
+          presetTopic: 'Mejorar filtros de eventos, chat o Apoyo Escolar',
+          message: 'Me encantaría filtrar eventos por carrera y cuatrimestre desde Descubrir.',
+          authorId: initialStudent.uid,
+          authorName: initialStudent.name,
+          authorCareer: 'TI e Innovación',
+          authorSemester: '5°',
+          status: 'replied',
+          createdAt: Date.now() - 3 * 3_600_000,
+          adminReply: '¡Listo! Ya incluimos filtros de carrera y cuatrimestre (1° a 10°) en esta versión.',
+          repliedBy: 'Coordinación UTSV',
+          repliedAt: Date.now() - 30 * 60_000,
+        },
+        {
+          id: 'demo-fb-2',
+          category: 'bug',
+          presetTopic: 'No me llegaron o no se actualizaron las notificaciones',
+          message: '¿Las notificaciones de mensajes vistos se limpian solas?',
+          authorId: 'demo-sofia',
+          authorName: 'Sofía Hernández',
+          authorCareer: 'TI e Innovación',
+          authorSemester: '5°',
+          status: 'pending',
+          createdAt: Date.now() - 25 * 60_000,
+        },
+      ]),
     },
   };
 };

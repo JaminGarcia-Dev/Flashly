@@ -3,6 +3,12 @@ import { create } from 'zustand';
 
 import { loadFontFamily } from '@/constants/fonts';
 import type { Lang } from '@/constants/strings';
+import {
+  ACCESSIBILITY_PRESETS,
+  type AccessibilityPresetId,
+  type ColorVisionMode,
+  type TextScalePreset,
+} from '@/domain/accessibility';
 import { DEFAULT_NOTIFICATION_PREFS, type NotificationPrefs } from '@/domain/notification';
 import {
   FONT_STYLE_KEYS,
@@ -39,8 +45,16 @@ type PreferencesState = {
   theme: ThemeChoice;
   lang: Lang;
   largeText: boolean;
+  textScale: TextScalePreset;
+  colorVisionMode: ColorVisionMode;
+  /** Modo Calma TEA: reduce estímulos visuales, neones y movimiento brusco. */
+  calmMode: boolean;
   /** Reduce animaciones de rebote y transiciones físicas para mayor comodidad visual. */
   reduceMotion: boolean;
+  /** Muestra botones rápidos para escuchar avisos, momentos y dudas en voz alta. */
+  voiceReadAloud: boolean;
+  /** Enfatiza descripciones para lectores de pantalla y guías de foco por teclado. */
+  screenReaderHints: boolean;
   accent: AccentPreset;
   chatBubbleStyle: ChatBubbleStyleId;
   /** Forma de las burbujas de chat. */
@@ -64,7 +78,13 @@ type PreferencesActions = {
   setTheme: (theme: ThemeChoice) => void;
   setLang: (lang: Lang) => void;
   setLargeText: (largeText: boolean) => void;
+  setTextScale: (textScale: TextScalePreset) => void;
+  setColorVisionMode: (mode: ColorVisionMode) => void;
+  setCalmMode: (calmMode: boolean) => void;
   setReduceMotion: (reduceMotion: boolean) => void;
+  setVoiceReadAloud: (enabled: boolean) => void;
+  setScreenReaderHints: (enabled: boolean) => void;
+  applyAccessibilityPreset: (presetId: AccessibilityPresetId) => void;
   setAccent: (accent: AccentPreset) => void;
   setChatBubbleStyle: (style: ChatBubbleStyleId) => void;
   setBubbleShape: (shape: BubbleShapeId) => void;
@@ -113,12 +133,44 @@ const saveLook = (look: Look) => void services.store.set(PREFERENCES.look, look)
  * Preferencias de visualización en un solo estado global:
  * al cambiar una, todas las pantallas se actualizan al instante y se guarda en el teléfono.
  */
+const TEXT_SCALE_KEYS: readonly TextScalePreset[] = ['normal', 'large', 'xlarge'];
+const COLOR_VISION_KEYS: readonly ColorVisionMode[] = ['default', 'high_contrast', 'colorblind_safe'];
+
+const syncWebAccessibilityAttrs = (attrs: {
+  calmMode?: boolean;
+  colorVisionMode?: ColorVisionMode;
+  screenReaderHints?: boolean;
+}) => {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  try {
+    const root = document.documentElement;
+    if (attrs.calmMode !== undefined) {
+      if (attrs.calmMode) root.setAttribute('data-calm', 'true');
+      else root.removeAttribute('data-calm');
+    }
+    if (attrs.colorVisionMode !== undefined) {
+      root.setAttribute('data-vision', attrs.colorVisionMode);
+    }
+    if (attrs.screenReaderHints !== undefined) {
+      if (attrs.screenReaderHints) root.setAttribute('data-focus-rings', 'true');
+      else root.removeAttribute('data-focus-rings');
+    }
+  } catch {
+    // Sin DOM en SSR/tests.
+  }
+};
+
 export const usePreferences = create<PreferencesState & PreferencesActions>()((set, get) => ({
   hydrated: false,
   theme: 'system',
   lang: 'es',
   largeText: false,
+  textScale: 'normal',
+  colorVisionMode: 'default',
+  calmMode: false,
   reduceMotion: false,
+  voiceReadAloud: false,
+  screenReaderHints: false,
   accent: 'volt',
   chatBubbleStyle: 'classic',
   fontStyle: 'inter',
@@ -132,6 +184,9 @@ export const usePreferences = create<PreferencesState & PreferencesActions>()((s
       savedTheme,
       lang,
       largeText,
+      savedTextScale,
+      savedColorVision,
+      savedCalmMode,
       savedAccent,
       savedBubble,
       savedFontStyle,
@@ -139,10 +194,15 @@ export const usePreferences = create<PreferencesState & PreferencesActions>()((s
       savedStealth,
       savedNotifPrefs,
       savedReduceMotion,
+      savedVoiceReadAloud,
+      savedScreenReaderHints,
     ] = await Promise.all([
       services.store.get<ThemeChoice | null>(PREFERENCES.theme, null),
       services.store.get<Lang>(PREFERENCES.lang, 'es'),
       services.store.get<boolean>(PREFERENCES.largeFonts, false),
+      services.store.get<TextScalePreset | null>(PREFERENCES.textScale, null),
+      services.store.get<ColorVisionMode | null>(PREFERENCES.colorVisionMode, 'default'),
+      services.store.get<boolean>(PREFERENCES.calmMode, false),
       services.store.get<AccentPreset | null>(PREFERENCES.accent, 'volt'),
       services.store.get<ChatBubbleStyleId | null>(PREFERENCES.chatBubbleStyle, 'classic'),
       services.store.get<FontStyleId | null>(PREFERENCES.fontStyle, 'inter'),
@@ -150,10 +210,24 @@ export const usePreferences = create<PreferencesState & PreferencesActions>()((s
       services.store.get<boolean>(PREFERENCES.stealthStories, true),
       services.store.get<Partial<NotificationPrefs> | null>(PREFERENCES.notificationPrefs, null),
       services.store.get<boolean>(PREFERENCES.reduceMotion, false),
+      services.store.get<boolean>(PREFERENCES.voiceReadAloud, false),
+      services.store.get<boolean>(PREFERENCES.screenReaderHints, false),
     ]);
     // Versiones anteriores guardaban null para "sistema".
     const theme: ThemeChoice = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'system';
     applyTheme(theme);
+    const textScale: TextScalePreset =
+      savedTextScale && TEXT_SCALE_KEYS.includes(savedTextScale)
+        ? savedTextScale
+        : largeText === true
+          ? 'large'
+          : 'normal';
+    const colorVisionMode: ColorVisionMode =
+      savedColorVision && COLOR_VISION_KEYS.includes(savedColorVision) ? savedColorVision : 'default';
+    const calmMode = savedCalmMode === true;
+    const screenReaderHints = savedScreenReaderHints === true;
+    syncWebAccessibilityAttrs({ calmMode, colorVisionMode, screenReaderHints });
+
     const accent: AccentPreset = savedAccent && ACCENT_KEYS.includes(savedAccent) ? savedAccent : 'volt';
     const chatBubbleStyle: ChatBubbleStyleId = savedBubble && BUBBLE_KEYS.includes(savedBubble) ? savedBubble : 'classic';
     const fontStyle: FontStyleId = savedFontStyle && FONT_STYLE_KEYS.includes(savedFontStyle) ? savedFontStyle : 'inter';
@@ -169,8 +243,13 @@ export const usePreferences = create<PreferencesState & PreferencesActions>()((s
     set({
       theme,
       lang: lang === 'en' ? 'en' : 'es',
-      largeText: largeText === true,
-      reduceMotion: savedReduceMotion === true,
+      largeText: textScale !== 'normal',
+      textScale,
+      colorVisionMode,
+      calmMode,
+      reduceMotion: savedReduceMotion === true || calmMode,
+      voiceReadAloud: savedVoiceReadAloud === true,
+      screenReaderHints,
       accent,
       chatBubbleStyle,
       fontStyle,
@@ -195,13 +274,76 @@ export const usePreferences = create<PreferencesState & PreferencesActions>()((s
   },
 
   setLargeText: (largeText) => {
-    set({ largeText });
+    const textScale: TextScalePreset = largeText ? 'large' : 'normal';
+    set({ largeText, textScale });
     void services.store.set(PREFERENCES.largeFonts, largeText);
+    void services.store.set(PREFERENCES.textScale, textScale);
+  },
+
+  setTextScale: (textScale) => {
+    const largeText = textScale !== 'normal';
+    set({ textScale, largeText });
+    void services.store.set(PREFERENCES.textScale, textScale);
+    void services.store.set(PREFERENCES.largeFonts, largeText);
+  },
+
+  setColorVisionMode: (colorVisionMode) => {
+    syncWebAccessibilityAttrs({ colorVisionMode });
+    set({ colorVisionMode });
+    void services.store.set(PREFERENCES.colorVisionMode, colorVisionMode);
+  },
+
+  setCalmMode: (calmMode) => {
+    syncWebAccessibilityAttrs({ calmMode });
+    set((state) => ({
+      calmMode,
+      reduceMotion: calmMode ? true : state.reduceMotion,
+    }));
+    void services.store.set(PREFERENCES.calmMode, calmMode);
+    if (calmMode) {
+      void services.store.set(PREFERENCES.reduceMotion, true);
+    }
   },
 
   setReduceMotion: (reduceMotion) => {
     set({ reduceMotion });
     void services.store.set(PREFERENCES.reduceMotion, reduceMotion);
+  },
+
+  setVoiceReadAloud: (voiceReadAloud) => {
+    set({ voiceReadAloud });
+    void services.store.set(PREFERENCES.voiceReadAloud, voiceReadAloud);
+  },
+
+  setScreenReaderHints: (screenReaderHints) => {
+    syncWebAccessibilityAttrs({ screenReaderHints });
+    set({ screenReaderHints });
+    void services.store.set(PREFERENCES.screenReaderHints, screenReaderHints);
+  },
+
+  applyAccessibilityPreset: (presetId) => {
+    const preset = ACCESSIBILITY_PRESETS[presetId];
+    if (!preset) return;
+    const s = preset.settings;
+    const largeText = s.textScale !== 'normal';
+    syncWebAccessibilityAttrs({
+      calmMode: s.calmMode,
+      colorVisionMode: s.colorVisionMode,
+      screenReaderHints: s.screenReaderHints,
+    });
+    set({
+      ...s,
+      largeText,
+    });
+    void Promise.all([
+      services.store.set(PREFERENCES.textScale, s.textScale),
+      services.store.set(PREFERENCES.largeFonts, largeText),
+      services.store.set(PREFERENCES.colorVisionMode, s.colorVisionMode),
+      services.store.set(PREFERENCES.calmMode, s.calmMode),
+      services.store.set(PREFERENCES.reduceMotion, s.reduceMotion),
+      services.store.set(PREFERENCES.voiceReadAloud, s.voiceReadAloud),
+      services.store.set(PREFERENCES.screenReaderHints, s.screenReaderHints),
+    ]);
   },
 
   setAccent: (accent) => {

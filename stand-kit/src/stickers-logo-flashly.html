@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashly · Plantilla de Stickers Logo (Tamaño Carta)</title>
+  <style>
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'SpaceMono'; src: url('../../assets/fonts/SpaceMono_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+    :root {
+      --obsidian: #0A0E17;
+      --volt: #D4FF00;
+      --cut: #CBD5E1;
+      --display: 'Bricolage', sans-serif;
+      --body: 'Manrope', sans-serif;
+      --mono: 'SpaceMono', monospace;
+    }
+
+    @page { size: 215.9mm 279.4mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      margin: 0; padding: 0; background: #FFFFFF; font-family: var(--body);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 215.9mm;
+      height: 279.4mm;
+      padding: 10mm 11mm 9mm;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3.5mm;
+      border-bottom: 0.3mm solid #E2E8F0;
+    }
+    .sheet-title {
+      font-family: var(--display); font-weight: 800; font-size: 4.6mm;
+      color: var(--obsidian); letter-spacing: -0.02em;
+    }
+    .sheet-note {
+      font-family: var(--mono); font-size: 2.7mm; color: #64748B; font-weight: 700;
+    }
+
+    .rows {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      padding: 2mm 0;
+    }
+    .row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 4mm;
+    }
+
+    /* Die-cut sticker outer white border + subtle dashed scissor/plotter guide */
+    .die {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 0.35mm dashed var(--cut);
+      padding: 2.6mm;
+      flex-shrink: 0;
+    }
+    .die.sq-lg { width: 56mm; height: 56mm; border-radius: 14mm; }
+    .die.rd-lg { width: 54mm; height: 54mm; border-radius: 50%; }
+    .die.sq-md { width: 43mm; height: 43mm; border-radius: 11mm; }
+    .die.pill-w { width: 61mm; height: 25mm; border-radius: 999px; padding: 2.2mm; }
+    .die.sm { width: 34mm; height: 34mm; border-radius: 9mm; padding: 2.1mm; }
+    .die.sm-rd { width: 34mm; height: 34mm; border-radius: 50%; padding: 2.1mm; }
+
+    /* Inner artwork fill */
+    .art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .art.obs {
+      background: var(--obsidian);
+      border: 0.9mm solid var(--volt);
+    }
+    .art.volt {
+      background: var(--volt);
+      border: 0.9mm solid var(--obsidian);
+    }
+    .art.white {
+      background: #FFFFFF;
+      border: 0.9mm solid var(--obsidian);
+    }
+    .art.sq-lg { border-radius: 11.5mm; }
+    .art.rd-lg { border-radius: 50%; }
+    .art.sq-md { border-radius: 8.8mm; }
+    .art.pill-w { border-radius: 999px; gap: 3.2mm; padding: 0 5mm; }
+    .art.sm { border-radius: 7.2mm; }
+    .art.sm-rd { border-radius: 50%; }
+
+    .art svg.mono-lg { width: 34mm; height: 34mm; display: block; }
+    .art svg.mono-rd { width: 32mm; height: 32mm; display: block; }
+    .art svg.mono-md { width: 25mm; height: 25mm; display: block; }
+    .art svg.mono-pill { width: 11.5mm; height: 11.5mm; display: block; flex-shrink: 0; }
+    .art svg.mono-sm { width: 19.5mm; height: 19.5mm; display: block; }
+
+    .pill-word {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 9.2mm;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .pill-word.light { color: #FFFFFF; }
+    .pill-word.dark { color: var(--obsidian); }
+
+    .volt-accent-dot {
+      position: absolute;
+      top: 3.2mm; right: 3.2mm;
+      width: 3.6mm; height: 3.6mm;
+      border-radius: 50%;
+      background: var(--volt);
+      border: 0.45mm solid var(--obsidian);
+    }
+
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 2.8mm;
+      border-top: 0.3mm solid #E2E8F0;
+      font-size: 2.7mm;
+      color: #64748B;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="sheet-header">
+      <span class="sheet-title">Flashly · Plantilla de Stickers Oficial (18 piezas vectoriales)</span>
+      <span class="sheet-note">HOJA CARTA 21.6 × 27.9 cm · IMPRIMIR AL 100% EN PAPEL ADHESIVO</span>
+    </header>
+
+    <div class="rows">
+      <!-- ROW 1: 3 Large Obsidian + Signal Volt Squircles (56 mm) -->
+      <div class="row">
+        <div class="die sq-lg"><div class="art obs sq-lg"><svg class="mono-lg" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sq-lg"><div class="art obs sq-lg"><svg class="mono-lg" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sq-lg"><div class="art obs sq-lg"><svg class="mono-lg" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+      </div>
+
+      <!-- ROW 2: 3 Large Round Signal Volt + Obsidian Badges (54 mm) -->
+      <div class="row">
+        <div class="die rd-lg"><div class="art volt rd-lg"><svg class="mono-rd" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die rd-lg"><div class="art obs rd-lg"><svg class="mono-rd" viewBox="128 128 768 768"><path fill="#FFFFFF" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die rd-lg"><div class="art volt rd-lg"><svg class="mono-rd" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+      </div>
+
+      <!-- ROW 3: 4 Medium Minimal White + Obsidian Squircles (43 mm) -->
+      <div class="row">
+        <div class="die sq-md"><div class="art white sq-md"><span class="volt-accent-dot"></span><svg class="mono-md" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sq-md"><div class="art obs sq-md"><svg class="mono-md" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sq-md"><div class="art white sq-md"><span class="volt-accent-dot"></span><svg class="mono-md" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sq-md"><div class="art volt sq-md"><svg class="mono-md" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+      </div>
+
+      <!-- ROW 4: 3 Wide Horizontal Wordmark Pill Stickers (61 × 25 mm) -->
+      <div class="row">
+        <div class="die pill-w"><div class="art obs pill-w"><svg class="mono-pill" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg><span class="pill-word light">Flashly</span></div></div>
+        <div class="die pill-w"><div class="art volt pill-w"><svg class="mono-pill" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg><span class="pill-word dark">Flashly</span></div></div>
+        <div class="die pill-w"><div class="art obs pill-w"><svg class="mono-pill" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg><span class="pill-word light">Flashly</span></div></div>
+      </div>
+
+      <!-- ROW 5: 5 Compact Phone-Back Stickers (34 mm) -->
+      <div class="row">
+        <div class="die sm"><div class="art obs sm"><svg class="mono-sm" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sm-rd"><div class="art volt sm-rd"><svg class="mono-sm" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sm"><div class="art white sm"><svg class="mono-sm" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sm-rd"><div class="art obs sm-rd"><svg class="mono-sm" viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+        <div class="die sm"><div class="art volt sm"><svg class="mono-sm" viewBox="128 128 768 768"><path fill="#0A0E17" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div></div>
+      </div>
+    </div>
+
+    <footer class="sheet-foot">
+      <span>Recorta sobre la línea punteada gris para dejar un borde blanco limpio tipo vinyl die-cut.</span>
+      <span>Flashly · INFOMATRIX Veracruz Sur 2026</span>
+    </footer>
+  </main>
+</body>
+</html>

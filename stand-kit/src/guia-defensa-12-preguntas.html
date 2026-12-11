@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashly · Guía de Defensa — 12 Preguntas del Jurado INFOMATRIX 2026</title>
+  <style>
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_400Regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_500Medium.ttf') format('truetype'); font-weight: 500; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'SpaceMono'; src: url('../../assets/fonts/SpaceMono_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+    :root {
+      --obsidian: #0A0E17;
+      --volt: #D4FF00;
+      --porcelain: #F4F6F9;
+      --surface: #FFFFFF;
+      --ink: #0C121E;
+      --ink-sec: #334155;
+      --ink-muted: #55657B;
+      --teal: #0F766E;
+      --hairline: rgba(12, 18, 30, 0.10);
+      --display: 'Bricolage', sans-serif;
+      --body: 'Manrope', sans-serif;
+      --mono: 'SpaceMono', monospace;
+    }
+
+    @page { size: 215.9mm 279.4mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      margin: 0; padding: 0; background: #FFF; font-family: var(--body); color: var(--ink);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .page {
+      width: 215.9mm;
+      height: 279.4mm;
+      background: var(--porcelain);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+
+    .topbar {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      padding: 5mm 12mm;
+      border-bottom: 1.1mm solid var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tb-left { display: flex; align-items: center; gap: 3mm; }
+    .tb-sq {
+      width: 8mm; height: 8mm; border-radius: 2.2mm;
+      background: #101624; border: 0.45mm solid var(--volt);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tb-sq svg { width: 5.2mm; height: 5.2mm; }
+    .tb-title {
+      font-family: var(--display); font-weight: 800; font-size: 4.8mm;
+      letter-spacing: -0.025em; color: #FFFFFF; line-height: 1.05;
+    }
+    .tb-sub { font-size: 2.75mm; color: #B8C4D8; font-weight: 600; margin-top: 0.4mm; }
+    .tb-pill {
+      background: var(--volt); color: var(--obsidian);
+      font-family: var(--mono); font-weight: 700; font-size: 2.95mm;
+      padding: 1.2mm 3.8mm; border-radius: 999px; white-space: nowrap;
+    }
+
+    .content {
+      flex: 1;
+      padding: 4.5mm 12mm 4.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2.6mm;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 0.3mm solid var(--hairline);
+      border-radius: 3.4mm;
+      padding: 3.1mm 4.0mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+    }
+    .qa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5mm;
+    }
+    .qa-head-left {
+      display: flex;
+      align-items: center;
+      gap: 2.4mm;
+    }
+    .q-num {
+      flex: 0 0 6mm; height: 6mm; border-radius: 1.6mm;
+      background: var(--obsidian); color: var(--volt);
+      font-family: var(--mono); font-weight: 700; font-size: 2.8mm;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .q-text {
+      font-family: var(--display); font-weight: 800; font-size: 3.7mm;
+      line-height: 1.15; letter-spacing: -0.02em; color: var(--ink);
+    }
+    .qa-tags { display: flex; align-items: center; gap: 1.5mm; flex-shrink: 0; }
+    .aspect-tag {
+      font-family: var(--mono); font-size: 2.25mm; font-weight: 700;
+      color: var(--teal); background: rgba(15, 118, 110, 0.10);
+      padding: 0.7mm 2.1mm; border-radius: 999px; white-space: nowrap;
+    }
+    .lead-tag {
+      font-family: var(--mono); font-size: 2.2mm; font-weight: 700;
+      color: var(--ink-muted); background: #EAEFF5;
+      padding: 0.7mm 1.9mm; border-radius: 999px; white-space: nowrap;
+    }
+
+    .a-text {
+      font-size: 2.95mm;
+      line-height: 1.38;
+      color: var(--ink-sec);
+      font-weight: 500;
+      padding-left: 8.4mm;
+    }
+    .a-text strong { color: var(--ink); font-weight: 700; }
+    .a-tip {
+      padding-left: 8.4mm;
+      font-size: 2.65mm;
+      line-height: 1.32;
+      color: var(--teal);
+      font-weight: 700;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 2.6mm;
+      background: #EEF2F7;
+      padding: 0.15mm 0.9mm;
+      border-radius: 0.9mm;
+      color: var(--ink);
+    }
+
+    .team-tip-bar {
+      background: var(--obsidian);
+      color: #DCE5F4;
+      border-radius: 3.2mm;
+      padding: 2.9mm 4.2mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4mm;
+      font-size: 2.75mm;
+      line-height: 1.35;
+    }
+    .team-tip-bar strong { color: var(--volt); }
+
+    .footbar {
+      background: #FFFFFF;
+      border-top: 0.3mm solid var(--hairline);
+      padding: 3.2mm 12mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 2.7mm;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .footbar .mono { font-family: var(--mono); font-size: 2.6mm; }
+  </style>
+</head>
+<body>
+  <!-- ================= PAGE 1: PREGUNTAS 01 – 06 ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <div>
+          <div class="tb-title">Guía de Defensa · 12 Preguntas del Jurado</div>
+          <div class="tb-sub">Flashly · Proyecto 41718 · INFOMATRIX Veracruz Sur 2026 (Nivel Universidad · Desarrollo de Software)</div>
+        </div>
+      </div>
+      <span class="tb-pill">PÁG. 1 / 2</span>
+    </header>
+
+    <main class="content">
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">01</span><h2 class="q-text">¿Qué diferencia a Flashly de otras redes sociales?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Innovación</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          Redes como Instagram, Facebook o BeReal son públicas y no verifican quién pertenece a tu escuela, mientras WhatsApp mezcla avisos oficiales con ruido (80% pierde avisos). <strong>Flashly une tres pilares en un entorno privado:</strong> correo escolar verificado, dinámica efímera de 24 h que genera hábito diario y módulos académicos reales (avisos fijos, Apoyo Escolar por carrera y convenios QR sin exponer correo).
+        </p>
+        <div class="a-tip">Remate: Es multi-institución (institution.ts), lista para adaptarse a cualquier plantel sin reescribir código.</div>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">02</span><h2 class="q-text">¿Cómo seleccionaron a los 30 participantes?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Metodología</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          Aplicamos un <strong>muestreo no probabilístico por conveniencia de participación voluntaria</strong> en el entorno piloto de la UTSV los días 14 y 15 de noviembre. Invitamos abiertamente buscando diversidad de perfiles: <strong>16 hombres y 14 mujeres</strong>; 53.3% de TI/Software, 33.3% de otras ingenierías/licenciaturas UTSV y 13.3% externos/egresados, en Android (63.3%) e iOS (36.7%).
+        </p>
+        <div class="a-tip">Remate: Con consentimiento informado, anonimato total y derecho a omitir ítems (por eso facilidad tiene 29/30 válidos).</div>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">03</span><h2 class="q-text">¿Cómo validaron el instrumento de evaluación?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Rigor científico</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          El cuestionario de 19 ítems tiene <strong>validez de contenido sustentada en literatura arbitrada</strong>, tomando las dimensiones del <strong>Modelo TAM (Davis, 1989)</strong> —utilidad percibida y facilidad de uso— más variables de sobrecarga, confianza y apoyo entre pares, y fue <strong>revisado por nuestra asesora académica</strong> antes de aplicarse.
+        </p>
+        <div class="a-tip">Honestidad científica: Por el tamaño piloto (n = 30), el cálculo formal de confiabilidad (Alfa de Cronbach) se contempla en el estudio longitudinal.</div>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">04</span><h2 class="q-text">¿Cómo comprobaron la hipótesis en solo dos días?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Evidencia científica</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          Con rigor científico, en dos días <strong>no se mide impacto a largo plazo</strong>, sino <strong>evidencia empírica preliminar transversal</strong> sobre la percepción tras usar el prototipo real. Por eso la hipótesis evalúa si Flashly <em>favorece la percepción</em> de difusión (<strong>93.3%</strong>), confianza (<strong>90.0%</strong>) y colaboración (<strong>90.0%</strong>), logrando <strong>9.30/10</strong> de recomendación.
+        </p>
+        <div class="a-tip">Remate: Declaramos abiertamente el carácter transversal como limitación y proponemos un estudio longitudinal de un cuatrimestre.</div>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">05</span><h2 class="q-text">¿Cómo protegen los datos personales?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Seguridad</span><span class="lead-tag">José Jamín</span></div>
+        </div>
+        <p class="a-text">
+          Con <strong>privacidad por diseño</strong>: la encuesta piloto no recolectó nombres ni matrículas. En la app, correo, tokens y preferencias viven aislados en <code>users/{uid}/private/config</code> (solo su titular vía Firestore Rules), el radar escolar usa <strong>0 GPS</strong>, los QR de convenios no exponen correo, la conexión va cifrada con TLS y los medios efímeros se purgan a las 24 h.
+        </p>
+        <div class="a-tip">Si preguntan por E2EE: Aclarar con transparencia que hoy usamos TLS + reglas estrictas, y en la siguiente fase sumamos adjuntos firmados y App Check.</div>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">06</span><h2 class="q-text">¿Qué sucede si un estudiante deja la institución?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Control de acceso</span><span class="lead-tag">José Jamín</span></div>
+        </div>
+        <p class="a-text">
+          Hoy el acceso requiere correo escolar verificado y cualquier cuenta puede deshabilitarse en Firebase Auth si deja de ser activa, además de permitir exportación JSON o baja voluntaria. Al integrarse formalmente con una universidad, la arquitectura contempla <strong>SSO institucional (Google Workspace / Microsoft 365 EDU) o revalidación cuatrimestral</strong> para revocar bajas o migrar a perfil de egresado.
+        </p>
+      </article>
+    </main>
+
+    <footer class="footbar">
+      <span>Bárbara Alejandra Díaz Pérez · José Jamín García García · Asesora: Mtra. Esbeidy Gómez Manuel</span>
+      <span class="mono">flashly-utsv.pages.dev/demo</span>
+    </footer>
+  </section>
+
+  <!-- ================= PAGE 2: PREGUNTAS 07 – 12 ================= -->
+  <section class="page">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-sq"><svg viewBox="128 128 768 768"><path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/></svg></div>
+        <div>
+          <div class="tb-title">Guía de Defensa · 12 Preguntas del Jurado</div>
+          <div class="tb-sub">Flashly · Proyecto 41718 · INFOMATRIX Veracruz Sur 2026 (Nivel Universidad · Desarrollo de Software)</div>
+        </div>
+      </div>
+      <span class="tb-pill">PÁG. 2 / 2</span>
+    </header>
+
+    <main class="content">
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">07</span><h2 class="q-text">¿Por qué el contenido desaparece después de 24 horas?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Justificación funcional</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          Por tres motivos: <strong>autenticidad</strong> (Pinch et al., 2025 demuestran que lo efímero reduce la presión social), <strong>privacidad</strong> (evita acumular historiales fotográficos permanentes de estudiantes) y <strong>eficiencia de almacenamiento</strong> (un Cloudflare Worker purga medios mayores a 24 h). En contraste, avisos oficiales, eventos y Apoyo Escolar <strong>permanecen disponibles</strong>.
+        </p>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">08</span><h2 class="q-text">¿Cuánto costaría implementar Flashly en otra universidad?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Viabilidad económica</span><span class="lead-tag">José Jamín</span></div>
+        </div>
+        <p class="a-text">
+          El costo técnico de adaptación es mínimo porque <code>institution.ts</code> parametriza dominios, carreras y espacios sin reprogramar, y la infraestructura <em>serverless</em> permite correr un <strong>piloto de hasta 500 alumnos en capas gratuitas o costo marginal</strong>. Como modelo Campus SaaS, proponemos piloto gratuito de un cuatrimestre y suscripción institucional accesible (~$3,900 MXN/mes o ~$15 MXN/alumno/año), apoyado con convenios locales y mejoras opcionales Plus/Pro.
+        </p>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">09</span><h2 class="q-text">¿Cómo garantizarán la participación sostenida?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Adopción tecnológica</span><span class="lead-tag">José Jamín</span></div>
+        </div>
+        <p class="a-text">
+          Los portales escolares fracasan porque solo se consultan en inscripciones. Flashly combina <strong>utilidad académica frecuente</strong> (becas, calendario y alertas de Apoyo Escolar por carrera) con <strong>hábito diario ligero</strong> (alerta sorpresa de 2 minutos, notas 24 h y sistema de rachas) más beneficios tangibles en <strong>convenios locales con QR</strong>.
+        </p>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">10</span><h2 class="q-text">¿Qué sucede cuando la conexión a internet es lenta?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Rendimiento</span><span class="lead-tag">José Jamín</span></div>
+        </div>
+        <p class="a-text">
+          Lo medimos en red simulada de <strong>1.6 Mb/s con CPU ×4</strong>: al cargar fuentes bajo demanda (<strong>−85.2%</strong>) y reducir <strong>50.3%</strong> el peso inicial de la PWA (<code>19.64 → 9.77 MB</code>), el LCP en red lenta bajó <strong>48.9%</strong> (<code>103.7 → 53.1 s</code>). Además, el Service Worker (<code>sw.js</code>) cachea activos y los DMs usan lotes atómicos con <strong>reintento idempotente</strong> y paginación por cursor para no duplicar mensajes.
+        </p>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">11</span><h2 class="q-text">¿Cómo moderan el acoso y el contenido inapropiado?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Responsabilidad social</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          En tres capas: <strong>prevención</strong> (identidad escolar verificada sin anonimato), <strong>control del estudiante</strong> (solicitudes previas en DMs, <strong>bloqueo bidireccional en servidor</strong>, alertas sin vista previa y botón de reporte) y <strong>automatización</strong> (Cloud Functions de moderación con ocultamiento por reportes acumulados y purga 24 h), con cola humana institucional planificada para producción.
+        </p>
+      </article>
+
+      <article class="qa-card">
+        <div class="qa-head">
+          <div class="qa-head-left"><span class="q-num">12</span><h2 class="q-text">¿Qué evidencia demuestra que mejoró la colaboración estudiantil?</h2></div>
+          <div class="qa-tags"><span class="aspect-tag">Impacto</span><span class="lead-tag">Bárbara</span></div>
+        </div>
+        <p class="a-text">
+          En el diagnóstico previo, <strong>70.0% (21/30)</strong> reportó dificultad para encontrar apoyo entre pares. Tras probar Flashly, <strong>90.0% (27/30, media 4.67/5)</strong> calificó el módulo de Apoyo Escolar como útil para resolver dudas y <strong>83.3%</strong> valoró positivamente la mensajería. Esto confirma alta pertinencia y disposición de uso; el incremento cuantitativo sostenido se medirá en el estudio longitudinal.
+        </p>
+      </article>
+
+      <div class="team-tip-bar">
+        <div><strong>Tip de defensa en equipo (5–7 min + Q&amp;A):</strong> Bárbara lidera metodología, piloto e impacto (#1–#4, #7, #11–#12); José Jamín lidera seguridad, arquitectura, rendimiento y negocio (#5–#6, #8–#10). Cédanse la palabra con naturalidad y muestren el prototipo o código en vivo cuando respalde una respuesta.</div>
+      </div>
+    </main>
+
+    <footer class="footbar">
+      <span>UTSV Campus Nanchital · Ingeniería en Gestión y Desarrollo de Software Multiplataforma</span>
+      <span class="mono">github.com/JaminGarcia-Dev/Flashly</span>
+    </footer>
+  </section>
+</body>
+</html>

@@ -24,14 +24,15 @@ import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
 import { useResolvedAvatar } from '@/application/use-resolved-avatar';
 import { getCardSurfaceStyle } from '@/components/appearance/surface-styles';
-import { brand, elevation, motion, radius, space, usePalette } from '@/constants/theme';
+import { useReducedMotion, brand, elevation, motion, radius, space, usePalette } from '@/constants/theme';
+import { buildAccessibleMomentAnnouncement } from '@/domain/accessibility';
 import { REACTION_META, summarizeReactions, type Moment, type ReactionType } from '@/domain/moment';
 import { isCampusPlace } from '@/domain/place';
 import { services } from '@/infrastructure/container';
 
 import { MomentCommentsModal } from './moment-comments-modal';
 import { timeAgo } from './time-format';
-import { Avatar, Chip, IconButton, PixelBolt, PixelCap, PixelFlame, PixelHeart, playHaptic, PressableScale, Txt, VerifiedBadge } from './ui';
+import { Avatar, Chip, IconButton, PixelBolt, PixelCap, PixelFlame, PixelHeart, playHaptic, PressableScale, SpeakButton, Txt, VerifiedBadge } from './ui';
 
 type MomentCardProps = {
   moment: Moment;
@@ -179,10 +180,13 @@ const MomentMedia = ({ moment, burst, onDoubleTap }: { moment: Moment; burst: Sh
 /** Publicación del día con FlashMoji dinámico y selección visual de reacciones. */
 export const MomentCard = memo(({ moment, uid, now, onLike, onMore, onAuthorPress, onReport }: MomentCardProps) => {
   const c = usePalette();
+  const reduceMotion = useReducedMotion();
   const { t } = useLang();
   const prefCardStyle = usePreferences((s) => s.cardStyle);
+  const voiceReadAloud = usePreferences((s) => s.voiceReadAloud);
   const selectedReaction: ReactionType | null =
     moment.reactions?.[uid] ?? (moment.likes.includes(uid) ? 'heart' : null);
+  const momentSummary = buildAccessibleMomentAnnouncement(moment, timeAgo(t.time, moment.createdAt, now));
 
   const burst = useSharedValue(0);
 
@@ -213,11 +217,13 @@ export const MomentCard = memo(({ moment, uid, now, onLike, onMore, onAuthorPres
 
   const handleReact = (type: ReactionType) => {
     playHaptic('medium');
-    const anim = withSequence(withSpring(1.5, motion.spring.snappy), withSpring(1, motion.spring.bouncy));
-    if (type === 'flame') flameScale.set(anim);
-    else if (type === 'bolt') boltScale.set(anim);
-    else if (type === 'cap') capScale.set(anim);
-    else heartScale.set(anim);
+    if (!reduceMotion) {
+      const anim = withSequence(withSpring(1.5, motion.spring.snappy), withSpring(1, motion.spring.bouncy));
+      if (type === 'flame') flameScale.set(anim);
+      else if (type === 'bolt') boltScale.set(anim);
+      else if (type === 'cap') capScale.set(anim);
+      else heartScale.set(anim);
+    }
 
     onLike(moment, type);
     if (selectedReaction !== type) {
@@ -227,7 +233,9 @@ export const MomentCard = memo(({ moment, uid, now, onLike, onMore, onAuthorPres
 
   const doubleTapLike = () => {
     playHaptic('heavy');
-    burst.set(withSequence(withSpring(1, motion.spring.bouncy), withDelay(400, withTiming(0, { duration: 220 }))));
+    if (!reduceMotion) {
+      burst.set(withSequence(withSpring(1, motion.spring.bouncy), withDelay(400, withTiming(0, { duration: 220 }))));
+    }
     handleReact('heart');
   };
 
@@ -361,14 +369,21 @@ export const MomentCard = memo(({ moment, uid, now, onLike, onMore, onAuthorPres
               ) : null}
             </PressableScale>
           </View>
-          <Txt variant="caption" color={c.secondary} style={{ textAlign: 'right', flex: 1 }}>
+          <Txt variant="caption" color={c.secondary} style={{ textAlign: 'right', flexShrink: 1, minWidth: 80 }}>
             {selectedReaction ? REACTION_META[selectedReaction].label : t.moment.likes(moment.likes.length)}
           </Txt>
         </View>
-        {moment.caption ? (
-          <Txt variant="callout" style={styles.caption}>
-            {moment.caption}
-          </Txt>
+        {moment.caption || voiceReadAloud ? (
+          <View style={styles.captionRow}>
+            {moment.caption ? (
+              <Txt variant="callout" style={{ flex: 1 }}>
+                {moment.caption}
+              </Txt>
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
+            <SpeakButton id={`moment-${moment.id}`} text={momentSummary} />
+          </View>
         ) : null}
       </View>
 
@@ -402,9 +417,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill,
   },
   burst: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
-  foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: space.md },
-  reactionsCluster: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  reactionPill: { width: 34, height: 34, borderRadius: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  reactionPillWide: { width: 'auto', paddingHorizontal: 10 },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.xs, paddingHorizontal: space.lg, paddingTop: space.md },
+  reactionsCluster: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, flexShrink: 1 },
+  reactionPill: { minWidth: 34, minHeight: 34, paddingVertical: 4, paddingHorizontal: 4, borderRadius: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  reactionPillWide: { paddingHorizontal: 10 },
+  captionRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
   caption: { paddingHorizontal: space.lg, paddingTop: space.sm },
 });

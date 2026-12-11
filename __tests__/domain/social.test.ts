@@ -28,9 +28,10 @@ describe('chat del campus', () => {
     expect(byKey.m1).toMatchObject({ first: true, last: true });
   });
 
-  it('cuenta como no leídos solo los mensajes nuevos de otras personas', () => {
+  it('cuenta como no leídos solo los mensajes nuevos de otras personas y aún activos (<24 h)', () => {
     const messages = [msg('a', 'luis', at(11)), msg('b', 'ana', at(11, 30)), msg('c', 'luis', at(9))];
-    expect(countUnread(messages, 'ana', at(10))).toBe(1);
+    expect(countUnread(messages, 'ana', at(10), at(12))).toBe(1);
+    expect(countUnread(messages, 'ana', at(10), at(12, 0, 2))).toBe(0);
   });
 });
 

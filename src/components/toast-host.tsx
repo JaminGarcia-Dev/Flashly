@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 
 import { useToast } from '@/application/toast-store';
-import { elevation, radius, space, usePalette } from '@/constants/theme';
+import { useReducedMotion, elevation, radius, space, usePalette } from '@/constants/theme';
 
 import { Txt } from './ui';
 
@@ -16,6 +16,7 @@ const VISIBLE_MS = 2600;
 /** Aviso flotante: baja desde arriba con un resorte y se va solo. Se descarta con un toque. */
 export const ToastHost = () => {
   const c = usePalette();
+  const reduceMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const current = useToast((s) => s.current);
   const hide = useToast((s) => s.hide);
@@ -34,7 +35,10 @@ export const ToastHost = () => {
 
   const toastView = (
     <View pointerEvents="box-none" style={[styles.host, { top: insets.top + space.sm }]}>
-      <Animated.View key={current.id} entering={FadeInUp.springify().damping(18)} exiting={FadeOutUp.duration(180)}>
+      <Animated.View
+        key={current.id}
+        entering={reduceMotion ? undefined : FadeInUp.springify().damping(18)}
+        exiting={reduceMotion ? undefined : FadeOutUp.duration(180)}>
         <Pressable
           onPress={() => hide(current.id)}
           accessibilityRole="alert"
@@ -56,6 +60,6 @@ const styles = StyleSheet.create({
   host: { position: 'absolute', left: space.lg, right: space.lg, alignItems: 'center', zIndex: 1000, elevation: 1000 },
   toast: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md,
-    borderRadius: radius.pill, borderCurve: 'continuous', maxWidth: 520,
+    borderRadius: radius.pill, borderCurve: 'continuous', maxWidth: 520, width: 'auto', flexShrink: 1,
   },
 });

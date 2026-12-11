@@ -41,7 +41,7 @@ service cloud.firestore {
         return d.keys().hasOnly([
             'name', 'group', 'email', 'createdAt', 'bio', 'photoUrl', 'following', 'isAdmin',
             'termsAcceptedAt', 'termsVersion',
-            'avatarFrame', 'bannerTheme', 'moodStatus', 'career', 'semester', 'featuredBadge',
+            'avatarFrame', 'bannerTheme', 'moodStatus', 'career', 'semester', 'pronouns', 'featuredBadge',
             'favoriteReaction', 'profileNote', 'profileNoteUpdatedAt', 'profileSong', 'socialLinks',
             'pinnedMoments', 'interests', 'cardStyle', 'showStreakBuddy', 'publishedDays', 'expoPushToken'
           ])
@@ -55,6 +55,7 @@ service cloud.firestore {
           && optionalText(d, 'moodStatus', 40)
           && optionalText(d, 'career', 40)
           && optionalText(d, 'semester', 20)
+          && optionalText(d, 'pronouns', 24)
           && optionalText(d, 'featuredBadge', 40)
           && optionalText(d, 'favoriteReaction', 16)
           && optionalText(d, 'profileNote', 60)
@@ -104,8 +105,8 @@ service cloud.firestore {
       // Cada quien puede consultar si ya publicó (su propio documento).
       // Para ver los demás hay que haber publicado en la misma ventana: "si no publicas, no ves".
       allow get: if isStudent()
-        && (momentId.matches('^[0-9-]+_' + request.auth.uid + '$') || publishedIn(resource.data.windowId));
-      allow list: if isStudent() && publishedIn(resource.data.windowId);
+        && (momentId.matches('^[0-9-]+_' + request.auth.uid + '$') || publishedIn(resource.data.windowId) || isAdmin());
+      allow list: if isStudent() && (publishedIn(resource.data.windowId) || isAdmin());
 
       // Una publicación por día: el id siempre es dia_usuario.
       allow create: if isStudent()
@@ -165,7 +166,10 @@ service cloud.firestore {
         && request.resource.data.authorId is string
         && request.resource.data.createdAt == request.time;
       allow read: if isAdmin();
-      allow update, delete: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedBy', 'resolvedAt'])
+        && request.resource.data.status in ['pending', 'removed', 'dismissed'];
+      allow delete: if isAdmin();
     }
 
     // Eventos y anuncios escolares del campus: solo crear o borrar (nunca editar).
@@ -173,7 +177,7 @@ service cloud.firestore {
       function validEvent(d) {
         return d.keys().hasOnly([
             'title', 'description', 'location', 'imageUrl', 'imageAspect', 'imageFit', 'kind',
-            'isPermanent', 'startsAt', 'endsAt', 'createdBy', 'createdAt'
+            'isPermanent', 'targetCareer', 'targetSemester', 'startsAt', 'endsAt', 'createdBy', 'createdAt'
           ])
           && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
           && optionalText(d, 'description', 280)
@@ -183,6 +187,8 @@ service cloud.firestore {
           && (!('imageFit' in d) || d.imageFit == null || d.imageFit in ['cover', 'contain'])
           && (!('kind' in d) || d.kind in ['evento', 'aviso'])
           && (!('isPermanent' in d) || d.isPermanent is bool)
+          && optionalText(d, 'targetCareer', 40)
+          && optionalText(d, 'targetSemester', 20)
           && d.startsAt is timestamp && d.endsAt is timestamp && d.endsAt > d.startsAt
           && d.createdBy == request.auth.uid;
       }
@@ -285,28 +291,33 @@ service cloud.firestore {
       }
     }
 
-    // Notificaciones: solo el destinatario lee sus notificaciones directas; solo admins emiten anuncios globales.
+    // Notificaciones: solo el destinatario lee sus notificaciones directas; solo admins emiten anuncios o respuestas oficiales.
     match /notifications/{notifId} {
       allow read: if isStudent()
         && (resource.data.recipientId == request.auth.uid || resource.data.recipientId == null || isAdmin());
       allow create: if isStudent()
         && request.resource.data.actorId == request.auth.uid
-        && request.resource.data.kind in ['story_reaction', 'story_comment', 'moment_reaction', 'moment_comment', 'academic_post', 'announcement']
+        && request.resource.data.kind in ['story_reaction', 'story_comment', 'moment_reaction', 'moment_comment', 'academic_post', 'announcement', 'feedback_reply']
         && (request.resource.data.kind != 'announcement' || isAdmin())
+        && (request.resource.data.kind != 'feedback_reply' || isAdmin())
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 120
         && request.resource.data.body is string
         && request.resource.data.body.size() <= 260
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin()
+        || (isStudent() && (resource.data.recipientId == request.auth.uid || resource.data.actorId == request.auth.uid));
     }
 
-    // Apoyo escolar UTSV: publicaciones y respuestas persistentes.
+    // Apoyo escolar UTSV: publicaciones inclusivas y respuestas persistentes.
     match /academicPosts/{postId} {
       allow read: if isStudent();
       allow create: if isStudent()
         && request.resource.data.authorId == request.auth.uid
+        && (!('audience' in request.resource.data) || request.resource.data.audience in ['general', 'mujeres', 'hombres', 'lgbtq'])
+        && optionalText(request.resource.data, 'authorPronouns', 24)
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 120
@@ -315,9 +326,11 @@ service cloud.firestore {
         && request.resource.data.description.size() <= 600
         && request.resource.data.createdAt == request.time;
       allow update: if isStudent()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'commentsCount', 'solved'])
-        && (!('solved' in request.resource.data)
-            || request.resource.data.solved == resource.data.get('solved', false)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'commentsCount', 'solved', 'helperId'])
+        && ((!('solved' in request.resource.data) || request.resource.data.solved == resource.data.get('solved', false))
+            || resource.data.authorId == request.auth.uid
+            || isAdmin())
+        && ((!('helperId' in request.resource.data) || request.resource.data.helperId == resource.data.get('helperId', null))
             || resource.data.authorId == request.auth.uid
             || isAdmin());
       allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
@@ -387,6 +400,27 @@ service cloud.firestore {
           && optionalText(request.resource.data, 'text', 2000);
         allow delete: if isStudent() && isParticipant() && resource.data.senderId == request.auth.uid;
       }
+    }
+
+    // Buzón de Quejas y Sugerencias KISS: cada alumno lee/envía los suyos; Admin atiende y responde.
+    match /feedback/{feedbackId} {
+      allow read: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
+      allow create: if isStudent()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.category in ['bug', 'suggestion', 'complaint', 'safety']
+        && request.resource.data.status == 'pending'
+        && optionalText(request.resource.data, 'presetTopic', 120)
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && optionalText(request.resource.data, 'authorCareer', 60)
+        && optionalText(request.resource.data, 'authorSemester', 20)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminReply', 'repliedBy', 'repliedAt', 'status'])
+        && request.resource.data.status in ['pending', 'replied', 'resolved']
+        && optionalText(request.resource.data, 'adminReply', 500)
+        && optionalText(request.resource.data, 'repliedBy', 60);
+      allow delete: if isStudent() && (resource.data.authorId == request.auth.uid || isAdmin());
     }
   }
 }

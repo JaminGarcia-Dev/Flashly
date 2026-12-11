@@ -22,16 +22,21 @@ export const Card = ({ children, style, padded = true, variant = 'default' }: Ca
   const c = usePalette();
   const isDark = c.scheme === 'dark';
   const prefCardStyle = usePreferences((s) => s.cardStyle);
+  const colorVision = usePreferences((s) => s.colorVisionMode);
+  const calmMode = usePreferences((s) => s.calmMode);
+  const highContrast = colorVision === 'high_contrast';
 
   const defaultBg = variant === 'elevated' ? c.elevated : variant === 'subtle' ? c.fill : c.card;
-  const cardStyle = getCardSurfaceStyle(prefCardStyle, c, { defaultBackground: defaultBg });
+  const effectiveStyle = calmMode && prefCardStyle === 'glass' ? 'filled' : prefCardStyle;
+  const cardStyle = getCardSurfaceStyle(effectiveStyle, c, { defaultBackground: defaultBg });
 
   return (
     <View
       style={[
         styles.card,
         cardStyle,
-        !isDark && elevation.card,
+        highContrast && { borderColor: c.separator, borderWidth: 1.5 },
+        !isDark && !calmMode && elevation.card,
         padded && styles.padded,
         style,
       ]}>

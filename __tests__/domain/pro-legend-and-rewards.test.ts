@@ -89,5 +89,25 @@ describe('Flashly Pro Legend para admins y recompensas de Apoyo Escolar', () => 
       helps: 1,
       points: ACADEMIC_REWARD_POINTS,
     });
+
+    // Conserva puntos de mentoría mediante academicPosts aunque las notificaciones ya hayan expirado (48 h)
+    expect(
+      summarizeMentorRewards([], 'helper-1', [{ id: 'post-1', solved: true, helperId: 'helper-1' }]),
+    ).toEqual({
+      helps: 1,
+      points: ACADEMIC_REWARD_POINTS,
+    });
+
+    // No duplica puntos cuando la notificación aún está vigente y apunta al mismo post resuelto
+    expect(
+      summarizeMentorRewards(
+        [{ kind: 'academic_post', recipientId: 'helper-1', reaction: '🏆', targetId: 'post-1' }],
+        'helper-1',
+        [{ id: 'post-1', solved: true, helperId: 'helper-1' }],
+      ),
+    ).toEqual({
+      helps: 1,
+      points: ACADEMIC_REWARD_POINTS,
+    });
   });
 });

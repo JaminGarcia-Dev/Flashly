@@ -4,9 +4,10 @@ import React, { useEffect } from 'react';
 import { LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+import { usePreferences } from '@/application/preferences-store';
 import { useResponsive } from '@/application/use-responsive';
 import { playHaptic, Txt } from '@/components/ui';
-import { elevation, motion, usePalette } from '@/constants/theme';
+import { useReducedMotion, elevation, motion, usePalette } from '@/constants/theme';
 
 export type LiquidGlassTabBarProps = {
   state: {
@@ -19,7 +20,9 @@ export type LiquidGlassTabBarProps = {
 
 export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation }: LiquidGlassTabBarProps) => {
   const c = usePalette();
-  const { tabBarBottom, tabBarHeight, tabBarInsetX } = useResponsive();
+  const reduceMotion = useReducedMotion();
+  const screenReaderHints = usePreferences((s) => s.screenReaderHints);
+  const { width, tabBarBottom, tabBarHeight, tabBarInsetX, iconSize, textMultiplier } = useResponsive();
   const isDark = c.scheme === 'dark';
 
   const tabWidth = useSharedValue(0);
@@ -28,9 +31,9 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
   useEffect(() => {
     const w = tabWidth.get();
     if (w > 0) {
-      indicatorX.set(withSpring(6 + state.index * w, motion.spring.snappy));
+      indicatorX.set(reduceMotion ? 6 + state.index * w : withSpring(6 + state.index * w, motion.spring.snappy));
     }
-  }, [indicatorX, state.index, tabWidth]);
+  }, [indicatorX, reduceMotion, state.index, tabWidth]);
 
   const onContainerLayout = (e: LayoutChangeEvent) => {
     const totalWidth = e.nativeEvent.layout.width;
@@ -45,27 +48,27 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
     transform: [{ translateX: indicatorX.value }],
   }));
 
+  const glyphSize = iconSize(20);
   const getIcon = (routeName: string, isFocused: boolean) => {
     const iconColor = isFocused ? (isDark ? '#000000' : '#FFFFFF') : c.secondary;
-    const iconSize = 21;
 
     switch (routeName) {
       case 'today':
         return isFocused ? (
-          <Flame size={iconSize} color={iconColor} fill={iconColor} />
+          <Flame size={glyphSize} color={iconColor} fill={iconColor} />
         ) : (
-          <Flame size={iconSize} color={iconColor} />
+          <Flame size={glyphSize} color={iconColor} />
         );
       case 'discover':
-        return <Compass size={iconSize} color={iconColor} />;
+        return <Compass size={glyphSize} color={iconColor} />;
       case 'profile':
         return isFocused ? (
-          <User size={iconSize} color={iconColor} fill={iconColor} />
+          <User size={glyphSize} color={iconColor} fill={iconColor} />
         ) : (
-          <User size={iconSize} color={iconColor} />
+          <User size={glyphSize} color={iconColor} />
         );
       default:
-        return <Sparkles size={iconSize} color={iconColor} />;
+        return <Sparkles size={glyphSize} color={iconColor} />;
     }
   };
 
@@ -82,6 +85,9 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
     }
   };
 
+  const indicatorHeight = Math.max(46, tabBarHeight - 14);
+  const labelFontSize = textMultiplier >= 1.3 ? 12.5 : textMultiplier > 1.05 ? 11.8 : 11;
+
   return (
     <View style={[styles.wrapper, { bottom: tabBarBottom, left: tabBarInsetX, right: tabBarInsetX }]} pointerEvents="box-none">
       <View
@@ -89,6 +95,7 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
           styles.container,
           {
             height: tabBarHeight,
+            maxWidth: width >= 560 ? 460 : '100%',
             borderRadius: tabBarHeight / 2,
             backgroundColor: isDark ? 'rgba(20, 20, 24, 0.92)' : 'rgba(255, 255, 255, 0.94)',
             borderColor: c.glassBorder,
@@ -106,6 +113,8 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
           style={[
             styles.sliderIndicator,
             {
+              height: indicatorHeight,
+              borderRadius: indicatorHeight / 2,
               backgroundColor: isDark ? c.accentText : '#000000',
             },
             indicatorStyle,
@@ -133,14 +142,19 @@ export const LiquidGlassTabBar = ({ state, descriptors: _descriptors, navigation
               key={route.key}
               onPress={onPress}
               accessibilityRole="tab"
+              accessibilityLabel={`Pestaña ${getLabel(route.name)}`}
+              accessibilityHint={screenReaderHints ? `Abre la sección ${getLabel(route.name)}` : undefined}
               accessibilityState={{ selected: isFocused }}
               style={styles.tabButton}>
               {getIcon(route.name, isFocused)}
               <Txt
                 variant="caption"
+                numberOfLines={1}
                 style={[
                   styles.tabLabel,
                   {
+                    fontSize: labelFontSize,
+                    lineHeight: Math.round(labelFontSize * 1.25),
                     color: isFocused
                       ? isDark
                         ? '#000000'
@@ -187,14 +201,17 @@ const styles = StyleSheet.create({
   },
   tabButton: {
     flex: 1,
+    minWidth: 0,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
+    paddingHorizontal: 4,
     zIndex: 5,
   },
   tabLabel: {
     fontSize: 11,
     letterSpacing: -0.2,
+    flexShrink: 1,
   },
 });

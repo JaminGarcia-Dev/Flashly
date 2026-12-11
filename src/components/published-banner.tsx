@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     position: 'absolute', top: 4, left: 4, width: 18, height: 24, borderRadius: 4, overflow: 'hidden',
     borderWidth: 1, borderColor: '#FFFFFF',
   },
-  text: { flex: 1, gap: 2 },
-  live: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: brand.flash, paddingHorizontal: 10, height: 28, borderRadius: radius.pill },
+  text: { flex: 1, minWidth: 0, gap: 2 },
+  live: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: brand.flash, paddingHorizontal: 10, paddingVertical: 4, minHeight: 28, borderRadius: radius.pill, flexShrink: 0 },
 });

@@ -30,7 +30,7 @@ export const isConversationUnread = (
   activeChatId: string | null,
 ): boolean => {
   const last = conv.lastMessage;
-  if (!last || !uid) return false;
+  if (!last || !uid || last.isDeleted) return false;
   if (last.senderId === uid) return false;
   if (activeChatId && conv.id === activeChatId) return false;
   const seenAt = lastSeenMap[conv.id] ?? lastSeenMap._baseline ?? 0;

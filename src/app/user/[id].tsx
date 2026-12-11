@@ -6,12 +6,14 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { actionSheet } from '@/application/action-sheet-store';
+import { useAcademic } from '@/application/academic-store';
 import { useDirectory, useFollowerCount } from '@/application/directory-store';
 import { useFeed } from '@/application/feed-store';
 import { useNotifications } from '@/application/notifications-store';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { useErrorText } from '@/components/localize-error';
 import { MomentList } from '@/components/moment-list';
 import { FollowButton } from '@/components/person-card';
@@ -20,6 +22,7 @@ import { Avatar, Button, Card, EmptyState, PixelFlame, SheetHeader, Txt } from '
 import { radius, space, usePalette } from '@/constants/theme';
 import { summarizeMentorRewards, UTSV_CAREERS } from '@/domain/academic-support';
 import { calculateStreak } from '@/domain/streak';
+import { formatSemesterLabel } from '@/domain/student';
 
 /** Su momento de hoy: visible solo si tú ya publicaste. */
 const TodayMoment = ({ personId }: { personId: string }) => {
@@ -56,6 +59,7 @@ export default function PersonProfile() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { t } = useLang();
+  const { shellStyle } = useResponsive();
   const errorText = useErrorText();
   const { id } = useLocalSearchParams<{ id: string }>();
   const uid = useSession((s) => s.student?.uid ?? '');
@@ -93,16 +97,18 @@ export default function PersonProfile() {
   };
 
   const careerMeta = person?.career ? UTSV_CAREERS[person.career] : undefined;
+  const academicPosts = useAcademic((s) => s.posts);
   const academicSubtitle = person
     ? [
         careerMeta ? `${careerMeta.badge} ${careerMeta.shortName}` : undefined,
         person.group || undefined,
-        person.semester ? `${person.semester}° Cuatrimestre` : undefined,
+        formatSemesterLabel(person.semester, true),
+        person.pronouns && person.pronouns !== 'Prefiero no decir' ? person.pronouns : undefined,
       ]
         .filter(Boolean)
         .join(' · ') || 'Comunidad UTSV'
     : '';
-  const mentorRewards = person ? summarizeMentorRewards(notifications, person.id) : { points: 0, helps: 0 };
+  const mentorRewards = person ? summarizeMentorRewards(notifications, person.id, academicPosts) : { points: 0, helps: 0 };
   const streakInfo = calculateStreak(person?.publishedDays ?? [], new Date(), { weeklyFreeze: person?.isProLegend ?? person?.isAdmin });
 
   return (
@@ -111,7 +117,8 @@ export default function PersonProfile() {
       {!person ? (
         <EmptyState bare icon={<UserX size={24} color="#FFFFFF" />} title={t.person.notFound} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: insets.bottom + space.xxl }}>
+        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + space.xxl }}>
+          <View style={[shellStyle(860), { gap: space.xl }]}>
           <Animated.View entering={FadeInDown.springify().damping(18)}>
             <ProfileEditorialCard
               name={person.name}
@@ -204,6 +211,7 @@ export default function PersonProfile() {
               <TodayMoment personId={id} />
             </View>
           )}
+          </View>
         </ScrollView>
       )}
     </View>

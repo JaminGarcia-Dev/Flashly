@@ -136,6 +136,7 @@ export const useFeed = create<FeedState & FeedActions>()((set, get) => ({
       own: removedOwn ? null : state.own,
     }));
     await services.moments.delete(moment.id);
+    void useNotifications.getState().purgeByTarget(moment.id);
     const extractUri = (source: Moment['back'] | undefined): string | null =>
       source && typeof source === 'object' && 'uri' in source && typeof source.uri === 'string' && source.uri.startsWith('https://')
         ? source.uri

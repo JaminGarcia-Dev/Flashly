@@ -1,0 +1,53 @@
+=======================================================================
+FLASHLY · KIT DE IMPRESIÓN Y STAND — INFOMATRIX VERACRUZ SUR 2026
+Proyecto 41718 · UTSV Campus Nanchital · Viernes 11 de diciembre 2026
+=======================================================================
+
+GUÍA RÁPIDA PARA LA IMPRENTA (especificaciones exactas por carpeta):
+
+00_Triptico_Principal_120x120cm/
+  - Flashly_Triptico_Infomatrix_120x120cm.pdf
+  - Imprimir a tamaño real: 120 x 120 cm en LONA MATE (evita reflejos).
+  - Dobleces exactos en 30 cm y 90 cm (panel central 60 cm, laterales 30 cm).
+
+01_QR_Stand_Cloudflare/
+  - Cartel_Mesa_y_Caballete_QR_Cloudflare_Carta.pdf (2 páginas Carta):
+      * Pág. 1: Cartel vertical completo para portarretrato acrílico o caballete.
+      * Pág. 2: Tarjeta doble cara plegable (imprimir en opalina 225g y doblar
+        por la línea punteada central; se para sola en la mesa viendo ambos lados).
+  - QR_Flashly_Demo_Cloudflare_2400px.png y Vector .svg (enlace: https://flashly-utsv.pages.dev/demo)
+
+02_Triptico_Chico_Folleto/
+  - Flashly_Triptico_Folleto_Carta_DobleCara.pdf (2 páginas Carta Horizontal)
+  - Imprimir DOBLE CARA al 100% en modo "VOLTEAR POR EL BORDE CORTO"
+    (Short-Edge Flip) en papel couché 150g u opalina delgada y doblar en 3 partes.
+
+03_Plantillas_Stickers/
+  - Stickers_Logo_Flashly_Carta.pdf (18 stickers del logo oficial Flashly)
+  - Stickers_Tecnologias_Stack_Carta.pdf (16 stickers de React Native, TypeScript,
+    Expo, CSS3, HTML5/PWA, Firebase, Cloudflare, Cloudinary, Node, Zod, Jest, etc.)
+  - Imprimir al 100% (SIN ajustar a página) en papel adhesivo fotográfico o vinil
+    adhesivo tamaño Carta y recortar sobre la línea punteada gris.
+
+04_Triptico_6_Pantallas/
+  - Flashly_Triptico_6_Pantallas_Principales_Carta.pdf (6 páginas Carta Vertical)
+  - Imprimir una cara en opalina 200-225g o couché grueso.
+  - Dos usos recomendados:
+      a) Carpeta/engargolado con micas transparentes en la mesa para pasar hoja por hoja.
+      b) Unir de 3 en 3 (págs. 1-3 y 4-6) en acordeón tipo tríptico visual grande.
+
+05_Reporte_Cientifico/
+  - Reporte_Cientifico_Infomatrix_41718_Flashly_Stand_Pags1-13.pdf
+    (Versión pública para dejar en la mesa del stand SIN credenciales ni INE).
+  - Reporte_Cientifico_Infomatrix_41718_Flashly_Completo_Pags1-14.pdf
+    (Versión completa con Anexo A solo para respaldo de registro/equipo).
+
+06_Guia_Defensa_Jurado/
+  - Guia_Defensa_12_Preguntas_Jurado_INFOMATRIX.pdf (2 páginas Carta)
+  - Imprimir en una sola hoja doble cara (o 2 hojas) para repasar antes de la evaluación.
+
+07_Bitacora_Modelo_Libreta/
+  - Bitacora_Libreta_Flashly_Proyecto_41718.pdf (16 páginas tamaño A5 / Libreta chica 148 x 210 mm)
+  - Guía visual lista para copiar a mano hoja por hoja en una libreta chica (cuadrícula o raya),
+    incluyendo bocetos trazables, tachones reales, gráficas simples y tips de colores/stickers
+    al pie de cada hoja. También se puede imprimir en 2 páginas por hoja Carta si se desea guía física.

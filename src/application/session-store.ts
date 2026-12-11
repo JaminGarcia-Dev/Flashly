@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import type { UtsvCareer } from '@/domain/academic-support';
 import type { ProfileUpdate, Unsubscribe } from '@/domain/ports';
+import { isPrivacyAccepted, PRIVACY_NOTICE_VERSION } from '@/domain/privacy';
 import { emailSchema, parseOrThrow, signInSchema, signUpSchema, type Student } from '@/domain/student';
 import { enterDemoRuntime, exitDemoRuntime, services } from '@/infrastructure/container';
 
@@ -16,6 +17,7 @@ import { useTour } from './tour-store';
 type SessionState = {
   ready: boolean;
   onboarded: boolean;
+  privacyAccepted: boolean;
   isDemo: boolean;
   student: Student | null;
   windowOverride: number | null;
@@ -23,11 +25,13 @@ type SessionState = {
 
 type SessionActions = {
   start: () => Unsubscribe;
+  acceptPrivacyNotice: () => Promise<void>;
+  revokePrivacyNotice: () => Promise<void>;
   finishOnboarding: () => Promise<void>;
   enterDemoMode: () => Student;
   exitDemoMode: () => Promise<void>;
   signIn: (input: { email: string; password: string }) => Promise<void>;
-  signUp: (input: { name: string; group: string; career?: UtsvCareer; email: string; password: string }) => Promise<void>;
+  signUp: (input: { name: string; group: string; career?: UtsvCareer; semester?: string; email: string; password: string }) => Promise<void>;
   signOut: () => Promise<void>;
   refreshVerification: () => Promise<boolean>;
   resendVerification: () => Promise<void>;
@@ -52,6 +56,7 @@ const resetTransientStores = () => {
 export const useSession = create<SessionState & SessionActions>()((set, get) => ({
   ready: false,
   onboarded: false,
+  privacyAccepted: false,
   isDemo: false,
   student: null,
   windowOverride: null,
@@ -60,12 +65,17 @@ export const useSession = create<SessionState & SessionActions>()((set, get) => 
     authStop();
     let cancelled = false;
     void (async () => {
-      const [onboarded, windowOverride] = await Promise.all([
+      const [onboarded, windowOverride, privacyVersion] = await Promise.all([
         services.store.get<boolean>(PREFERENCES.onboarded, false),
         services.store.get<number | null>(PREFERENCES.windowOverride, null),
+        services.store.get<string | null>(PREFERENCES.privacyAcceptedVersion, null),
       ]);
       if (cancelled || get().isDemo) return;
-      set({ onboarded, windowOverride });
+      set({
+        onboarded,
+        windowOverride,
+        privacyAccepted: isPrivacyAccepted(privacyVersion),
+      });
       authStop = services.auth.observe((student) => {
         if (get().isDemo) return;
         set((state) => ({
@@ -80,6 +90,16 @@ export const useSession = create<SessionState & SessionActions>()((set, get) => 
     };
   },
 
+  acceptPrivacyNotice: async () => {
+    await services.store.set(PREFERENCES.privacyAcceptedVersion, PRIVACY_NOTICE_VERSION);
+    set({ privacyAccepted: true });
+  },
+
+  revokePrivacyNotice: async () => {
+    await services.store.remove(PREFERENCES.privacyAcceptedVersion);
+    set({ privacyAccepted: false });
+  },
+
   finishOnboarding: async () => {
     await services.store.set(PREFERENCES.onboarded, true);
     set({ onboarded: true });
@@ -88,10 +108,12 @@ export const useSession = create<SessionState & SessionActions>()((set, get) => 
   enterDemoMode: () => {
     authStop();
     resetTransientStores();
+    const keepPrivacyAccepted = get().privacyAccepted;
     const demoStudent = enterDemoRuntime();
     set({
       ready: true,
       onboarded: true,
+      privacyAccepted: keepPrivacyAccepted,
       isDemo: true,
       student: demoStudent,
       windowOverride: null,

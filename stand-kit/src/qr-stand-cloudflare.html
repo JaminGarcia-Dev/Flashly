@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flashly · Cartel QR Cloudflare Demo (Carta)</title>
+  <style>
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'Bricolage'; src: url('../../assets/fonts/BricolageGrotesque_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_400Regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+    @font-face { font-family: 'Manrope'; src: url('../../assets/fonts/Manrope_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+    @font-face { font-family: 'SpaceMono'; src: url('../../assets/fonts/SpaceMono_700Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+    :root {
+      --obsidian: #0A0E17;
+      --volt: #D4FF00;
+      --porcelain: #F4F6F9;
+      --ink: #0C121E;
+      --ink-sec: #334155;
+      --ink-muted: #55657B;
+      --green: #0F766E;
+      --hairline: rgba(12, 18, 30, 0.11);
+      --display: 'Bricolage', sans-serif;
+      --body: 'Manrope', sans-serif;
+      --mono: 'SpaceMono', monospace;
+    }
+
+    @page { size: 215.9mm 279.4mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      margin: 0; padding: 0; background: #FFF; font-family: var(--body); color: var(--ink);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 215.9mm;
+      height: 279.4mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet:last-child { page-break-after: auto; break-after: auto; }
+
+    /* ================= PAGE 1: FULL LETTER TABLE SIGN ================= */
+    .sign-page {
+      background: var(--porcelain);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sign-top {
+      background: var(--obsidian);
+      color: #FFF;
+      padding: 12mm 18mm 10.5mm;
+      border-bottom: 1.6mm solid var(--volt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .sign-top-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.4; z-index: 0;
+    }
+    .sign-top-inner {
+      position: relative; z-index: 2; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand-row { display: flex; align-items: center; gap: 5mm; }
+    .squircle {
+      width: 17mm; height: 17mm; border-radius: 4.5mm;
+      background: #101624; border: 0.7mm solid var(--volt);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .squircle svg { width: 11mm; height: 11mm; }
+    .wordmark {
+      font-family: var(--display); font-weight: 800; font-size: 16mm;
+      line-height: 0.92; letter-spacing: -0.04em; color: #FFF;
+    }
+    .id-badge {
+      background: var(--volt); color: var(--obsidian);
+      font-family: var(--mono); font-weight: 700; font-size: 3.8mm;
+      padding: 2mm 4.8mm; border-radius: 999px;
+    }
+
+    .sign-body {
+      flex: 1;
+      padding: 10mm 18mm 9mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .sign-h1 {
+      font-family: var(--display); font-weight: 800; font-size: 10.5mm;
+      line-height: 1.08; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .sign-sub {
+      margin-top: 2.5mm; font-size: 4.6mm; line-height: 1.42; color: var(--ink-sec);
+      max-width: 155mm; font-weight: 600;
+    }
+    .qr-card-hero {
+      background: #FFFFFF;
+      border: 0.5mm solid var(--hairline);
+      border-radius: 9mm;
+      padding: 6.5mm 7mm;
+      box-shadow: 0 6mm 18mm rgba(10, 14, 23, 0.10);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4.5mm;
+    }
+    .qr-box {
+      width: 88mm; height: 88mm;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qr-box img { width: 100%; height: 100%; display: block; }
+    .url-pill {
+      background: var(--obsidian); color: var(--volt);
+      font-family: var(--mono); font-weight: 700; font-size: 5.2mm;
+      padding: 3.2mm 8mm; border-radius: 999px; letter-spacing: -0.01em;
+    }
+
+    .steps-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5mm;
+    }
+    .step-pill {
+      background: #FFFFFF; border: 0.35mm solid var(--hairline);
+      border-radius: 4.5mm; padding: 4.2mm 4mm; text-align: center;
+    }
+    .step-num {
+      display: inline-flex; width: 7.5mm; height: 7.5mm; border-radius: 50%;
+      background: var(--obsidian); color: var(--volt);
+      font-family: var(--mono); font-weight: 700; font-size: 3.8mm;
+      align-items: center; justify-content: center; margin-bottom: 2mm;
+    }
+    .step-title {
+      font-family: var(--display); font-weight: 700; font-size: 4.3mm; color: var(--ink);
+    }
+    .step-desc {
+      margin-top: 1mm; font-size: 3.4mm; color: var(--ink-muted); font-weight: 600;
+    }
+
+    .sign-foot {
+      background: var(--obsidian); color: #B8C4D8;
+      padding: 5.5mm 18mm;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 3.4mm; font-weight: 600;
+    }
+    .sign-foot strong { color: #FFF; }
+    .sign-foot .mono { font-family: var(--mono); color: var(--volt); font-size: 3.3mm; }
+
+    /* ================= PAGE 2: FOLDABLE TABLE TENT CARD (2-SIDED) ================= */
+    .tent-page {
+      background: #FFFFFF;
+      display: grid;
+      grid-template-rows: 139.7mm 139.7mm;
+      position: relative;
+    }
+    .fold-guide-h {
+      position: absolute;
+      left: 0; right: 0; top: 139.7mm;
+      border-top: 0.4mm dashed #94A3B8;
+      z-index: 10;
+    }
+    .fold-tag {
+      position: absolute;
+      right: 12mm; top: 136.8mm;
+      background: #FFFFFF; color: #64748B;
+      font-family: var(--mono); font-size: 2.6mm; font-weight: 700;
+      padding: 0.6mm 2.5mm; z-index: 11;
+    }
+    .tent-half {
+      width: 215.9mm;
+      height: 139.7mm;
+      padding: 12mm 16mm;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 1fr 78mm;
+      gap: 10mm;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .tent-half.flipped {
+      transform: rotate(180deg);
+      border-top: 1.4mm solid var(--volt);
+    }
+    .tent-half.upright {
+      border-top: 1.4mm solid var(--volt);
+    }
+    .tent-left {
+      display: flex; flex-direction: column; gap: 4.5mm;
+    }
+    .tent-brand { display: flex; align-items: center; gap: 3.8mm; }
+    .tent-brand .squircle { width: 13mm; height: 13mm; border-radius: 3.4mm; }
+    .tent-brand .squircle svg { width: 8.5mm; height: 8.5mm; }
+    .tent-brand .wm { font-family: var(--display); font-weight: 800; font-size: 11mm; letter-spacing: -0.04em; color: #FFF; }
+    .tent-headline {
+      font-family: var(--display); font-weight: 800; font-size: 9.2mm;
+      line-height: 1.06; letter-spacing: -0.025em; color: var(--volt);
+    }
+    .tent-desc {
+      font-size: 4.2mm; line-height: 1.42; color: #DCE5F4; font-weight: 500;
+    }
+    .tent-url {
+      display: inline-block; align-self: flex-start;
+      background: rgba(255,255,255,0.08); border: 0.35mm solid rgba(212,255,0,0.45);
+      color: var(--volt); font-family: var(--mono); font-weight: 700; font-size: 4.1mm;
+      padding: 2.2mm 4.8mm; border-radius: 3mm;
+    }
+    .tent-meta { font-size: 3.2mm; color: #94A3B8; font-weight: 600; }
+    .tent-qr-wrap {
+      width: 78mm; height: 78mm; background: #FFFFFF;
+      border-radius: 7mm; padding: 5.5mm;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 5mm 14mm rgba(0,0,0,0.45);
+    }
+    .tent-qr-wrap img { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: FULL LETTER STAND SIGN (for acrylic frame or tabletop easel) -->
+  <section class="sheet sign-page">
+    <header class="sign-top">
+      <img class="sign-top-bg" src="../../poster/assets/hero_studio_bg.jpg" alt="" />
+      <div class="sign-top-inner">
+        <div class="brand-row">
+          <div class="squircle">
+            <svg viewBox="128 128 768 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+            </svg>
+          </div>
+          <span class="wordmark">Flashly</span>
+        </div>
+        <span class="id-badge">PROYECTO 41718</span>
+      </div>
+    </header>
+
+    <main class="sign-body">
+      <div>
+        <h1 class="sign-h1">Escanea y prueba Flashly en vivo</h1>
+        <p class="sign-sub">Abre la demostración interactiva directo en tu celular sin registro ni descargas (Web PWA en Cloudflare Pages).</p>
+      </div>
+
+      <div class="qr-card-hero">
+        <div class="qr-box">
+          <img src="../../poster/assets/qr_demo_infomatrix.svg" alt="Código QR de Flashly Demo en Cloudflare Pages" />
+        </div>
+        <div class="url-pill">flashly-utsv.pages.dev/demo</div>
+      </div>
+
+      <div class="steps-row">
+        <div class="step-pill">
+          <span class="step-num">1</span>
+          <div class="step-title">Apunta tu cámara</div>
+          <div class="step-desc">Compatible con iOS y Android</div>
+        </div>
+        <div class="step-pill">
+          <span class="step-num">2</span>
+          <div class="step-title">Entra al Modo Demo</div>
+          <div class="step-desc">Datos realistas aislados en memoria</div>
+        </div>
+        <div class="step-pill">
+          <span class="step-num">3</span>
+          <div class="step-title">Explora sin límites</div>
+          <div class="step-desc">Hoy, Apoyo Escolar, DMs y Convenios</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="sign-foot">
+      <span><strong>UTSV · Campus Nanchital</strong> · INFOMATRIX Veracruz Sur 2026</span>
+      <span class="mono">github.com/JaminGarcia-Dev/Flashly</span>
+    </footer>
+  </section>
+
+  <!-- PAGE 2: FOLDABLE TABLE TENT CARD (print on 225g opalina & fold in half) -->
+  <section class="sheet tent-page">
+    <div class="fold-guide-h"></div>
+    <span class="fold-tag">DOBLAR AL CENTRO (14 cm) — CARA A / CARA B</span>
+
+    <!-- Back Side (rotated 180° so both sides stand upright when folded) -->
+    <div class="tent-half flipped">
+      <div class="tent-left">
+        <div class="tent-brand">
+          <div class="squircle">
+            <svg viewBox="128 128 768 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+            </svg>
+          </div>
+          <span class="wm">Flashly</span>
+        </div>
+        <div class="tent-headline">Prueba el prototipo en tu celular</div>
+        <p class="tent-desc">Escanea para abrir el Modo Demo interactivo en Cloudflare Pages — sin registro y sin instalar nada.</p>
+        <span class="tent-url">flashly-utsv.pages.dev/demo</span>
+        <div class="tent-meta">Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</div>
+      </div>
+      <div class="tent-qr-wrap">
+        <img src="../../poster/assets/qr_demo_infomatrix.svg" alt="Código QR Demo Flashly" />
+      </div>
+    </div>
+
+    <!-- Front Side (upright) -->
+    <div class="tent-half upright">
+      <div class="tent-left">
+        <div class="tent-brand">
+          <div class="squircle">
+            <svg viewBox="128 128 768 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#D4FF00" fill-rule="evenodd" d="M 768 438 C 751 438 738 425 738 408 C 742 343 718 301 659 277 C 659 303 644 315 621 315 C 528 310 468 383 459 499 L 674 499 C 748 499 796 542 796 610 C 796 726 655 813 505 813 C 328 813 228 704 228 513 C 228 336 371 203 563 203 C 709 203 798 270 798 402 C 798 424 786 438 768 438 Z M 285 499 L 391 499 C 398 385 445 307 537 262 C 395 277 289 369 285 499 Z M 289 557 L 390 557 L 390 728 C 332 692 299 637 289 557 Z M 458 557 L 458 752 C 574 771 702 721 732 644 C 751 595 724 557 675 557 Z"/>
+            </svg>
+          </div>
+          <span class="wm">Flashly</span>
+        </div>
+        <div class="tent-headline">Prueba el prototipo en tu celular</div>
+        <p class="tent-desc">Escanea para abrir el Modo Demo interactivo en Cloudflare Pages — sin registro y sin instalar nada.</p>
+        <span class="tent-url">flashly-utsv.pages.dev/demo</span>
+        <div class="tent-meta">Proyecto 41718 · UTSV · INFOMATRIX Veracruz Sur 2026</div>
+      </div>
+      <div class="tent-qr-wrap">
+        <img src="../../poster/assets/qr_demo_infomatrix.svg" alt="Código QR Demo Flashly" />
+      </div>
+    </div>
+  </section>
+</body>
+</html>

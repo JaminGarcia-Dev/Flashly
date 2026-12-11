@@ -8,6 +8,7 @@ import { useDirectory } from '@/application/directory-store';
 import { useSession } from '@/application/session-store';
 import { toast } from '@/application/toast-store';
 import { useLang } from '@/application/use-lang';
+import { useResponsive } from '@/application/use-responsive';
 import { space, usePalette } from '@/constants/theme';
 import { matchesQuery, rankClassmates } from '@/domain/classmate';
 
@@ -21,6 +22,7 @@ const SUGGESTIONS = 20;
 export const PeopleSection = () => {
   const c = usePalette();
   const { t } = useLang();
+  const { horizontalPadding } = useResponsive();
   const errorText = useErrorText();
   const student = useSession((s) => s.student);
   const people = useDirectory((s) => s.people);
@@ -35,20 +37,20 @@ export const PeopleSection = () => {
 
   return (
     <View style={{ gap: space.md }}>
-      <View style={styles.pad}>
+      <View style={{ paddingHorizontal: horizontalPadding }}>
         <SectionHeader title={t.discover.people} subtitle={t.discover.peopleSubtitle} />
       </View>
       {ranked.length === 0 ? (
-        <View style={styles.pad}>
+        <View style={{ paddingHorizontal: horizontalPadding }}>
           <EmptyState icon={<Users size={24} color="#FFFFFF" />} title={t.discover.peopleEmpty} />
         </View>
       ) : (
         <>
-          <View style={styles.pad}>
+          <View style={{ paddingHorizontal: horizontalPadding }}>
             <SearchField value={query} onChange={setQuery} placeholder={t.discover.searchPlaceholder} clearLabel={t.common.close} />
           </View>
           {query ? (
-            <Animated.View entering={FadeIn.duration(200)} style={styles.pad}>
+            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: horizontalPadding }}>
               {results.length === 0 ? (
                 <Txt variant="subhead" color={c.secondary} center style={{ paddingVertical: space.lg }}>
                   {t.discover.noResults(query)}
@@ -60,7 +62,7 @@ export const PeopleSection = () => {
               )}
             </Animated.View>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.carousel, { paddingHorizontal: horizontalPadding }]}>
               {ranked.slice(0, SUGGESTIONS).map((person) => (
                 <PersonCard key={person.id} person={person} following={following.includes(person.id)} onToggleFollow={() => toggle(person.id)} onPress={() => open(person.id)} />
               ))}
@@ -73,6 +75,5 @@ export const PeopleSection = () => {
 };
 
 const styles = StyleSheet.create({
-  pad: { paddingHorizontal: space.xl },
-  carousel: { paddingHorizontal: space.xl, gap: space.md, paddingBottom: space.sm },
+  carousel: { gap: space.md, paddingBottom: space.sm },
 });
